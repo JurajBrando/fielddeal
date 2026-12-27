@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <menuitem id="menu_cssk_partner_confirmation"
+              name="Balance Confirmations"
+              parent="account.menu_finance_receivables"
+              action="cssk_partner_confirmation_action"
+              sequence="60"/>
+
+    <menuitem id="menu_cssk_partner_netting"
+              name="Netting Agreements"
+              parent="account.menu_finance_payables"
+              action="cssk_partner_netting_action"
+              sequence="62"/>
+
+    <!-- The two wizards had no way in: the bulk issue of confirmations and
+         the automatic set-off proposal. -->
+    <menuitem id="menu_cssk_partner_confirmation_wizard"
+              name="Generate Balance Confirmations"
+              parent="account.menu_finance_receivables"
+              action="cssk_partner_confirmation_wizard_action"
+              sequence="61"/>
+
+    <menuitem id="menu_cssk_partner_netting_wizard"
+              name="Create Netting Agreement"
+              parent="account.menu_finance_payables"
+              action="cssk_netting_wizard_action"
+              sequence="63"/>
+
+</odoo>

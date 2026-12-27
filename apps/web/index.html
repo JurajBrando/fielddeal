@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#F6F5F1" />
+    <title>FieldDeal</title>
+    <meta name="description" content="FieldDeal: Od prvého kontaktu po poslednú platbu." />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <!-- Added to an iPhone's Home Screen: its name there, and the status bar above the page rather than over it (a see-through one has white text, lost on the light theme). -->
+    <meta name="apple-mobile-web-app-title" content="FieldDeal" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <!-- The page's own color (--page in src/styles/tokens.css) from the first paint, so opening the app never flashes white in dark mode. -->
+    <style>
+      html { background: #ffffff; }
+      html.dark { background: #111110; color-scheme: dark; }
+      /* A booking form inside the business's own website (?embed=1) sits on that site's background, with no FieldDeal logo while it loads. */
+      html.embedded, html.embedded body { background: transparent; }
+      html.embedded .boot { display: none; }
+    </style>
+    <script>
+      // Light or dark before first paint (src/lib/theme.ts keeps it up to date). Client pages stay light, and so do the
+      // roofing visit's screens a homeowner reads and signs (theme.ts's HOMEOWNER), so reloading one doesn't flash dark.
+      try {
+        var theme = localStorage.getItem("crewtavo.theme");
+        if (!/^\/(hub|book|price|u|refer|s|g|calendar-invite|meet|meeting)\//.test(location.pathname) && (theme === "dark" || (theme !== "light" && matchMedia("(prefers-color-scheme: dark)").matches)) && !/^\/roofing\/[^/]+\/(visit|sign|signed)$/.test(location.pathname)) {
+          document.documentElement.classList.add("dark");
+          document.querySelector('meta[name="theme-color"]').setAttribute("content", "#191918");
+        }
+      } catch (e) {}
+      // The language chosen on this phone (src/lib/i18n.tsx), for screen readers from the start.
+      try {
+        if (localStorage.getItem("crewtavo.locale") === "es" && !/^\/(hub|book|price|u|refer|s|g|calendar-invite|meet|meeting)\//.test(location.pathname)) document.documentElement.lang = "es";
+      } catch (e) {}
+      if (/^\/(book|price)\//.test(location.pathname) && /[?&]embed=1(&|$)/.test(location.search)) document.documentElement.classList.add("embedded");
+    </script>
+  </head>
+  <body>
+    <div id="root">
+      <div class="boot" role="status" aria-label="Loading FieldDeal">
+        <svg class="boot-mark" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="7" fill="#0d5c4b"/><path d="M8 9.5h4.5a4 4 0 0 1 4 4v5a4 4 0 0 0 4 4H24" fill="none" stroke="#fff" stroke-width="2.6"/><circle cx="8" cy="9.5" r="3.1" fill="#f3b02c"/><circle cx="24" cy="22.5" r="3.1" fill="#f3b02c"/></svg>
+      </div>
+    </div>
+    <style>
+      .boot { position: fixed; inset: 0; display: grid; place-items: center; background: #fff; }
+      .boot-mark { width: 40px; height: 48px; animation: boot 1.2s ease-in-out infinite; }
+      @keyframes boot { 0%, 100% { transform: scale(0.92); opacity: 0.7; } 50% { transform: scale(1); opacity: 1; } }
+      .dark .boot { background: #111110; }
+      .dark .boot-mark path[fill="#182430"] { fill: #eeeeec; }
+    </style>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

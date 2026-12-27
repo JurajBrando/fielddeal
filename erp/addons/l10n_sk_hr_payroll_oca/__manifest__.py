@@ -1,0 +1,37 @@
+# Copyright 2026 Data Dance s.r.o.
+# License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl).
+{
+    "name": "Slovakia - Payroll",
+    "version": "19.0.1.32.0",
+    "category": "Human Resources/Payroll",
+    "summary": "Slovak payroll rules for the payroll engine",
+    "countries": ["sk"],
+    "author": "Data Dance s.r.o., Odoo Community Association (OCA)",
+    "website": "https://github.com/OCA/payroll",
+    "license": "AGPL-3",
+    "depends": [
+        "payroll",
+        "l10n_cssk_hr_rule_parameter_oca",
+        "l10n_sk_hr_payroll_base",
+    ],
+    "data": [
+        "security/ir.model.access.csv",
+        "security/hr_payroll_country_security.xml",
+        "security/hr_payslip_company_security.xml",
+        "data/hr_salary_rule_category_data.xml",
+        "data/hr_rule_parameter_data.xml",
+        "data/hr_leave_type_data.xml",
+        "data/hr_leave_accrual_plan_data.xml",
+        "data/hr_leave_options_data.xml",
+        "data/hr_salary_rule_data.xml",
+        "data/hr_payroll_structure_data.xml",
+        "views/hr_contract_views.xml",
+        "views/hr_employee_struct_views.xml",
+        "views/hr_payslip_views.xml",
+        "views/l10n_sk_tax_reconciliation_views.xml",
+    ],
+    "demo": [
+        "demo/hr_leave_type_demo.xml",
+    ],
+    "installable": True,
+}

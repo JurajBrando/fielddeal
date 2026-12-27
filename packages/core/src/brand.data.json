@@ -1,0 +1,258 @@
+{
+  "name": "FieldDeal",
+  "tagline": "Od prvého kontaktu po poslednú platbu.",
+  "operator": "HeroFactory",
+  "supportEmail": null,
+  "sourceUrl": "https://github.com/JurajBrando/fielddeal",
+  "telemetry": false,
+  "mark": {
+    "viewBox": "0 0 32 32",
+    "body": "<rect width=\"32\" height=\"32\" rx=\"7\" fill=\"#0d5c4b\"/><path d=\"M8 9.5h4.5a4 4 0 0 1 4 4v5a4 4 0 0 0 4 4H24\" fill=\"none\" stroke=\"#fff\" stroke-width=\"2.6\"/><circle cx=\"8\" cy=\"9.5\" r=\"3.1\" fill=\"#f3b02c\"/><circle cx=\"24\" cy=\"22.5\" r=\"3.1\" fill=\"#f3b02c\"/>"
+  },
+  "defaults": {
+    "country": "SK",
+    "currency": "EUR",
+    "timezone": "Europe/Bratislava",
+    "trade": "general",
+    "language": "sk"
+  },
+  "hiddenApps": [
+    "abc_supply",
+    "lob",
+    "quo"
+  ],
+  "appLinks": {},
+  "partners": [
+    {
+      "id": "cloudtalk",
+      "name": "CloudTalk",
+      "category": "Answer calls and chats",
+      "description": "A business phone system with AI that answers, routes and logs calls.",
+      "url": "https://cloudtalk.introw.io/r/Y1MYGwo5"
+    },
+    {
+      "id": "smartsupp",
+      "name": "Smartsupp",
+      "category": "Answer calls and chats",
+      "description": "Live chat and a chatbot for your website.",
+      "url": "https://www.smartsupp.com/?affil=1242351"
+    },
+    {
+      "id": "hyros-air",
+      "name": "HYROS AIR",
+      "category": "Answer calls and chats",
+      "description": "An AI sales agent that follows up with people who asked about your work.",
+      "url": "https://hyros.com/affiliate-grow.html?fpr=juraj70"
+    },
+    {
+      "id": "highlevel",
+      "name": "HighLevel",
+      "category": "Win more work",
+      "description": "Landing pages, follow-up messages and a pipeline for new enquiries.",
+      "url": "https://www.gohighlevel.com/?fp_ref=brando-gives10"
+    },
+    {
+      "id": "hyros",
+      "name": "HYROS",
+      "category": "Win more work",
+      "description": "Shows which ads bring in paying customers, for businesses that spend on advertising.",
+      "url": "https://hyros.com/affiliate-grow.html?fpr=juraj70"
+    },
+    {
+      "id": "plai",
+      "name": "PLAI",
+      "category": "Win more work",
+      "description": "Creates and manages ads on Google, Facebook and other networks with AI.",
+      "url": "https://app.plai.io/?rfsn=7874301.f07fd9"
+    },
+    {
+      "id": "babylovegrowth",
+      "name": "BabyLoveGrowth",
+      "category": "Win more work",
+      "description": "Writes and publishes articles that help people find you on Google and ChatGPT.",
+      "url": "https://babylovegrowth.ai/?via=juraj"
+    },
+    {
+      "id": "datafast",
+      "name": "DataFast",
+      "category": "Win more work",
+      "description": "Shows which marketing channels bring in revenue.",
+      "url": "https://datafa.st/?via=juraj"
+    },
+    {
+      "id": "whitepress",
+      "name": "WhitePress",
+      "category": "Win more work",
+      "description": "Publishes articles about you on other websites, for search and PR.",
+      "url": "https://www.whitepress.com/d84ve"
+    },
+    {
+      "id": "pin-generator",
+      "name": "Pin Generator",
+      "category": "Win more work",
+      "description": "Designs, writes and schedules Pinterest pins and other social posts.",
+      "url": "https://pingenerator.com/?pgref=brando"
+    },
+    {
+      "id": "explee",
+      "name": "Explee",
+      "category": "Reach businesses by email",
+      "description": "An AI agent that finds possible clients and writes to them.",
+      "url": "https://explee.com/?utm_source=Juraj+Brandobur&utm_medium=affiliate&utm_campaign=Explee&ref=brandojuraj36"
+    },
+    {
+      "id": "manyreach",
+      "name": "Manyreach",
+      "category": "Reach businesses by email",
+      "description": "Sends email campaigns from many mailboxes, with all the replies in one inbox.",
+      "url": "https://go.manyreach.com/?prtnr=juraj"
+    },
+    {
+      "id": "smartlead",
+      "name": "Smartlead",
+      "category": "Reach businesses by email",
+      "description": "Email outreach for sales teams that send at scale.",
+      "url": "https://smartlead.ai/?via=juraj"
+    },
+    {
+      "id": "sendr",
+      "name": "Sendr",
+      "category": "Reach businesses by email",
+      "description": "Personalised videos and pages for sales outreach.",
+      "url": "https://sendr.cello.so/gbD8PgNDYQv"
+    },
+    {
+      "id": "leadscm",
+      "name": "Leads.cm",
+      "category": "Reach businesses by email",
+      "description": "A database of business contacts to search and export.",
+      "url": "https://123brando--verkaufstunnel.thrivecart.com/leadscm-unlimited-leads-offer/"
+    },
+    {
+      "id": "manyreach-list",
+      "name": "Free list: US founders hiring marketers",
+      "category": "Reach businesses by email",
+      "description": "A free contact list from Manyreach of US founders and CEOs hiring a marketing team.",
+      "url": "https://www.manyreach.com/free-cold-email-contact-lists/founders-or-ceos-of-us-companies-hiring-a-marketing-team?prtnr=juraj&utm_source=leads_marketing_ceo"
+    },
+    {
+      "id": "ataraxis",
+      "name": "Ataraxis",
+      "category": "Office help",
+      "description": "Virtual assistants who answer calls and keep the paperwork moving while you're on site.",
+      "url": "https://ataraxismgmt.com/hire-virtual-assistants/?fpr=juraj-6235be"
+    },
+    {
+      "id": "quoteiq",
+      "name": "QuoteIQ",
+      "category": "Run your business",
+      "description": "Estimates, scheduling and invoicing for home service businesses, with quotes customers make themselves.",
+      "url": "https://admin-quoteiq.web.app/register?via=juraj"
+    },
+    {
+      "id": "odoo",
+      "name": "Odoo",
+      "category": "Run your business",
+      "description": "Odoo's own hosted edition of its business apps.",
+      "url": "https://www.odoo.com/r/aff-sales0"
+    },
+    {
+      "id": "flowii",
+      "name": "Flowii",
+      "category": "Run your business",
+      "description": "Orders, invoices, stock and projects online, for small companies.",
+      "url": "https://app.flowii.com/Affiliate/Register?aog=TWPAITtUgkebNmAIt1S5Yg&ru=http%3A%2F%2Fapp.flowii.com%2FAccount%2FRegister"
+    },
+    {
+      "id": "flowlu",
+      "name": "Flowlu",
+      "category": "Run your business",
+      "description": "Project management and CRM in one place.",
+      "url": "https://www.flowlu.com/?fpr=juraj-4ffd03"
+    },
+    {
+      "id": "keap",
+      "name": "Keap",
+      "category": "Run your business",
+      "description": "CRM and marketing automation for small businesses.",
+      "url": "https://get.keap.com/x998m0310xtl"
+    },
+    {
+      "id": "synder",
+      "name": "Synder",
+      "category": "Books and money",
+      "description": "Brings sales and payments from online channels into your accounting.",
+      "url": "https://partnerstack.synder.com/pivopolitickeinovacieveselychobcanov6926"
+    },
+    {
+      "id": "webglobe",
+      "name": "Webglobe",
+      "category": "Website and hosting",
+      "description": "Web hosting, domains and email.",
+      "url": "https://webglobe.sk/?dealer=266740"
+    },
+    {
+      "id": "redpoints",
+      "name": "Red Points",
+      "category": "Protect your brand",
+      "description": "Finds and removes counterfeits, fake shops and people pretending to be you.",
+      "url": "https://www.redpoints.com/request-demo-affiliate/?referredid=255256383275"
+    },
+    {
+      "id": "dropship",
+      "name": "Dropship.io",
+      "category": "Online shops and clinics",
+      "description": "Finds products that sell well in online shops.",
+      "url": "https://dropship.io/?fpr=juraj-13"
+    },
+    {
+      "id": "dermis",
+      "name": "Dermis",
+      "category": "Online shops and clinics",
+      "description": "A branded app for clinics, with offers and memberships for their patients.",
+      "url": "https://www.dermis.app/?_from=juraj36"
+    },
+    {
+      "id": "micro1-data",
+      "name": "micro1: license your company's data",
+      "category": "Earn from your data",
+      "description": "Pays companies with 30 or more employees to license their operational data for training AI.",
+      "url": "https://company.micro1.ai/register/?referralCode=7a3a6a29-09f7-4c7a-8d43-1a2a789d8374&utm_source=referral&utm_medium=share&utm_campaign=job_referral"
+    },
+    {
+      "id": "micro1-video",
+      "name": "micro1: video of your work",
+      "category": "Earn from your data",
+      "description": "Pays for footage of everyday work, for training AI. Everyone filmed has to agree to it first.",
+      "url": "https://company.micro1.ai/register/?referralCode=7a3a6a29-09f7-4c7a-8d43-1a2a789d8374&utm_source=referral&utm_medium=share&utm_campaign=job_referral"
+    },
+    {
+      "id": "micro1-closed",
+      "name": "micro1: data of a closed company",
+      "category": "Earn from your data",
+      "description": "Buys the data of companies that no longer operate and had 30 or more employees.",
+      "url": "https://company.micro1.ai/register/?referralCode=7a3a6a29-09f7-4c7a-8d43-1a2a789d8374&utm_source=referral&utm_medium=share&utm_campaign=job_referral"
+    },
+    {
+      "id": "dealify",
+      "name": "Dealify",
+      "category": "More software and partners",
+      "description": "Lifetime deals on business software.",
+      "url": "https://dealify.com/?ref=juraj_brandobur"
+    },
+    {
+      "id": "commissioncrowd",
+      "name": "CommissionCrowd",
+      "category": "More software and partners",
+      "description": "Connects companies with independent sales agents who work on commission.",
+      "url": "https://www.commissioncrowd.com/?ref=jurajbrandobur3"
+    },
+    {
+      "id": "decodo",
+      "name": "Decodo",
+      "category": "More software and partners",
+      "description": "Proxies and web scraping for collecting public data.",
+      "url": "https://decodo.com/?utm_medium=affiliate&utm_source=Juraj+Brandobur&promoter_id=15856303&fpr=3637892"
+    }
+  ]
+}

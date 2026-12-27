@@ -1,0 +1,306 @@
+/**
+ * Sending a roof estimate to the homeowner: by email, by text, or as a link to paste anywhere.
+ *
+ * - "range": the price range (POST /roofing/:id/send-range). The message starts as the words the
+ *   range goes out with; only a changed message is sent, so the server's range is the one quoted.
+ * - "exact": the exact price, to sign online (POST /quotes/:id/send). When a range is out, the
+ *   estimate leaves range mode first (exact_sent_at: sent from the office, not priced on site), so
+ *   the link shows the exact price; if the send fails, it goes back.
+ * An estimate that offers options goes out with the server's words for them (from the lowest option
+ * to the highest, or how many there are and the lowest price), shown here as they'll be sent. From
+ * the quote page the options aren't on the quote, so they're loaded first (quotes/options.ts).
+ *
+ * Before it goes: what the packages left off (GET /roofing/:id/send-check), each office only unless
+ * it's shown to the homeowner as "Not included" (saved with PUT /roofing/:id/left-out as it's sent),
+ * and the roof's sections too low for a shingle package.
+ */
+import { andList } from "@crewtavo/core/andList";
+import { inRangeMode, quoteIntroText, rangeSettings } from "@crewtavo/core/estimates";
+import { translator } from "@crewtavo/core/i18n";
+import { translateError } from "@crewtavo/core/i18n/patterns";
+import { phoneExample } from "@crewtavo/core/phone";
+import { useMutation, useQuery } from "@tanstack/react-query";
+import { useEffect, useState, type FormEvent } from "react";
+import { Button } from "@/components/ui/Button";
+import { Dialog } from "@/components/ui/Dialog";
+import { Field, FormChecks, FormError } from "@/components/ui/Field";
+import { Icon } from "@/components/ui/Icon";
+import { Select } from "@/components/ui/Select";
+import { Loading, Skeleton } from "@/components/ui/Skeleton";
+import { ErrorState } from "@/components/ui/States";
+import { api, ApiError, supabase, unwrap } from "@/lib/api";
+import { copyText } from "@/lib/clipboard";
+import { companyCountry, formatMoneyCents } from "@/lib/format";
+import { useSession } from "@/lib/session";
+import { formatPhoneTyping } from "@/lib/validate";
+import { useQuoteOptions } from "../../quotes/options";
+import type { EstimateQuote } from "../estimate";
+import { localizedMeasuredLabel } from "../../measure/generatedLabels";
+import { capital, estimateSubject, homeownerName, OPEN, rangeWords, sendWords, type RangeEstimate } from "./model";
+import { leftOutReasonText } from "./leftOut";
+import styles from "./flow.module.css";
+import { clientLocale, getLocale, t } from "@/lib/i18n";
+
+type Channel = "email" | "sms" | "link";
+
+/** What a package left off, and a roof section too low for shingles (services/sendCheck.ts). */
+interface LeftOutItem { service_id: string; option_id: string | null; option: string | null; name: string; reason: string; shown: boolean; promised?: string | null }
+interface SendCheck { items: LeftOutItem[]; low_slope: Array<{ label: string; pitch: string; tooLow: boolean }> }
+const itemKey = (i: Pick<LeftOutItem, "service_id" | "option_id">) => `${i.service_id}:${i.option_id ?? ""}`;
+
+/**
+ * The quote being sent. Its options, lines (with their option_id), tax, discount and promo say what
+ * the server's words will be for an estimate that offers options. Left without `options`, the
+ * dialog loads them before it words anything.
+ */
+export type SendQuote = Pick<EstimateQuote, "id" | "number" | "status" | "total" | "range_low" | "priced_on_site_at" | "exact_sent_at" | "client"> & Omit<RangeEstimate, "total">;
+
+interface Sent {
+  link: string;
+  sent: boolean;
+  reason?: string;
+}
+
+interface SendProps {
+  quote: SendQuote;
+  mode: "range" | "exact";
+  /** Open on this tab ("link" for Copy link). */
+  startWith?: Channel;
+  onClose: () => void;
+  onSent: () => void;
+}
+
+const titleFor = (mode: SendProps["mode"], who: string) => (mode === "range" ? t("Send the range to {who}", { who }) : t("Send {who} the exact price", { who }));
+
+export function SendEstimateDialog(props: SendProps) {
+  const { quote, mode, onClose } = props;
+  const { company } = useSession();
+  // From the quote page the options aren't on the quote: the words wait for them, so an estimate
+  // that offers options never goes out worded (and ranged) as one.
+  const loaded = useQuoteOptions(quote.id, { enabled: !quote.options });
+  const known = quote.options ? quote : loaded.data ? { ...quote, options: loaded.data } : null;
+  const clientT = translator(clientLocale(quote.client?.locale, company.settings?.locale));
+  const words = known ? sendWords(known, mode, rangeSettings(company.settings), company.currency, clientT) : null;
+  if (!known || !words) {
+    return (
+      <Dialog open onClose={onClose} title={titleFor(mode, homeownerName(quote.client?.display_name))}>
+        {loaded.error ? (
+          <ErrorState compact error={loaded.error} onRetry={() => void loaded.refetch()} />
+        ) : (
+          <Loading label={t("Loading the estimate")}>
+            <div className="stack-sm">
+              <Skeleton height={38} radius={8} />
+              <Skeleton height={40} radius={8} />
+              <Skeleton height={120} radius={8} />
+            </div>
+          </Loading>
+        )}
+      </Dialog>
+    );
+  }
+  return <SendForm {...props} quote={known} words={words} />;
+}
+
+function SendForm({ quote, mode, startWith, onClose, onSent, words }: SendProps & { words: NonNullable<ReturnType<typeof sendWords>> }) {
+  const { company, config } = useSession();
+  const email = quote.client?.email ?? null;
+  const phone = quote.client?.phone ?? null;
+  const who = homeownerName(quote.client?.display_name);
+  // The options with a price: the server's words count the same ones.
+  const { range, prices, message: defaultMessage } = words;
+  const clientT = translator(clientLocale(quote.client?.locale, company.settings?.locale));
+  const defaultSubject = estimateSubject(company.name, clientT);
+  const [channel, setChannel] = useState<Channel>(startWith ?? (email ? "email" : phone ? "sms" : "link"));
+  const [to, setTo] = useState("");
+  const [subject, setSubject] = useState(defaultSubject);
+  const [message, setMessage] = useState(defaultMessage);
+  useEffect(() => setTo(channel === "email" ? email ?? "" : channel === "sms" ? phone ?? "" : ""), [channel, email, phone]);
+  const leavesRange = mode === "exact" && inRangeMode(quote);
+  const check = useQuery({ queryKey: ["send-check", quote.id], staleTime: 0, queryFn: () => api.get<SendCheck>(`/roofing/${quote.id}/send-check`) });
+  // Shown to the homeowner as "Not included": as decided last time, else office only.
+  const [shown, setShown] = useState<Set<string> | null>(null);
+  const showing = shown ?? new Set((check.data?.items ?? []).filter((i) => i.shown).map(itemKey));
+
+  const send = useMutation({
+    meta: { inline: true },
+    mutationFn: async (): Promise<Sent> => {
+      const items = check.data?.items ?? [];
+      if (items.length) await api.put(`/roofing/${quote.id}/left-out`, { shown: items.filter((i) => showing.has(itemKey(i))).map(({ service_id, option_id }) => ({ service_id, option_id })) });
+      const body = {
+        channel,
+        to: channel === "link" ? undefined : to.trim() || undefined,
+        // A range's own subject is the server's; the exact price goes out as a roof estimate, not "Quote #1042".
+        subject: channel !== "email" ? undefined : mode === "exact" ? subject.trim() || defaultSubject : subject.trim() && subject.trim() !== defaultSubject ? subject.trim() : undefined,
+        message: channel !== "link" && message.trim() && message.trim() !== defaultMessage.trim() ? message.trim() : undefined,
+      };
+      // An email or text that didn't go out (email not set up, the provider down) is a failure, not a
+      // link to hand over: nothing was sent, the estimate isn't marked sent and its link shows nothing
+      // new, so the form stays up to try again or to take the link from "Copy link" (which does both).
+      const post = async (path: string) => {
+        const result = await api.post<Sent>(path, body);
+        if (!result.sent && channel !== "link") throw new ApiError(t("{reason} Nothing was sent. Try again, or use “Copy link” to send it yourself.", { reason: result.reason?.trim() ? translateError(getLocale(), result.reason.trim()) : t("It didn't go out.") }), 409);
+        return result;
+      };
+      if (mode === "range") return post(`/roofing/${quote.id}/send-range`);
+      if (!leavesRange) return post(`/quotes/${quote.id}/send`);
+      // The link has to show the exact price, not the range: set it before sending, undo it if the send fails.
+      const db = supabase();
+      unwrap(await db.from("quotes").update({ exact_sent_at: new Date().toISOString() }).eq("id", quote.id).in("status", OPEN));
+      try {
+        return await post(`/quotes/${quote.id}/send`);
+      } catch (error) {
+        await db.from("quotes").update({ exact_sent_at: null }).eq("id", quote.id).in("status", OPEN);
+        throw error;
+      }
+    },
+    onSuccess: (r) => {
+      onSent();
+      if (channel === "link") void copyText(r.link, t("Link copied. Paste it into a message to {who}.", { who }));
+    },
+  });
+
+  const unavailable = (channel === "email" && !config.features.email) || (channel === "sms" && !config.features.sms);
+  const done = send.data;
+  const title = done ? (done.sent ? t("Sent") : t("Link ready")) : titleFor(mode, who);
+  const many = prices.length >= 2;
+  const lowest = many ? Math.min(...prices.map((p) => p.total)) : 0;
+  const description = done
+    ? undefined
+    : mode === "range"
+      ? many
+        ? t("{who} sees {range} across the {count} options, each with its own range, and a button to ask for a visit.", { who: capital(who), range: rangeWords(range), count: prices.length })
+        : t("{who} sees {range}, what's included, and a button to ask for a visit.", { who: capital(who), range: rangeWords(range) })
+      : many
+        ? t("The link shows the {count} options, from {lowest}, for {who} to choose one and sign online.", { count: prices.length, lowest: formatMoneyCents(lowest), who })
+        : t("The link shows the estimate at its exact price, {total}, ready to sign online.", { total: formatMoneyCents(quote.total) });
+
+  return (
+    <Dialog open onClose={onClose} title={title} description={description}>
+      {done ? (
+        <div className="dialog-body">
+          {done.sent ? (
+            <div className="stack-sm" style={{ justifyItems: "center", textAlign: "center", padding: "8px 0" }}>
+              <span className="success-mark"><Icon name="check" size={30} bold /></span>
+              <strong style={{ fontSize: 16 }}>{channel === "email" ? t("Emailed to {to}", { to }) : t("Texted to {to}", { to })}</strong>
+              {config.features.devMail && <span className="muted small">{t("Development mode: it's in the local Mailpit inbox.")}</span>}
+            </div>
+          ) : null}
+          <div className="field">
+            <span>{t("{who}'s link", { who: capital(who) })}</span>
+            <div className="row">
+              <input className="input" readOnly value={done.link} aria-label={t("The link")} onFocus={(e) => e.target.select()} />
+              <Button icon="copy" onClick={() => copyText(done.link, t("Link copied"))}>{t("Copy")}</Button>
+            </div>
+          </div>
+          <div className="form-actions">
+            <a className="btn" href={done.link} target="_blank" rel="noreferrer"><Icon name="external" size={16} />{t("Open it")}</a>
+            <Button variant="primary" onClick={onClose}>{t("Done")}</Button>
+          </div>
+        </div>
+      ) : (
+        <form onSubmit={(e: FormEvent) => { e.preventDefault(); send.mutate(); }}>
+          <div className="segmented" role="group" aria-label={t("How to send it")}>
+            <button type="button" aria-pressed={channel === "email"} onClick={() => setChannel("email")}>{t("Email")}</button>
+            <button type="button" aria-pressed={channel === "sms"} onClick={() => setChannel("sms")}>{t("Text")}</button>
+            <button type="button" aria-pressed={channel === "link"} onClick={() => setChannel("link")}>{t("Copy link")}</button>
+          </div>
+          {check.data && <LeftOffList check={check.data} showing={showing} onChange={(key, on) => setShown(new Set([...showing].filter((k) => k !== key).concat(on ? [key] : [])))} />}
+          {check.error && <p className="muted small" style={{ margin: 0 }}>{t("Couldn't check what the packages left off. It can still go out.")}</p>}
+          {leavesRange && (
+            <div className="callout callout-info">
+              <Icon name="info" size={16} />
+              <div className="grow">{t("From now on, {who}'s link shows this exact price instead of the range.", { who })}</div>
+            </div>
+          )}
+          {unavailable && (
+            <div className="callout callout-info">
+              <Icon name="info" size={16} />
+              <div className="grow">{channel === "email" ? t("Email isn't turned on yet. Use “Copy link” and send it yourself.") : t("Texting isn't turned on yet. Use “Copy link” and send it yourself.")}</div>
+            </div>
+          )}
+          {channel !== "link" && (
+            <Field label={channel === "email" ? t("To") : t("Mobile number")}>
+              <input className="input" type={channel === "email" ? "email" : "tel"} value={to} onChange={(e) => setTo(channel === "sms" ? formatPhoneTyping(e.target.value) : e.target.value)} required placeholder={channel === "email" ? "client@example.com" : (phoneExample(companyCountry()) ?? "(555) 555-0123")} />
+            </Field>
+          )}
+          {channel === "email" && <Field label={t("Subject")}><input className="input" value={subject} onChange={(e) => setSubject(e.target.value)} maxLength={200} required /></Field>}
+          {channel !== "link" && (
+            <Field label={t("Message")} optional={mode === "exact" && !defaultMessage} hint={t("The link is added at the end.")}>
+              <textarea
+                className={`textarea ${styles.message}`}
+                value={message}
+                onChange={(e) => setMessage(e.target.value)}
+                maxLength={channel === "sms" ? 400 : 4000}
+                // Left empty, the exact price goes out with the server's own words: these.
+                placeholder={mode === "exact" ? quoteIntroText(formatMoneyCents(quote.total), clientT) : undefined}
+              />
+            </Field>
+          )}
+          {channel === "link" && (
+            <p className="muted" style={{ margin: 0 }}>
+              {mode === "range" ? t("Copies a link to paste into any message. {who} sees the range on it, and marks the estimate as sent.", { who: capital(who) }) : t("Copies a link to paste into any message, and marks the estimate as sent.")}
+            </p>
+          )}
+          <FormError error={send.error} />
+          <div className="form-actions">
+            <FormChecks />
+            <Button onClick={onClose}>{t("Cancel")}</Button>
+            <Button type="submit" variant="primary" icon={channel === "link" ? "copy" : "send"} loading={send.isPending} disabled={unavailable || check.isPending}>
+              {channel === "link" ? t("Copy link") : channel === "email" ? t("Send email") : t("Send text")}
+            </Button>
+          </div>
+        </form>
+      )}
+    </Dialog>
+  );
+}
+
+/**
+ * Before it goes out: each line a package left off, and why, office only unless it's shown to the
+ * homeowner as "Not included"; and the roof's sections too low for shingles as they are.
+ */
+function LeftOffList({ check, showing, onChange }: { check: SendCheck; showing: ReadonlySet<string>; onChange: (key: string, shown: boolean) => void }) {
+  const low = check.low_slope.filter((s) => !s.tooLow);
+  const tooLow = check.low_slope.filter((s) => s.tooLow);
+  const named = (list: typeof check.low_slope) => {
+    const names = list.map((s) => `${localizedMeasuredLabel(s.label)} (${s.pitch === "flat" ? t("flat", { context: "roof-in-sentence" }) : s.pitch})`);
+    return t.locale === "en" ? names.join(", ") : andList(names, t);
+  };
+  return (
+    <>
+      {check.items.length > 0 && (
+        <section className={styles.leftOff} aria-labelledby="left-off-title">
+          <div className={styles.leftOffHead}>
+            <h3 id="left-off-title" className={styles.subhead}>{t("Left off this estimate")}</h3>
+            <p className={styles.note}>{t("Office only unless you show it. To price one instead, mark the roof's edges on the map.")}</p>
+          </div>
+          {check.items.map((item) => {
+            const key = itemKey(item);
+            return (
+              <div key={key} className={styles.leftOffRow}>
+                <span>
+                  <strong>{item.name}</strong>{item.option ? <span className="muted"> · {item.option}</span> : null}
+                  <span className={styles.note} style={{ display: "block" }}>{leftOutReasonText(item.reason)}</span>
+                  {item.promised && <span className={styles.note} style={{ display: "block" }}>{item.option ? t("The {option} card says “{promised}”, so the homeowner should see it isn't included.", { option: item.option, promised: item.promised }) : t("The card says “{promised}”, so the homeowner should see it isn't included.", { promised: item.promised })}</span>}
+                </span>
+                <Select className="select input-sm" style={{ flex: "0 1 auto", width: "auto" }} aria-label={t("Who sees that {name} is left off", { name: item.name })} value={showing.has(key) ? "shown" : "office"} onChange={(e) => onChange(key, e.target.value === "shown")}>
+                  <option value="office">{t("Office only")}</option>
+                  <option value="shown">{t("Show as “Not included”")}</option>
+                </Select>
+              </div>
+            );
+          })}
+        </section>
+      )}
+      {check.low_slope.length > 0 && (
+        <div className="callout callout-warning" role="note">
+          <Icon name="alert" size={16} />
+          <div className="grow">
+            {tooLow.length > 0 && <>{tooLow.length === 1 ? t("Too low for shingles: {names}. Price it as another system, like modified bitumen or TPO. ", { names: named(tooLow) }) : t("Too low for shingles: {names}. Price them as another system, like modified bitumen or TPO. ", { names: named(tooLow) })}</>}
+            {low.length > 0 && <>{t("Low slope: {names}. Shingles there need low-slope underlayment.", { names: named(low) })}</>}
+          </div>
+        </div>
+      )}
+    </>
+  );
+}

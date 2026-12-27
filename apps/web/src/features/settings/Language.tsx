@@ -1,0 +1,42 @@
+/**
+ * The language someone uses FieldDeal in (profiles.locale): chosen in Settings → Profile, or by
+ * answering My day's question when their phone speaks Spanish. Every screen, their notifications
+ * and the emails FieldDeal sends them are in it.
+ */
+import { LOCALES } from "@crewtavo/core/i18n";
+import { useMutation } from "@tanstack/react-query";
+import { BetaTag, SpanishBetaNote } from "@/components/SpanishBeta";
+import { FormError } from "@/components/ui/Field";
+import { api } from "@/lib/api";
+import { getLocale, LOCALE_NAMES, switchLocale, t, type Locale } from "@/lib/i18n";
+import { useSession, type Session } from "@/lib/session";
+
+/** Saves their choice, then reloads into it when the app is in the other language. */
+export async function saveLanguage(session: Session, locale: Locale) {
+  await api.patch("/me", { locale });
+  // Saved with them for next time (also the copy kept for no signal), before the reload.
+  await session.refresh();
+  switchLocale(locale);
+}
+
+export function LanguageCard() {
+  const session = useSession();
+  const current = getLocale();
+  const save = useMutation({ meta: { inline: true }, mutationFn: (locale: Locale) => saveLanguage(session, locale) });
+  return (
+    <div className="set-item">
+      <span className="set-item-label" id="language-title">{t("Language")}</span>
+      <div className="segmented" role="group" aria-labelledby="language-title">
+        {LOCALES.map((locale) => (
+          <button key={locale} type="button" lang={locale} aria-pressed={current === locale} disabled={save.isPending} onClick={() => save.mutate(locale)}>
+            {LOCALE_NAMES[locale]}
+            {locale === "es" && <BetaTag />}
+          </button>
+        ))}
+      </div>
+      <span className="hint">{t("Every screen, with your notifications and the emails FieldDeal sends you. What people type, like a client's notes or a chat message, stays as they wrote it.")}</span>
+      <SpanishBetaNote />
+      <FormError error={save.error} />
+    </div>
+  );
+}

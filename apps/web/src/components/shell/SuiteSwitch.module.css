@@ -1,0 +1,9 @@
+.switch { display: inline-flex; flex: none; gap: 2px; padding: 2px; border-radius: 8px; background: var(--fill-3); font-size: var(--fs-13); font-weight: 550; white-space: nowrap; }
+.switch > * { padding: 4px 10px; border: 0; border-radius: 6px; background: none; color: var(--text-2); font: inherit; line-height: 20px; text-decoration: none; cursor: pointer; }
+.switch > *:hover { color: var(--solid); background: var(--surface); }
+.switch > .on, .switch > .on:hover { background: var(--solid); color: var(--on-solid); }
+/* On a phone only the ways over show, at a finger's height. */
+@media (max-width: 900px) {
+  .switch > .on { display: none; }
+  .switch > * { padding: 10px; }
+}

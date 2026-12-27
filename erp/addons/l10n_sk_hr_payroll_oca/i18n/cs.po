@@ -1,0 +1,2108 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* l10n_sk_hr_payroll_oca
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 19.0\n"
+"Report-Msgid-Bugs-To: \n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"Language: cs_CZ\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: \n"
+
+#. module: l10n_sk_hr_payroll_oca
+#. odoo-python
+#: code:addons/l10n_sk_hr_payroll_oca/models/l10n_sk_tax_reconciliation.py:0
+msgid ""
+"%(employee)s and %(other)s have the same birth number, and %(other)s already"
+" has an annual tax reconciliation for %(year)s. A taxpayer has one "
+"reconciliation a year (§ 38 zákona č. 595/2003 Z. z.). To gather the "
+"payslips of both records in it, choose Taxed Together With on one of them."
+msgstr ""
+"%(employee)s a %(other)s mají stejné rodné číslo a %(other)s již má roční "
+"zúčtování za rok %(year)s. Poplatník má jedno roční zúčtování za rok (§ 38 "
+"slovenského zákona č. 595/2003 Z. z.). Má-li zahrnout výplatní pásky obou "
+"karet, vyberte na jedné z nich pole Zdaňováno společně s."
+
+#. module: l10n_sk_hr_payroll_oca
+#. odoo-python
+#: code:addons/l10n_sk_hr_payroll_oca/models/l10n_sk_tax_reconciliation.py:0
+msgid ""
+"%(employee)s is taxed together with %(principal)s. Make the annual tax "
+"reconciliation for %(principal)s: it gathers the payslips of both records."
+msgstr ""
+"%(employee)s se zdaňuje společně s kartou %(principal)s. Roční zúčtování "
+"proveďte pro kartu %(principal)s: zahrne výplatní pásky obou karet."
+
+#. module: l10n_sk_hr_payroll_oca
+#: model:hr.salary.rule,name:l10n_sk_hr_payroll_oca.l10n_sk_accident_insurance_employer
+msgid "Accident Insurance (Employer)"
+msgstr "Úrazové pojištění (zaměstnavatel)"
+
+#. module: l10n_sk_hr_payroll_oca
+#: model:ir.model,name:l10n_sk_hr_payroll_oca.model_hr_leave_accrual_plan
+msgid "Accrual Plan"
+msgstr "Plán nároků"
+
+#. module: l10n_sk_hr_payroll_oca
+#: model:ir.model.fields,field_description:l10n_sk_hr_payroll_oca.field_l10n_sk_tax_reconciliation__annual_advance_tax
+msgid "Advance Tax Withheld"
+msgstr "Sražená záloha na daň"
+
+#. module: l10n_sk_hr_payroll_oca
+#: model_terms:ir.ui.view,arch_db:l10n_sk_hr_payroll_oca.hr_employee_view_form_l10n_sk
+#: model_terms:ir.ui.view,arch_db:l10n_sk_hr_payroll_oca.hr_version_view_form_l10n_sk
+msgid "Agreement (Slovakia)"
+msgstr "Dohoda (Slovensko)"
+
+#. module: l10n_sk_hr_payroll_oca
+#: model:ir.model.fields,field_description:l10n_sk_hr_payroll_oca.field_hr_employee__l10n_sk_agreement_hours_warning
+#: model:ir.model.fields,field_description:l10n_sk_hr_payroll_oca.field_hr_version__l10n_sk_agreement_hours_warning
+msgid "Agreement Hours Warning"
+msgstr "Upozornění na hodiny dohody"
+
+#. module: l10n_sk_hr_payroll_oca
+#: model:hr.salary.rule,name:l10n_sk_hr_payroll_oca.l10n_sk_dohoda_oop_stub
+msgid "Agreement OOP — pension base reduction (informational)"
+msgstr ""
+"OOP u dohody – snížení vyměřovacího základu na důchodové pojištění "
+"(informativní)"
+
+#. module: l10n_sk_hr_payroll_oca
+#: model:ir.model.fields,field_description:l10n_sk_hr_payroll_oca.field_hr_employee__l10n_sk_agreement_type
+#: model:ir.model.fields,field_description:l10n_sk_hr_payroll_oca.field_hr_version__l10n_sk_agreement_type
+msgid "Agreement Type"
+msgstr "Typ pracovněprávního vztahu"
+
+#. module: l10n_sk_hr_payroll_oca
+#: model:ir.model.fields,field_description:l10n_sk_hr_payroll_oca.field_hr_employee__l10n_sk_agreement_wage_warning
+#: model:ir.model.fields,field_description:l10n_sk_hr_payroll_oca.field_hr_version__l10n_sk_agreement_wage_warning
+msgid "Agreement Wage Warning"
+msgstr "Upozornění na odměnu z dohody"
+
+#. module: l10n_sk_hr_payroll_oca
+#: model:hr.salary.rule.category,name:l10n_sk_hr_payroll_oca.ALW
+msgid "Allowance"
+msgstr "Příplatek"
+
+#. module: l10n_sk_hr_payroll_oca
+#: model:ir.model.constraint,message:l10n_sk_hr_payroll_oca.constraint_l10n_sk_tax_reconciliation_employee_year_uniq
+msgid ""
+"An annual tax reconciliation already exists for this employee and year."
+msgstr "Pro tohoto zaměstnance a rok již roční zúčtování daně existuje."
+
+#. module: l10n_sk_hr_payroll_oca
+#: model:ir.model.fields,help:l10n_sk_hr_payroll_oca.field_l10n_sk_tax_reconciliation__tax_underpayment_waived
+msgid ""
+"An underpayment of tax of 5 € or less is not withheld (§ 38 ods. 7 ZDP). It "
+"is first set off against the child tax bonus still to be paid; what is left "
+"is withheld only when the employee assigns a share of tax."
+msgstr ""
+"Daňový nedoplatek 5 € nebo nižší se nesráží (§ 38 ods. 7 ZDP). Nejprve se "
+"započte s daňovým bonusem na dítě, který má být ještě vyplacen; zbytek se "
+"srazí jen tehdy, když zaměstnanec poukazuje podíl zaplacené daně."
+
+#. module: l10n_sk_hr_payroll_oca
+#: model:ir.model.fields,field_description:l10n_sk_hr_payroll_oca.field_l10n_sk_tax_reconciliation__annual_tax
+msgid "Annual Tax"
+msgstr "Roční daň"
+
+#. module: l10n_sk_hr_payroll_oca
+#: model:ir.model.fields,field_description:l10n_sk_hr_payroll_oca.field_l10n_sk_tax_reconciliation__annual_tax_base
+msgid "Annual Tax Base"
+msgstr "Roční základ daně"
+
+#. module: l10n_sk_hr_payroll_oca
+#: model:ir.actions.act_window,name:l10n_sk_hr_payroll_oca.l10n_sk_tax_reconciliation_action
+#: model_terms:ir.ui.view,arch_db:l10n_sk_hr_payroll_oca.l10n_sk_tax_reconciliation_view_form
+#: model_terms:ir.ui.view,arch_db:l10n_sk_hr_payroll_oca.l10n_sk_tax_reconciliation_view_tree
+msgid "Annual Tax Reconciliation"
+msgstr "Roční zúčtování daně"
+
+#. module: l10n_sk_hr_payroll_oca
+#: model:hr.salary.rule,name:l10n_sk_hr_payroll_oca.l10n_sk_annual_tax_settlement
+#: model:hr.salary.rule.category,name:l10n_sk_hr_payroll_oca.hr_payroll_annual_settlement
+msgid "Annual Tax Settlement"
+msgstr "Roční zúčtování daně"
+
+#. module: l10n_sk_hr_payroll_oca
+#: model:hr.leave.accrual.plan,name:l10n_sk_hr_payroll_oca.l10n_sk_accrual_plan_dovolenka_start_4w
+msgid "Annual leave — 20 days, full grant on 1 January (archived)"
+msgstr "Dovolená – 20 dní, celý nárok k 1. lednu (archivováno)"
+
+#. module: l10n_sk_hr_payroll_oca
+#: model:hr.leave.accrual.plan,name:l10n_sk_hr_payroll_oca.l10n_sk_accrual_plan_dovolenka_start_5w
+msgid "Annual leave — 25 days, full grant on 1 January (archived)"
+msgstr "Dovolená – 25 dní, celý nárok k 1. lednu (archivováno)"
+
+#. module: l10n_sk_hr_payroll_oca
+#: model:hr.leave.accrual.plan,name:l10n_sk_hr_payroll_oca.l10n_sk_accrual_plan_dovolenka_start_8w
+msgid "Annual leave — 40 days, full grant on 1 January (archived)"
+msgstr "Dovolená – 40 dní, celý nárok k 1. lednu (archivováno)"
+
+#. module: l10n_sk_hr_payroll_oca
+#: model:hr.leave.accrual.plan,name:l10n_sk_hr_payroll_oca.l10n_sk_accrual_plan_dovolenka_5w
+msgid "Annual leave — 5 weeks (25 days), age 33+ / parent"
+msgstr "Dovolená – 5 týdnů (25 dní), věk 33+ / rodič"
+
+#. module: l10n_sk_hr_payroll_oca
+#: model:hr.leave.accrual.plan,name:l10n_sk_hr_payroll_oca.l10n_sk_accrual_plan_dovolenka_8w
+msgid "Annual leave — 8 weeks (40 days), teaching staff"
+msgstr "Dovolená – 8 týdnů (40 dní), pedagogičtí zaměstnanci"
+
+#. module: l10n_sk_hr_payroll_oca
+#: model:ir.model.fields,help:l10n_sk_hr_payroll_oca.field_l10n_sk_tax_reconciliation__nczd_spouse
+msgid ""
+"Annual non-taxable part for a spouse (§11 ods. 3 ZDP), up to 5 260,61 € for "
+"2025 (19.2× subsistence minimum), reduced by the spouse's own income and "
+"tapered for high earners. Enter the eligible amount."
+msgstr ""
+"Roční nezdanitelná část základu daně na manžela/manželku (§ 11 odst. 3 ZDP),"
+" pro rok 2025 až 5 260,61 € (19,2násobek životního minima), snížená o "
+"vlastní příjem manžela/manželky a postupně krácená u vysokých příjmů. "
+"Zadejte nárokovanou částku."
+
+#. module: l10n_sk_hr_payroll_oca
+#. odoo-python
+#: code:addons/l10n_sk_hr_payroll_oca/models/l10n_sk_tax_reconciliation.py:0
+msgid "Annual tax reconciliation %(name)s / %(year)s"
+msgstr "Roční zúčtování daně %(name)s / %(year)s"
+
+#. module: l10n_sk_hr_payroll_oca
+#. odoo-python
+#: code:addons/l10n_sk_hr_payroll_oca/models/l10n_sk_tax_reconciliation.py:0
+msgid "Annual tax reconciliation %s"
+msgstr "Roční zúčtování daně %s"
+
+#. module: l10n_sk_hr_payroll_oca
+#: model_terms:ir.ui.view,arch_db:l10n_sk_hr_payroll_oca.l10n_sk_tax_reconciliation_view_form
+msgid "Annual totals"
+msgstr "Roční součty"
+
+#. module: l10n_sk_hr_payroll_oca
+#: model:hr.salary.rule,name:l10n_sk_hr_payroll_oca.l10n_sk_hr_payroll_structure_sk_employee_salary_assignment_of_salary_rule
+msgid "Assignment of Salary"
+msgstr "Postoupení mzdy"
+
+#. module: l10n_sk_hr_payroll_oca
+#: model:ir.model.fields,field_description:l10n_sk_hr_payroll_oca.field_l10n_sk_tax_reconciliation__assigns_tax_share
+msgid "Assigns a Share of Tax (§ 50, § 50aa)"
+msgstr "Poukazuje podíl zaplacené daně (§ 50, § 50aa)"
+
+#. module: l10n_sk_hr_payroll_oca
+#: model:hr.salary.rule,name:l10n_sk_hr_payroll_oca.l10n_sk_hr_payroll_structure_sk_employee_salary_attachment_of_salary_rule
+msgid "Attachment of Salary"
+msgstr "Srážka ze mzdy (výkon rozhodnutí)"
+
+#. module: l10n_sk_hr_payroll_oca
+#: model:hr.salary.rule.category,name:l10n_sk_hr_payroll_oca.BASIC
+msgid "Basic"
+msgstr "Základ"
+
+#. module: l10n_sk_hr_payroll_oca
+#: model:hr.salary.rule,name:l10n_sk_hr_payroll_oca.l10n_sk_hr_payroll_structure_sk_employee_salary_basic_salary_rule
+msgid "Basic Salary"
+msgstr "Základní mzda"
+
+#. module: l10n_sk_hr_payroll_oca
+#: model:hr.leave.type,name:l10n_sk_hr_payroll_oca.l10n_sk_leave_type_darovanie_krvi
+msgid "Blood Donation (darovanie krvi, § 138)"
+msgstr "Darování krve (darovanie krvi, § 138)"
+
+#. module: l10n_sk_hr_payroll_oca
+#: model:hr.rule.input,name:l10n_sk_hr_payroll_oca.l10n_sk_bonus_input
+#: model:hr.salary.rule,name:l10n_sk_hr_payroll_oca.l10n_sk_bonus
+msgid "Bonus"
+msgstr "Odměna"
+
+#. module: l10n_sk_hr_payroll_oca
+#: model:hr.salary.rule,name:l10n_sk_hr_payroll_oca.l10n_sk_hr_payroll_structure_sk_employee_salary_child_support
+msgid "Child Support"
+msgstr "Výživné"
+
+#. module: l10n_sk_hr_payroll_oca
+#: model:hr.salary.rule,name:l10n_sk_hr_payroll_oca.l10n_sk_child_bonus
+#: model:hr.salary.rule.category,name:l10n_sk_hr_payroll_oca.hr_payroll_child_bonus
+msgid "Child Tax Bonus"
+msgstr "Daňový bonus na dítě"
+
+#. module: l10n_sk_hr_payroll_oca
+#: model:ir.model.fields,field_description:l10n_sk_hr_payroll_oca.field_l10n_sk_tax_reconciliation__child_bonus_entitlement
+msgid "Child Tax Bonus Entitlement"
+msgstr "Nárok na daňový bonus na dítě"
+
+#. module: l10n_sk_hr_payroll_oca
+#: model:ir.model.fields,field_description:l10n_sk_hr_payroll_oca.field_l10n_sk_tax_reconciliation__annual_child_bonus_paid
+msgid "Child Tax Bonus Paid"
+msgstr "Vyplacený daňový bonus na dítě"
+
+#. module: l10n_sk_hr_payroll_oca
+#: model:ir.model.fields,field_description:l10n_sk_hr_payroll_oca.field_hr_employee__l10n_sk_children_15_18
+#: model:ir.model.fields,field_description:l10n_sk_hr_payroll_oca.field_hr_version__l10n_sk_children_15_18
+msgid "Children 15–17y (tax bonus)"
+msgstr "Děti 15–17 let (daňový bonus)"
+
+#. module: l10n_sk_hr_payroll_oca
+#: model:ir.model.fields,field_description:l10n_sk_hr_payroll_oca.field_hr_employee__l10n_sk_children_over_18
+#: model:ir.model.fields,field_description:l10n_sk_hr_payroll_oca.field_hr_version__l10n_sk_children_over_18
+msgid "Children 18y+ (tax bonus to 2024)"
+msgstr "Děti od 18 let (daňový bonus do roku 2024)"
+
+#. module: l10n_sk_hr_payroll_oca
+#: model:ir.model.fields,field_description:l10n_sk_hr_payroll_oca.field_hr_employee__l10n_sk_children_under_15
+#: model:ir.model.fields,field_description:l10n_sk_hr_payroll_oca.field_hr_version__l10n_sk_children_under_15
+msgid "Children < 15y (tax bonus)"
+msgstr "Děti do 15 let (daňový bonus)"
+
+#. module: l10n_sk_hr_payroll_oca
+#: model:hr.leave.type,name:l10n_sk_hr_payroll_oca.l10n_sk_leave_type_obcianska_povinnost
+msgid "Civic Duty (občianska povinnosť, § 137)"
+msgstr ""
+
+#. module: l10n_sk_hr_payroll_oca
+#: model:ir.model.fields,field_description:l10n_sk_hr_payroll_oca.field_hr_employee__l10n_sk_health_oop_claim
+#: model:ir.model.fields,field_description:l10n_sk_hr_payroll_oca.field_hr_version__l10n_sk_health_oop_claim
+msgid "Claim Health OOP"
+msgstr "Uplatnit OOP na zdravotní pojištění"
+
+#. module: l10n_sk_hr_payroll_oca
+#: model:ir.model.fields,help:l10n_sk_hr_payroll_oca.field_hr_employee__l10n_sk_health_oop_claim
+#: model:ir.model.fields,help:l10n_sk_hr_payroll_oca.field_hr_version__l10n_sk_health_oop_claim
+msgid ""
+"Claim the health-insurance deductible allowance (OOP) for low earners in a "
+"regular employment relationship. It reduces ONLY the employee's health "
+"assessment base: max 380 €/mo, phased out by 2 € of base per 1 € of income "
+"above 380 €, reaching 0 at 570 €. Must be claimed in writing; it does not "
+"apply to an agreement."
+msgstr ""
+"Uplatnit odpočitatelnou položku (OOP) na zdravotní pojištění pro "
+"nízkopříjmové zaměstnance v pracovním poměru. Snižuje POUZE vyměřovací "
+"základ zaměstnance pro zdravotní pojištění: max. 380 €/měs., snižuje se o 2 "
+"€ základu za každé 1 € příjmu nad 380 € a při 570 € dosáhne 0. Musí se "
+"uplatnit písemně; na dohodu se nevztahuje."
+
+#. module: l10n_sk_hr_payroll_oca
+#: model:ir.model.fields,field_description:l10n_sk_hr_payroll_oca.field_hr_payroll_structure__company_id
+#: model:ir.model.fields,field_description:l10n_sk_hr_payroll_oca.field_l10n_sk_tax_reconciliation__company_id
+msgid "Company"
+msgstr "Společnost"
+
+#. module: l10n_sk_hr_payroll_oca
+#: model:hr.salary.rule.category,name:l10n_sk_hr_payroll_oca.COMP
+msgid "Company Contribution"
+msgstr "Příspěvek zaměstnavatele"
+
+#. module: l10n_sk_hr_payroll_oca
+#: model_terms:ir.ui.view,arch_db:l10n_sk_hr_payroll_oca.l10n_sk_tax_reconciliation_view_form
+msgid "Compute"
+msgstr "Vypočítat"
+
+#. module: l10n_sk_hr_payroll_oca
+#: model:ir.model.fields.selection,name:l10n_sk_hr_payroll_oca.selection__l10n_sk_tax_reconciliation__state__computed
+msgid "Computed"
+msgstr "Vypočteno"
+
+#. module: l10n_sk_hr_payroll_oca
+#: model_terms:ir.ui.view,arch_db:l10n_sk_hr_payroll_oca.l10n_sk_tax_reconciliation_view_form
+msgid "Computed reconciliation"
+msgstr "Vypočtené zúčtování"
+
+#. module: l10n_sk_hr_payroll_oca
+#: model:ir.model.fields,field_description:l10n_sk_hr_payroll_oca.field_hr_payroll_structure__country_id
+msgid "Country"
+msgstr "Země"
+
+#. module: l10n_sk_hr_payroll_oca
+#: model:ir.model.fields,help:l10n_sk_hr_payroll_oca.field_hr_payroll_structure__country_id
+msgid ""
+"Country this salary structure belongs to. Leave empty for a structure shared"
+" by companies of any country. The payroll configuration is filtered so a "
+"company only sees the salary structures of its own country."
+msgstr ""
+"Země, do které tato mzdová struktura patří. Nechte prázdné pro strukturu "
+"sdílenou společnostmi z libovolné země. Konfigurace mezd je filtrována tak, "
+"aby společnost viděla jen mzdové struktury své země."
+
+#. module: l10n_sk_hr_payroll_oca
+#: model:ir.model.fields,field_description:l10n_sk_hr_payroll_oca.field_l10n_sk_tax_reconciliation__create_uid
+msgid "Created by"
+msgstr "Vytvořeno uživatelem"
+
+#. module: l10n_sk_hr_payroll_oca
+#: model:ir.model.fields,field_description:l10n_sk_hr_payroll_oca.field_l10n_sk_tax_reconciliation__create_date
+msgid "Created on"
+msgstr "Vytvořeno dne"
+
+#. module: l10n_sk_hr_payroll_oca
+#: model:ir.model.fields,field_description:l10n_sk_hr_payroll_oca.field_l10n_sk_tax_reconciliation__currency_id
+msgid "Currency"
+msgstr "Měna"
+
+#. module: l10n_sk_hr_payroll_oca
+#: model:hr.salary.rule,name:l10n_sk_hr_payroll_oca.l10n_sk_hr_payroll_structure_sk_employee_salary_deduction_salary_rule
+#: model:hr.salary.rule.category,name:l10n_sk_hr_payroll_oca.DED
+msgid "Deduction"
+msgstr "Srážka"
+
+#. module: l10n_sk_hr_payroll_oca
+#: model:hr.salary.rule.category,name:l10n_sk_hr_payroll_oca.hr_payroll_stub
+msgid "Deferred / Stub"
+msgstr "Odložené / zástupné"
+
+#. module: l10n_sk_hr_payroll_oca
+#: model:hr.salary.rule,name:l10n_sk_hr_payroll_oca.l10n_sk_disability_insurance_employee
+msgid "Disability Insurance"
+msgstr "Pojištění pro případ invalidity"
+
+#. module: l10n_sk_hr_payroll_oca
+#: model:hr.salary.rule,name:l10n_sk_hr_payroll_oca.l10n_sk_disability_insurance_employer
+msgid "Disability Insurance (Employer)"
+msgstr "Invalidní pojištění (zaměstnavatel)"
+
+#. module: l10n_sk_hr_payroll_oca
+#: model:ir.model.fields,field_description:l10n_sk_hr_payroll_oca.field_hr_employee__display_name
+#: model:ir.model.fields,field_description:l10n_sk_hr_payroll_oca.field_hr_leave_accrual_plan__display_name
+#: model:ir.model.fields,field_description:l10n_sk_hr_payroll_oca.field_hr_leave_type__display_name
+#: model:ir.model.fields,field_description:l10n_sk_hr_payroll_oca.field_hr_payroll_structure__display_name
+#: model:ir.model.fields,field_description:l10n_sk_hr_payroll_oca.field_hr_payslip__display_name
+#: model:ir.model.fields,field_description:l10n_sk_hr_payroll_oca.field_hr_version__display_name
+#: model:ir.model.fields,field_description:l10n_sk_hr_payroll_oca.field_l10n_sk_tax_reconciliation__display_name
+msgid "Display Name"
+msgstr "Zobrazovaný název"
+
+#. module: l10n_sk_hr_payroll_oca
+#: model:ir.model.fields.selection,name:l10n_sk_hr_payroll_oca.selection__hr_payroll_structure__l10n_sk_agreement_type__dobps
+#: model:ir.model.fields.selection,name:l10n_sk_hr_payroll_oca.selection__hr_version__l10n_sk_agreement_type__dobps
+msgid "DoBPŠ — student work agreement"
+msgstr ""
+
+#. module: l10n_sk_hr_payroll_oca
+#: model:ir.model.fields.selection,name:l10n_sk_hr_payroll_oca.selection__hr_payroll_structure__l10n_sk_agreement_type__dopc
+#: model:ir.model.fields.selection,name:l10n_sk_hr_payroll_oca.selection__hr_version__l10n_sk_agreement_type__dopc
+msgid "DoPČ — agreement on work activity"
+msgstr ""
+
+#. module: l10n_sk_hr_payroll_oca
+#: model:ir.model.fields.selection,name:l10n_sk_hr_payroll_oca.selection__hr_payroll_structure__l10n_sk_agreement_type__dovp
+#: model:ir.model.fields.selection,name:l10n_sk_hr_payroll_oca.selection__hr_version__l10n_sk_agreement_type__dovp
+msgid "DoVP — agreement to perform work"
+msgstr "DoVP – dohoda o vykonání práce"
+
+#. module: l10n_sk_hr_payroll_oca
+#: model:ir.model.fields.selection,name:l10n_sk_hr_payroll_oca.selection__l10n_sk_tax_reconciliation__state__draft
+msgid "Draft"
+msgstr "Koncept"
+
+#. module: l10n_sk_hr_payroll_oca
+#: model:ir.model,name:l10n_sk_hr_payroll_oca.model_hr_employee
+#: model:ir.model.fields,field_description:l10n_sk_hr_payroll_oca.field_l10n_sk_tax_reconciliation__employee_id
+msgid "Employee"
+msgstr "Zaměstnanec"
+
+#. module: l10n_sk_hr_payroll_oca
+#: model:ir.model,name:l10n_sk_hr_payroll_oca.model_hr_version
+msgid "Employee Contract / Version"
+msgstr "Smlouva zaměstnance"
+
+#. module: l10n_sk_hr_payroll_oca
+#: model:ir.model.fields,field_description:l10n_sk_hr_payroll_oca.field_l10n_sk_tax_reconciliation__employee_premium
+msgid "Employee Premium"
+msgstr "Zaměstnanecká prémie"
+
+#. module: l10n_sk_hr_payroll_oca
+#: model:ir.model.fields,help:l10n_sk_hr_payroll_oca.field_l10n_sk_tax_reconciliation__employee_premium
+msgid ""
+"Employee premium (§32a ZDP), if the employee qualifies. Added to the "
+"settlement as a credit. Usually 0."
+msgstr ""
+"Zaměstnanecká prémie (§ 32a ZDP), pokud na ni má zaměstnanec nárok. Připočte"
+" se k zúčtování jako kredit. Obvykle 0."
+
+#. module: l10n_sk_hr_payroll_oca
+#: model:hr.leave.type,name:l10n_sk_hr_payroll_oca.l10n_sk_leave_type_employer_pocasie
+msgid "Employer Obstacle — Adverse Weather (§ 142 ods. 2)"
+msgstr "Překážka na straně zaměstnavatele – nepříznivé počasí (§ 142 odst. 2)"
+
+#. module: l10n_sk_hr_payroll_oca
+#: model:hr.leave.type,name:l10n_sk_hr_payroll_oca.l10n_sk_leave_type_employer_prestoj
+msgid "Employer Obstacle — Downtime / prestoj (§ 142 ods. 1)"
+msgstr "Překážka na straně zaměstnavatele – prostoj (§ 142 odst. 1)"
+
+#. module: l10n_sk_hr_payroll_oca
+#: model:hr.leave.type,name:l10n_sk_hr_payroll_oca.l10n_sk_leave_type_employer_ine
+msgid "Employer Obstacle — Other (§ 142 ods. 3)"
+msgstr "Překážka na straně zaměstnavatele – jiná (§ 142 odst. 3)"
+
+#. module: l10n_sk_hr_payroll_oca
+#: model:hr.leave.type,name:l10n_sk_hr_payroll_oca.l10n_sk_leave_type_employer_vazne
+msgid "Employer Obstacle — Serious Operational Reasons (§ 142 ods. 4)"
+msgstr ""
+"Překážka na straně zaměstnavatele – vážné provozní důvody (§ 142 odst. 4)"
+
+#. module: l10n_sk_hr_payroll_oca
+#: model:hr.salary.rule,name:l10n_sk_hr_payroll_oca.l10n_sk_employer_obstacle_allowance
+msgid "Employer Work Obstacle Pay (§ 142)"
+msgstr "Náhrada mzdy při překážce na straně zaměstnavatele (§ 142)"
+
+#. module: l10n_sk_hr_payroll_oca
+#: model:ir.model.fields.selection,name:l10n_sk_hr_payroll_oca.selection__hr_leave_type__l10n_sk_payroll_code__prekazka_ine
+msgid "Employer obstacle — other (§ 142/3)"
+msgstr "Překážka na straně zaměstnavatele — ostatní (§ 142/3)"
+
+#. module: l10n_sk_hr_payroll_oca
+#: model:ir.model.fields.selection,name:l10n_sk_hr_payroll_oca.selection__hr_leave_type__l10n_sk_payroll_code__prekazka_prestoj
+msgid "Employer obstacle — prestoj (§ 142/1)"
+msgstr "Překážka na straně zaměstnavatele — prostoj (§ 142/1)"
+
+#. module: l10n_sk_hr_payroll_oca
+#: model:ir.model.fields.selection,name:l10n_sk_hr_payroll_oca.selection__hr_leave_type__l10n_sk_payroll_code__prekazka_vazne
+msgid "Employer obstacle — serious operational (§ 142/4)"
+msgstr "Překážka na straně zaměstnavatele — vážné provozní důvody (§ 142/4)"
+
+#. module: l10n_sk_hr_payroll_oca
+#: model:ir.model.fields.selection,name:l10n_sk_hr_payroll_oca.selection__hr_leave_type__l10n_sk_payroll_code__prekazka_pocasie
+msgid "Employer obstacle — weather (§ 142/2)"
+msgstr "Překážka na straně zaměstnavatele — nepříznivé počasí (§ 142/2)"
+
+#. module: l10n_sk_hr_payroll_oca
+#: model:ir.model.fields.selection,name:l10n_sk_hr_payroll_oca.selection__hr_version__l10n_sk_agreement_type__none
+msgid "Employment (not an agreement)"
+msgstr "Pracovní poměr (ne dohoda)"
+
+#. module: l10n_sk_hr_payroll_oca
+#: model:ir.model.fields.selection,name:l10n_sk_hr_payroll_oca.selection__hr_payroll_structure__l10n_sk_agreement_type__none
+msgid "Employment (pracovný pomer)"
+msgstr ""
+
+#. module: l10n_sk_hr_payroll_oca
+#: model:hr.leave.type,name:l10n_sk_hr_payroll_oca.l10n_sk_leave_type_ocr
+msgid "Family Care (OČR)"
+msgstr ""
+
+#. module: l10n_sk_hr_payroll_oca
+#: model:ir.model.fields.selection,name:l10n_sk_hr_payroll_oca.selection__hr_leave_type__l10n_sk_payroll_code__ocr
+msgid "Family care (OČR)"
+msgstr ""
+
+#. module: l10n_sk_hr_payroll_oca
+#: model:ir.model.fields.selection,name:l10n_sk_hr_payroll_oca.selection__hr_version__l10n_sk_meal_allowance_type__financial
+msgid "Financial contribution"
+msgstr "Finanční příspěvek"
+
+#. module: l10n_sk_hr_payroll_oca
+#: model_terms:ir.ui.view,arch_db:l10n_sk_hr_payroll_oca.hr_employee_view_form_l10n_sk
+#: model_terms:ir.ui.view,arch_db:l10n_sk_hr_payroll_oca.hr_version_view_form_l10n_sk
+msgid "Garnishment (Slovakia)"
+msgstr "Exekuce (Slovensko)"
+
+#. module: l10n_sk_hr_payroll_oca
+#: model:ir.model.fields,field_description:l10n_sk_hr_payroll_oca.field_hr_employee__l10n_sk_garnishment_dependents
+#: model:ir.model.fields,field_description:l10n_sk_hr_payroll_oca.field_hr_version__l10n_sk_garnishment_dependents
+msgid "Garnishment Dependents"
+msgstr "Vyživované osoby pro srážky ze mzdy"
+
+#. module: l10n_sk_hr_payroll_oca
+#: model:ir.model.fields,field_description:l10n_sk_hr_payroll_oca.field_l10n_sk_tax_reconciliation__gather_from_payslips
+msgid "Gather from Payslips"
+msgstr "Načíst z výplatních pásek"
+
+#. module: l10n_sk_hr_payroll_oca
+#. odoo-python
+#: code:addons/l10n_sk_hr_payroll_oca/models/hr_payslip.py:0
+msgid "Global Leaves"
+msgstr "Souhrnná nepřítomnost"
+
+#. module: l10n_sk_hr_payroll_oca
+#: model:hr.salary.rule.category,name:l10n_sk_hr_payroll_oca.GROSS
+msgid "Gross"
+msgstr "Hrubá mzda"
+
+#. module: l10n_sk_hr_payroll_oca
+#: model:ir.model.fields,help:l10n_sk_hr_payroll_oca.field_hr_employee__l10n_sk_hourly_wage
+#: model:ir.model.fields,help:l10n_sk_hr_payroll_oca.field_hr_version__l10n_sk_hourly_wage
+msgid ""
+"Gross hourly wage for an hourly-paid worker (e.g. a DoBPŠ student). When set"
+" (> 0), BASIC = actual worked hours (WORK100) × this rate, instead of the "
+"monthly wage with day-proration."
+msgstr ""
+
+#. module: l10n_sk_hr_payroll_oca
+#: model:hr.salary.rule,name:l10n_sk_hr_payroll_oca.l10n_sk_guarantee_insurance_employer
+msgid "Guarantee Insurance (Employer)"
+msgstr "Garanční pojištění (zaměstnavatel)"
+
+#. module: l10n_sk_hr_payroll_oca
+#: model:ir.model.fields,field_description:l10n_sk_hr_payroll_oca.field_hr_employee__l10n_sk_guarantee_exempt
+#: model:ir.model.fields,field_description:l10n_sk_hr_payroll_oca.field_hr_version__l10n_sk_guarantee_exempt
+msgid "Guarantee-insurance exempt (≥50% statutory owner)"
+msgstr "Bez garančního pojištění (statutár s podílem ≥ 50 %)"
+
+#. module: l10n_sk_hr_payroll_oca
+#: model:hr.salary.rule,name:l10n_sk_hr_payroll_oca.l10n_sk_health_insurance_employee
+msgid "Health Insurance"
+msgstr "Zdravotní pojištění"
+
+#. module: l10n_sk_hr_payroll_oca
+#: model:hr.salary.rule,name:l10n_sk_hr_payroll_oca.l10n_sk_health_insurance_employer
+msgid "Health Insurance (Employer)"
+msgstr "Zdravotní pojištění (zaměstnavatel)"
+
+#. module: l10n_sk_hr_payroll_oca
+#: model:hr.salary.rule,name:l10n_sk_hr_payroll_oca.l10n_sk_health_doplatok_employee
+msgid "Health Insurance Minimum Top-up"
+msgstr "Doplatek zdravotního pojištění do minima"
+
+#. module: l10n_sk_hr_payroll_oca
+#: model:ir.model.fields,field_description:l10n_sk_hr_payroll_oca.field_hr_employee__l10n_sk_health_exempt
+#: model:ir.model.fields,field_description:l10n_sk_hr_payroll_oca.field_hr_version__l10n_sk_health_exempt
+msgid "Health-insurance exempt (štátny poistenec)"
+msgstr ""
+
+#. module: l10n_sk_hr_payroll_oca
+#: model:hr.leave.type,name:l10n_sk_hr_payroll_oca.l10n_sk_leave_type_dovolenka
+#: model:ir.model.fields.selection,name:l10n_sk_hr_payroll_oca.selection__hr_leave_type__l10n_sk_payroll_code__dovolenka
+msgid "Holiday"
+msgstr "Dovolená"
+
+#. module: l10n_sk_hr_payroll_oca
+#: model:hr.salary.rule,name:l10n_sk_hr_payroll_oca.l10n_sk_holiday_allowance
+msgid "Holiday Pay"
+msgstr "Náhrada mzdy za dovolenou"
+
+#. module: l10n_sk_hr_payroll_oca
+#: model:ir.model.fields,field_description:l10n_sk_hr_payroll_oca.field_hr_employee__l10n_sk_hourly_wage
+#: model:ir.model.fields,field_description:l10n_sk_hr_payroll_oca.field_hr_version__l10n_sk_hourly_wage
+msgid "Hourly Wage (SK)"
+msgstr "Hodinová mzda (SK)"
+
+#. module: l10n_sk_hr_payroll_oca
+#: model:ir.model.fields,field_description:l10n_sk_hr_payroll_oca.field_hr_employee__id
+#: model:ir.model.fields,field_description:l10n_sk_hr_payroll_oca.field_hr_leave_accrual_plan__id
+#: model:ir.model.fields,field_description:l10n_sk_hr_payroll_oca.field_hr_leave_type__id
+#: model:ir.model.fields,field_description:l10n_sk_hr_payroll_oca.field_hr_payroll_structure__id
+#: model:ir.model.fields,field_description:l10n_sk_hr_payroll_oca.field_hr_payslip__id
+#: model:ir.model.fields,field_description:l10n_sk_hr_payroll_oca.field_hr_version__id
+#: model:ir.model.fields,field_description:l10n_sk_hr_payroll_oca.field_l10n_sk_tax_reconciliation__id
+msgid "ID"
+msgstr ""
+
+#. module: l10n_sk_hr_payroll_oca
+#: model:hr.salary.rule.category,name:l10n_sk_hr_payroll_oca.hr_payroll_income_tax_employee
+msgid "Income Tax"
+msgstr "Daň z příjmů"
+
+#. module: l10n_sk_hr_payroll_oca
+#: model:hr.salary.rule,name:l10n_sk_hr_payroll_oca.l10n_sk_income_tax_employee
+msgid "Income Tax (advance)"
+msgstr "Daň z příjmů (záloha)"
+
+#. module: l10n_sk_hr_payroll_oca
+#: model:hr.salary.rule,name:l10n_sk_hr_payroll_oca.l10n_sk_tax_base
+#: model:hr.salary.rule.category,name:l10n_sk_hr_payroll_oca.hr_payroll_taxbase
+msgid "Income Tax Base"
+msgstr "Základ daně z příjmů"
+
+#. module: l10n_sk_hr_payroll_oca
+#: model:hr.salary.rule,name:l10n_sk_hr_payroll_oca.l10n_sk_income_tax_total
+#: model:hr.salary.rule.category,name:l10n_sk_hr_payroll_oca.hr_payroll_income_tax_employee_total
+msgid "Income Tax Total"
+msgstr "Daň z příjmů celkem"
+
+#. module: l10n_sk_hr_payroll_oca
+#: model:ir.model.fields,help:l10n_sk_hr_payroll_oca.field_l10n_sk_tax_reconciliation__asignacia_note
+msgid ""
+"Informational note for the 2 %/3 % tax assignation (§50 ZDP) — the share of "
+"paid tax the employee may assign to an NGO. Not computed here; recorded for "
+"the employer's annual tax payment certificate."
+msgstr ""
+"Informativní údaj pro poukázání 2 %/3 % daně (§ 50 ZDP) – podíl zaplacené "
+"daně, který může zaměstnanec poukázat neziskové organizaci. Zde se nepočítá;"
+" zaznamenává se pro potvrzení zaměstnavatele o zaplacení daně."
+
+#. module: l10n_sk_hr_payroll_oca
+#: model:hr.salary.rule,name:l10n_sk_hr_payroll_oca.l10n_sk_short_time_work_employer
+msgid "Insurance to Finance Support during Short-Time Work (Employer)"
+msgstr ""
+"Pojištění na financování podpory v době skrácené práce (zaměstnavatel)"
+
+#. module: l10n_sk_hr_payroll_oca
+#: model:ir.model.fields.selection,name:l10n_sk_hr_payroll_oca.selection__hr_version__l10n_sk_pension_type__disability_at_age
+msgid ""
+"Invalidný dôchodok po dovŕšení dôchodkového veku (disability, pension age "
+"reached)"
+msgstr ""
+
+#. module: l10n_sk_hr_payroll_oca
+#: model:ir.model.fields.selection,name:l10n_sk_hr_payroll_oca.selection__hr_version__l10n_sk_pension_type__disability
+msgid "Invalidný dôchodok, pokles do 70 % (disability up to 70 %)"
+msgstr ""
+
+#. module: l10n_sk_hr_payroll_oca
+#: model:ir.model.fields.selection,name:l10n_sk_hr_payroll_oca.selection__hr_version__l10n_sk_pension_type__disability_over_70
+msgid "Invalidný dôchodok, pokles nad 70 % (disability over 70 %)"
+msgstr ""
+
+#. module: l10n_sk_hr_payroll_oca
+#: model:ir.model.fields.selection,name:l10n_sk_hr_payroll_oca.selection__hr_version__l10n_sk_pension_type__disability_service
+msgid "Invalidný výsluhový dôchodok (service disability)"
+msgstr ""
+
+#. module: l10n_sk_hr_payroll_oca
+#: model:ir.model.fields,field_description:l10n_sk_hr_payroll_oca.field_l10n_sk_tax_reconciliation__write_uid
+msgid "Last Updated by"
+msgstr "Naposledy upraveno uživatelem"
+
+#. module: l10n_sk_hr_payroll_oca
+#: model:ir.model.fields,field_description:l10n_sk_hr_payroll_oca.field_l10n_sk_tax_reconciliation__write_date
+msgid "Last Updated on"
+msgstr "Naposledy upraveno dne"
+
+#. module: l10n_sk_hr_payroll_oca
+#: model:hr.leave.type,name:l10n_sk_hr_payroll_oca.l10n_sk_leave_type_materska
+msgid "Maternity Leave (materská, § 166 ods. 1)"
+msgstr ""
+
+#. module: l10n_sk_hr_payroll_oca
+#: model:ir.model.fields.selection,name:l10n_sk_hr_payroll_oca.selection__hr_leave_type__l10n_sk_payroll_code__materska
+msgid "Maternity leave (§ 166/1)"
+msgstr "Mateřská dovolená (§ 166/1)"
+
+#. module: l10n_sk_hr_payroll_oca
+#: model:hr.salary.rule,name:l10n_sk_hr_payroll_oca.l10n_sk_meal_voucher_employer
+msgid "Meal Allowance (Employer contribution)"
+msgstr "Stravné (příspěvek zaměstnavatele)"
+
+#. module: l10n_sk_hr_payroll_oca
+#: model:hr.salary.rule.category,name:l10n_sk_hr_payroll_oca.hr_payroll_meal_employer_cost
+msgid "Meal Allowance (Employer cost)"
+msgstr "Stravné (náklad zaměstnavatele)"
+
+#. module: l10n_sk_hr_payroll_oca
+#: model_terms:ir.ui.view,arch_db:l10n_sk_hr_payroll_oca.hr_employee_view_form_l10n_sk
+#: model_terms:ir.ui.view,arch_db:l10n_sk_hr_payroll_oca.hr_version_view_form_l10n_sk
+msgid "Meal Allowance (Slovakia)"
+msgstr "Stravné (Slovensko)"
+
+#. module: l10n_sk_hr_payroll_oca
+#: model:ir.model.fields,field_description:l10n_sk_hr_payroll_oca.field_hr_employee__l10n_sk_meal_allowance_type
+#: model:ir.model.fields,field_description:l10n_sk_hr_payroll_oca.field_hr_version__l10n_sk_meal_allowance_type
+msgid "Meal Allowance Type"
+msgstr "Typ stravování"
+
+#. module: l10n_sk_hr_payroll_oca
+#: model:ir.model.fields,field_description:l10n_sk_hr_payroll_oca.field_hr_employee__l10n_sk_meal_days
+#: model:ir.model.fields,field_description:l10n_sk_hr_payroll_oca.field_hr_version__l10n_sk_meal_days
+msgid "Meal Days / Month"
+msgstr "Dny stravování / měsíc"
+
+#. module: l10n_sk_hr_payroll_oca
+#: model:ir.model.fields,field_description:l10n_sk_hr_payroll_oca.field_hr_employee__l10n_sk_meal_voucher_employer
+#: model:ir.model.fields,field_description:l10n_sk_hr_payroll_oca.field_hr_version__l10n_sk_meal_voucher_employer
+msgid "Meal Employer Contribution (per day, override)"
+msgstr "Příspěvek zaměstnavatele na stravování (na den, přepis)"
+
+#. module: l10n_sk_hr_payroll_oca
+#: model:hr.salary.rule,name:l10n_sk_hr_payroll_oca.l10n_sk_meal_voucher_employee
+msgid "Meal Voucher (Employee share)"
+msgstr "Stravenka (podíl zaměstnance)"
+
+#. module: l10n_sk_hr_payroll_oca
+#: model:ir.model.fields,field_description:l10n_sk_hr_payroll_oca.field_hr_employee__l10n_sk_meal_voucher_employee
+#: model:ir.model.fields,field_description:l10n_sk_hr_payroll_oca.field_hr_version__l10n_sk_meal_voucher_employee
+msgid "Meal Voucher Employee Share (per day, override)"
+msgstr "Podíl zaměstnance na stravence (na den, přepis)"
+
+#. module: l10n_sk_hr_payroll_oca
+#: model:hr.salary.rule.category,name:l10n_sk_hr_payroll_oca.hr_payroll_meal_vouchers_employee
+msgid "Meal Vouchers (Employee)"
+msgstr "Stravenky (zaměstnanec)"
+
+#. module: l10n_sk_hr_payroll_oca
+#: model:hr.salary.rule.category,name:l10n_sk_hr_payroll_oca.hr_payroll_meal_vouchers_employer
+msgid "Meal Vouchers (Employer)"
+msgstr "Stravenky (zaměstnavatel)"
+
+#. module: l10n_sk_hr_payroll_oca
+#: model:ir.model.fields,field_description:l10n_sk_hr_payroll_oca.field_hr_employee__l10n_sk_meal_short_shift
+#: model:ir.model.fields,field_description:l10n_sk_hr_payroll_oca.field_hr_version__l10n_sk_meal_short_shift
+msgid "Meal also for a Shift of Four Hours or Less"
+msgstr "Stravování i při směně čtyři hodiny a méně"
+
+#. module: l10n_sk_hr_payroll_oca
+#: model:ir.model.fields,help:l10n_sk_hr_payroll_oca.field_hr_employee__l10n_sk_meal_allowance_type
+#: model:ir.model.fields,help:l10n_sk_hr_payroll_oca.field_hr_version__l10n_sk_meal_allowance_type
+msgid ""
+"Meal provision under § 152 of the Labour Code. The employer contributes at "
+"least 55 % of the meal price (the voucher value), but at most 55 % of the "
+"5-12 hour travel meal allowance per meal (§ 152 ods. 3); the payslip uses "
+"that maximum. The contribution is exempt from income tax and from both the "
+"social and health assessment bases."
+msgstr ""
+"Stravování podle § 152 slovenského zákoníku práce. Zaměstnavatel přispívá "
+"nejméně 55 % ceny jídla (hodnoty stravenky), ale nejvýše 55 % stravného při "
+"pracovní cestě 5–12 hodin na jedno jídlo (§ 152 odst. 3); výplatní páska "
+"používá toto maximum. Příspěvek je osvobozen od daně z příjmů a nezahrnuje "
+"se do vyměřovacího základu sociálního ani zdravotního pojištění."
+
+#. module: l10n_sk_hr_payroll_oca
+#: model:ir.model.fields.selection,name:l10n_sk_hr_payroll_oca.selection__hr_version__l10n_sk_meal_allowance_type__voucher
+msgid "Meal voucher"
+msgstr "Stravenka"
+
+#. module: l10n_sk_hr_payroll_oca
+#: model:ir.model.fields,field_description:l10n_sk_hr_payroll_oca.field_hr_leave_accrual_plan__name
+#: model:ir.model.fields,field_description:l10n_sk_hr_payroll_oca.field_l10n_sk_tax_reconciliation__name
+msgid "Name"
+msgstr "Název"
+
+#. module: l10n_sk_hr_payroll_oca
+#: model:hr.salary.rule.category,name:l10n_sk_hr_payroll_oca.NET
+msgid "Net"
+msgstr "Základ"
+
+#. module: l10n_sk_hr_payroll_oca
+#: model:hr.salary.rule,name:l10n_sk_hr_payroll_oca.l10n_sk_hr_payroll_structure_sk_employee_salary_net_salary
+msgid "Net Salary"
+msgstr "Čistá mzda"
+
+#. module: l10n_sk_hr_payroll_oca
+#: model:ir.model.fields.selection,name:l10n_sk_hr_payroll_oca.selection__hr_version__l10n_sk_meal_allowance_type__none
+msgid "None"
+msgstr "Žádné"
+
+#. module: l10n_sk_hr_payroll_oca
+#: model:ir.model.fields,help:l10n_sk_hr_payroll_oca.field_hr_employee__l10n_sk_meal_days
+#: model:ir.model.fields,help:l10n_sk_hr_payroll_oca.field_hr_version__l10n_sk_meal_days
+msgid ""
+"Number of days the meal allowance is provided. Leave 0 to count the days of "
+"the payslip with more than four hours worked."
+msgstr ""
+"Počet dní, za které se poskytuje stravování. Ponechte 0, mají-li se počítat "
+"dny výplatní pásky, ve kterých zaměstnanec odpracoval více než čtyři hodiny."
+
+#. module: l10n_sk_hr_payroll_oca
+#: model:ir.model.fields,help:l10n_sk_hr_payroll_oca.field_hr_employee__l10n_sk_garnishment_dependents
+#: model:ir.model.fields,help:l10n_sk_hr_payroll_oca.field_hr_version__l10n_sk_garnishment_dependents
+msgid ""
+"Number of dependants the debtor supports, used to raise the non-seizable "
+"amount of a wage garnishment. Each dependant adds 25% of the basic non-"
+"seizable amount. Only used when a garnishment input (GARNISHMENT / "
+"GARNISHMENT_PRIORITY) is present on the payslip."
+msgstr ""
+"Počet vyživovaných osob povinného, který zvyšuje nezabavitelnou částku při "
+"srážkách ze mzdy. Každá vyživovaná osoba přidává 25 % základní nezabavitelné"
+" částky. Použije se jen tehdy, je-li na výplatní pásce vstup srážky "
+"(GARNISHMENT / GARNISHMENT_PRIORITY)."
+
+#. module: l10n_sk_hr_payroll_oca
+#: model:ir.model.fields,help:l10n_sk_hr_payroll_oca.field_hr_employee__l10n_sk_children_15_18
+#: model:ir.model.fields,help:l10n_sk_hr_payroll_oca.field_hr_version__l10n_sk_children_15_18
+msgid ""
+"Number of dependent children aged 15 to under 18 for the child bonus "
+"(€50/child in 2025 & 2026)."
+msgstr ""
+"Počet vyživovaných dětí ve věku od 15 do 18 let pro daňový bonus (50 €/dítě "
+"v letech 2025 a 2026)."
+
+#. module: l10n_sk_hr_payroll_oca
+#: model:ir.model.fields,help:l10n_sk_hr_payroll_oca.field_hr_employee__l10n_sk_children_over_18
+#: model:ir.model.fields,help:l10n_sk_hr_payroll_oca.field_hr_version__l10n_sk_children_over_18
+msgid ""
+"Number of dependent children aged 18 or over, for the child tax bonus of "
+"2023 and 2024 (€50 a child, § 52zzp ods. 4 zákona 595/2003). It applies to "
+"December 2024 at the latest: from January 2025 a child of 18 or over has no "
+"bonus, and a number left here is ignored."
+msgstr ""
+"Počet vyživovaných dětí ve věku 18 let a více pro účely daňového bonusu za "
+"roky 2023 a 2024 (50 € na dítě, § 52zzp ods. 4 zákona 595/2003). Uplatní se "
+"nejpozději za prosinec 2024: od ledna 2025 na dítě od 18 let daňový bonus "
+"nenáleží a ponechaný počet se nebere v úvahu."
+
+#. module: l10n_sk_hr_payroll_oca
+#: model:ir.model.fields,help:l10n_sk_hr_payroll_oca.field_hr_employee__l10n_sk_children_under_15
+#: model:ir.model.fields,help:l10n_sk_hr_payroll_oca.field_hr_version__l10n_sk_children_under_15
+msgid ""
+"Number of dependent children under 15 for the child tax bonus (€100/child in"
+" 2025 & 2026)."
+msgstr ""
+"Počet vyživovaných dětí do 15 let pro daňový bonus na dítě (100 €/dítě v "
+"letech 2025 a 2026)."
+
+#. module: l10n_sk_hr_payroll_oca
+#: model:ir.model.fields.selection,name:l10n_sk_hr_payroll_oca.selection__l10n_sk_tax_reconciliation__result_type__preplatok
+msgid "Overpayment"
+msgstr "Přeplatek"
+
+#. module: l10n_sk_hr_payroll_oca
+#: model:ir.model.fields,field_description:l10n_sk_hr_payroll_oca.field_l10n_sk_tax_reconciliation__result_amount
+msgid "Overpayment (+) / Underpayment (−)"
+msgstr "Přeplatek (+) / nedoplatek (−)"
+
+#. module: l10n_sk_hr_payroll_oca
+#: model:hr.leave.type,name:l10n_sk_hr_payroll_oca.l10n_sk_leave_type_obstacle_accompany_disabled
+msgid "Paid Obstacle — Accompanying a Disabled Child ZŤP (10 days/year)"
+msgstr ""
+
+#. module: l10n_sk_hr_payroll_oca
+#: model:hr.leave.type,name:l10n_sk_hr_payroll_oca.l10n_sk_leave_type_obstacle_accompany
+msgid "Paid Obstacle — Accompanying a Family Member (7 days/year)"
+msgstr "Placená překážka – doprovod rodinného příslušníka (7 dní/rok)"
+
+#. module: l10n_sk_hr_payroll_oca
+#: model:hr.leave.type,name:l10n_sk_hr_payroll_oca.l10n_sk_leave_type_obstacle_exam
+msgid "Paid Obstacle — Medical Examination (7 days/year)"
+msgstr "Placená překážka – lékařské vyšetření (7 dní/rok)"
+
+#. module: l10n_sk_hr_payroll_oca
+#: model:hr.leave.type,name:l10n_sk_hr_payroll_oca.l10n_sk_leave_type_obstacle
+msgid "Paid Work Obstacle"
+msgstr "Placená překážka v práci"
+
+#. module: l10n_sk_hr_payroll_oca
+#: model:hr.salary.rule,name:l10n_sk_hr_payroll_oca.l10n_sk_obstacle_allowance
+msgid "Paid Work Obstacle Pay"
+msgstr "Náhrada mzdy při placené překážce v práci"
+
+#. module: l10n_sk_hr_payroll_oca
+#: model:ir.model.fields.selection,name:l10n_sk_hr_payroll_oca.selection__hr_leave_type__l10n_sk_payroll_code__obstacle
+msgid "Paid work obstacle"
+msgstr "Placená překážka v práci"
+
+#. module: l10n_sk_hr_payroll_oca
+#: model:hr.leave.type,name:l10n_sk_hr_payroll_oca.l10n_sk_leave_type_rodicovska
+msgid "Parental Leave (rodičovská, § 166 ods. 2)"
+msgstr ""
+
+#. module: l10n_sk_hr_payroll_oca
+#: model:ir.model.fields.selection,name:l10n_sk_hr_payroll_oca.selection__hr_leave_type__l10n_sk_payroll_code__rodicovska
+msgid "Parental leave (§ 166/2)"
+msgstr "Rodičovská dovolená (§ 166/2)"
+
+#. module: l10n_sk_hr_payroll_oca
+#: model:hr.leave.type,name:l10n_sk_hr_payroll_oca.l10n_sk_leave_type_otcovska
+msgid "Paternity Leave (otcovská, § 166 ods. 3)"
+msgstr ""
+
+#. module: l10n_sk_hr_payroll_oca
+#: model:ir.model.fields.selection,name:l10n_sk_hr_payroll_oca.selection__hr_leave_type__l10n_sk_payroll_code__otcovska
+msgid "Paternity leave (§ 166/3)"
+msgstr "Otcovská dovolená (§ 166/3)"
+
+#. module: l10n_sk_hr_payroll_oca
+#: model:ir.model,name:l10n_sk_hr_payroll_oca.model_hr_payslip
+msgid "Payslip"
+msgstr "Výplatní páska"
+
+#. module: l10n_sk_hr_payroll_oca
+#: model:ir.model.fields,help:l10n_sk_hr_payroll_oca.field_l10n_sk_tax_reconciliation__settlement_payslip_id
+msgid ""
+"Payslip of the annual-reconciliation month onto which the "
+"overpayment/underpayment is posted (via the ANNUAL_TAX_SETTLEMENT input)."
+msgstr ""
+"Výplatní páska měsíce ročního zúčtování, na kterou se zaúčtuje "
+"přeplatek/nedoplatek (prostřednictvím vstupu ANNUAL_TAX_SETTLEMENT)."
+
+#. module: l10n_sk_hr_payroll_oca
+#: model:hr.salary.rule,name:l10n_sk_hr_payroll_oca.l10n_sk_pension_contribution_employee
+msgid "Pension Contribution"
+msgstr "Důchodové pojištění"
+
+#. module: l10n_sk_hr_payroll_oca
+#: model:hr.salary.rule,name:l10n_sk_hr_payroll_oca.l10n_sk_pension_contribution_employer
+msgid "Pension Contribution (Employer)"
+msgstr "Důchodové pojištění (zaměstnavatel)"
+
+#. module: l10n_sk_hr_payroll_oca
+#: model:ir.model.fields,field_description:l10n_sk_hr_payroll_oca.field_hr_employee__l10n_sk_nczd_pension_annual
+#: model:ir.model.fields,field_description:l10n_sk_hr_payroll_oca.field_hr_version__l10n_sk_nczd_pension_annual
+#: model:ir.model.fields,field_description:l10n_sk_hr_payroll_oca.field_l10n_sk_tax_reconciliation__pension_annual
+msgid "Pension at 1 January (yearly)"
+msgstr "Důchod k 1. lednu (ročně)"
+
+#. module: l10n_sk_hr_payroll_oca
+#: model:ir.model.fields,field_description:l10n_sk_hr_payroll_oca.field_hr_employee__l10n_sk_pension_type
+#: model:ir.model.fields,field_description:l10n_sk_hr_payroll_oca.field_hr_version__l10n_sk_pension_type
+msgid "Pension granted (SK)"
+msgstr "Přiznaný důchod (SK)"
+
+#. module: l10n_sk_hr_payroll_oca
+#: model:ir.model.fields,help:l10n_sk_hr_payroll_oca.field_hr_employee__l10n_sk_ztp
+#: model:ir.model.fields,help:l10n_sk_hr_payroll_oca.field_hr_version__l10n_sk_ztp
+msgid ""
+"Person with a health disability (>=50% functional impairment). Applies the "
+"halved health-insurance rate (2%/2.5% employee)."
+msgstr ""
+"Osoba se zdravotním postižením (pokles funkční schopnosti >=50 %). Uplatní "
+"se poloviční sazba zdravotního pojištění (2 %/2,5 % zaměstnanec)."
+
+#. module: l10n_sk_hr_payroll_oca
+#: model:ir.model.fields,help:l10n_sk_hr_payroll_oca.field_l10n_sk_tax_reconciliation__result_amount
+msgid ""
+"Positive = overpayment (refund credited to the employee); negative = "
+"underpayment (withheld)."
+msgstr ""
+"Kladná hodnota = přeplatek (vrácení připsané zaměstnanci); záporná = "
+"nedoplatek (sražený)."
+
+#. module: l10n_sk_hr_payroll_oca
+#: model_terms:ir.ui.view,arch_db:l10n_sk_hr_payroll_oca.l10n_sk_tax_reconciliation_view_form
+msgid "Post Settlement"
+msgstr "Zaúčtovat zúčtování"
+
+#. module: l10n_sk_hr_payroll_oca
+#: model:ir.model.fields.selection,name:l10n_sk_hr_payroll_oca.selection__l10n_sk_tax_reconciliation__state__posted
+msgid "Posted"
+msgstr "Zaúčtováno"
+
+#. module: l10n_sk_hr_payroll_oca
+#: model:ir.model.fields.selection,name:l10n_sk_hr_payroll_oca.selection__hr_version__l10n_sk_pension_type__early_old_age
+msgid "Predčasný starobný dôchodok (early old-age)"
+msgstr ""
+
+#. module: l10n_sk_hr_payroll_oca
+#: model:hr.leave.type,name:l10n_sk_hr_payroll_oca.l10n_sk_leave_type_verejna_funkcia
+msgid "Public Office (výkon verejnej funkcie, § 136)"
+msgstr ""
+
+#. module: l10n_sk_hr_payroll_oca
+#: model:hr.leave.type,name:l10n_sk_hr_payroll_oca.l10n_sk_leave_type_karantena
+msgid "Quarantine / Isolation (karanténa)"
+msgstr ""
+
+#. module: l10n_sk_hr_payroll_oca
+#: model:ir.model.fields,field_description:l10n_sk_hr_payroll_oca.field_hr_employee__l10n_sk_income_regular
+#: model:ir.model.fields,field_description:l10n_sk_hr_payroll_oca.field_hr_version__l10n_sk_income_regular
+msgid "Regular monthly income"
+msgstr "Pravidelný měsíční příjem"
+
+#. module: l10n_sk_hr_payroll_oca
+#: model:hr.salary.rule,name:l10n_sk_hr_payroll_oca.l10n_sk_hr_payroll_structure_sk_employee_salary_reimbursement_salary_rule
+msgid "Reimbursement"
+msgstr "Proplacení výdajů"
+
+#. module: l10n_sk_hr_payroll_oca
+#: model:hr.salary.rule,name:l10n_sk_hr_payroll_oca.l10n_sk_reserve_fund_employer
+msgid "Reserve Fund (Employer)"
+msgstr "Rezervní fond solidarity (zaměstnavatel)"
+
+#. module: l10n_sk_hr_payroll_oca
+#: model:ir.model.fields,field_description:l10n_sk_hr_payroll_oca.field_l10n_sk_tax_reconciliation__result_type
+msgid "Result Type"
+msgstr "Typ výsledku"
+
+#. module: l10n_sk_hr_payroll_oca
+#: model:ir.ui.menu,name:l10n_sk_hr_payroll_oca.l10n_sk_tax_reconciliation_menu
+msgid "SK Annual Tax Reconciliation"
+msgstr "SK roční zúčtování daně"
+
+#. module: l10n_sk_hr_payroll_oca
+#: model:ir.model,name:l10n_sk_hr_payroll_oca.model_hr_payroll_structure
+msgid "Salary Structure"
+msgstr "Mzdová struktura"
+
+#. module: l10n_sk_hr_payroll_oca
+#. odoo-python
+#: code:addons/l10n_sk_hr_payroll_oca/models/l10n_sk_tax_reconciliation.py:0
+msgid "Set the settlement payslip before posting the result."
+msgstr "Před zaúčtováním výsledku nastavte výplatní pásku pro zúčtování."
+
+#. module: l10n_sk_hr_payroll_oca
+#: model:ir.model.fields,help:l10n_sk_hr_payroll_oca.field_hr_employee__l10n_sk_agreement_hours_warning
+#: model:ir.model.fields,help:l10n_sk_hr_payroll_oca.field_hr_version__l10n_sk_agreement_hours_warning
+msgid ""
+"Set when the contracted working time exceeds the statutory ceiling for this "
+"kind of agreement."
+msgstr ""
+"Nastaví se, pokud sjednaná pracovní doba překračuje zákonný limit pro tento "
+"druh dohody."
+
+#. module: l10n_sk_hr_payroll_oca
+#: model:ir.model.fields,help:l10n_sk_hr_payroll_oca.field_hr_employee__l10n_sk_agreement_wage_warning
+#: model:ir.model.fields,help:l10n_sk_hr_payroll_oca.field_hr_version__l10n_sk_agreement_wage_warning
+msgid ""
+"Set when the hourly rate of a work agreement is below the minimum hourly "
+"wage."
+msgstr ""
+"Nastaví se, pokud je hodinová sazba dohody o práci nižší než minimální "
+"hodinová mzda."
+
+#. module: l10n_sk_hr_payroll_oca
+#: model:ir.model.fields.selection,name:l10n_sk_hr_payroll_oca.selection__l10n_sk_tax_reconciliation__result_type__none
+msgid "Settled"
+msgstr "Vyrovnáno"
+
+#. module: l10n_sk_hr_payroll_oca
+#: model:ir.model.fields,field_description:l10n_sk_hr_payroll_oca.field_l10n_sk_tax_reconciliation__settlement_line_posted
+msgid "Settlement Line Posted"
+msgstr "Řádek zúčtování zaúčtován"
+
+#. module: l10n_sk_hr_payroll_oca
+#: model:ir.model.fields,field_description:l10n_sk_hr_payroll_oca.field_l10n_sk_tax_reconciliation__settlement_payslip_id
+msgid "Settlement Payslip"
+msgstr "Výplatní páska pro vyrovnání"
+
+#. module: l10n_sk_hr_payroll_oca
+#: model:hr.leave.accrual.plan,name:l10n_sk_hr_payroll_oca.l10n_sk_accrual_plan_ocr_short_14d
+msgid "Short-term family care (OČR) — 14 days/year limit"
+msgstr ""
+
+#. module: l10n_sk_hr_payroll_oca
+#: model:hr.leave.type,name:l10n_sk_hr_payroll_oca.l10n_sk_leave_type_pn
+msgid "Sick Leave (PN)"
+msgstr "Pracovní neschopnost (PN)"
+
+#. module: l10n_sk_hr_payroll_oca
+#: model:ir.model.fields.selection,name:l10n_sk_hr_payroll_oca.selection__hr_leave_type__l10n_sk_payroll_code__pn
+msgid "Sickness (PN)"
+msgstr "Nemoc (PN)"
+
+#. module: l10n_sk_hr_payroll_oca
+#: model:hr.salary.rule.category,name:l10n_sk_hr_payroll_oca.hr_payroll_sickness_comp
+msgid "Sickness Compensation"
+msgstr "Náhrada mzdy při nemoci"
+
+#. module: l10n_sk_hr_payroll_oca
+#: model:hr.salary.rule,name:l10n_sk_hr_payroll_oca.l10n_sk_sickness_compensation
+msgid "Sickness Income Compensation"
+msgstr "Náhrada příjmu při dočasné pracovní neschopnosti"
+
+#. module: l10n_sk_hr_payroll_oca
+#: model:hr.salary.rule,name:l10n_sk_hr_payroll_oca.l10n_sk_sickness_insurance_employee
+msgid "Sickness Insurance"
+msgstr "Nemocenské pojištění"
+
+#. module: l10n_sk_hr_payroll_oca
+#: model:hr.salary.rule,name:l10n_sk_hr_payroll_oca.l10n_sk_sickness_insurance_employer
+msgid "Sickness Insurance (Employer)"
+msgstr "Nemocenské pojištění (zaměstnavatel)"
+
+#. module: l10n_sk_hr_payroll_oca
+#: model:ir.model,name:l10n_sk_hr_payroll_oca.model_l10n_sk_tax_reconciliation
+msgid "Slovak Annual Tax Reconciliation"
+msgstr "Slovenské roční zúčtování daně"
+
+#. module: l10n_sk_hr_payroll_oca
+#: model_terms:ir.ui.view,arch_db:l10n_sk_hr_payroll_oca.hr_employee_view_form_l10n_sk
+#: model_terms:ir.ui.view,arch_db:l10n_sk_hr_payroll_oca.hr_version_view_form_l10n_sk
+msgid "Slovak Payroll"
+msgstr "Slovenské mzdy"
+
+#. module: l10n_sk_hr_payroll_oca
+#: model:ir.model.fields,field_description:l10n_sk_hr_payroll_oca.field_hr_leave_type__l10n_sk_payroll_code
+msgid "Slovak Payroll Code"
+msgstr "Slovenský mzdový kód"
+
+#. module: l10n_sk_hr_payroll_oca
+#: model:ir.model.fields,field_description:l10n_sk_hr_payroll_oca.field_hr_payroll_structure__l10n_sk_agreement_type
+msgid "Slovak employment form"
+msgstr "Slovenská forma pracovního vztahu"
+
+#. module: l10n_sk_hr_payroll_oca
+#: model:hr.rule.parameter,name:l10n_sk_hr_payroll_oca.rule_parameter_social_accident_er
+msgid "Slovakia: Accident insurance rate (employer, uncapped)"
+msgstr "Slovensko: sazba úrazového pojištění (zaměstnavatel, bez stropu)"
+
+#. module: l10n_sk_hr_payroll_oca
+#: model:hr.rule.parameter,name:l10n_sk_hr_payroll_oca.rule_parameter_dohoda_oop
+msgid "Slovakia: Agreement OOP (students/pensioners), monthly"
+msgstr "Slovensko: odvodová úleva u dohod (studenti/důchodci), měsíčně"
+
+#. module: l10n_sk_hr_payroll_oca
+#: model:hr.rule.parameter,name:l10n_sk_hr_payroll_oca.rule_parameter_nczd_annual
+msgid "Slovakia: Annual non-taxable part per taxpayer (NČZD)"
+msgstr ""
+
+#. module: l10n_sk_hr_payroll_oca
+#: model:hr.rule.parameter,name:l10n_sk_hr_payroll_oca.rule_parameter_tax_underpayment_not_withheld
+msgid "Slovakia: Annual tax underpayment not withheld (up to)"
+msgstr ""
+"Slovensko: Daňový nedoplatek z ročního zúčtování, který se nesráží (do "
+"částky)"
+
+#. module: l10n_sk_hr_payroll_oca
+#: model:hr.rule.parameter,name:l10n_sk_hr_payroll_oca.rule_parameter_avg_earnings_min_hours
+msgid "Slovakia: Average earnings — minimum hours in the determining period"
+msgstr ""
+"Slovensko: průměrný výdělek — minimální počet hodin v rozhodném období"
+
+#. module: l10n_sk_hr_payroll_oca
+#: model:hr.rule.parameter,name:l10n_sk_hr_payroll_oca.rule_parameter_child_bonus_keep_granted
+msgid ""
+"Slovakia: Child bonus granted during the year is kept in the annual "
+"settlement"
+msgstr ""
+"Slovensko: Daňový bonus přiznaný během roku se v ročním zúčtování ponechává"
+
+#. module: l10n_sk_hr_payroll_oca
+#: model:hr.rule.parameter,name:l10n_sk_hr_payroll_oca.rule_parameter_child_bonus_taper_coeff
+msgid "Slovakia: Child bonus taper coefficient"
+msgstr "Slovensko: koeficient krácení daňového bonusu na dítě"
+
+#. module: l10n_sk_hr_payroll_oca
+#: model:hr.rule.parameter,name:l10n_sk_hr_payroll_oca.rule_parameter_child_bonus_taper_threshold
+msgid "Slovakia: Child bonus taper threshold (annual tax base)"
+msgstr ""
+"Slovensko: hranice krácení daňového bonusu na dítě (roční základ daně)"
+
+#. module: l10n_sk_hr_payroll_oca
+#: model:hr.rule.parameter,name:l10n_sk_hr_payroll_oca.rule_parameter_child_bonus_pct_caps
+msgid "Slovakia: Child tax bonus %-of-base caps (1..6+ children)"
+msgstr "Slovensko: limity daňového bonusu na dítě v % ze základu (1..6+ dětí)"
+
+#. module: l10n_sk_hr_payroll_oca
+#: model:hr.rule.parameter,name:l10n_sk_hr_payroll_oca.rule_parameter_child_bonus_15_18
+msgid "Slovakia: Child tax bonus per child 15–17y"
+msgstr "Slovensko: daňový bonus na dítě 15–17 let"
+
+#. module: l10n_sk_hr_payroll_oca
+#: model:hr.rule.parameter,name:l10n_sk_hr_payroll_oca.rule_parameter_child_bonus_over_18
+msgid "Slovakia: Child tax bonus per child 18y+ (to 2024)"
+msgstr "Slovensko: Daňový bonus na dítě od 18 let (do roku 2024)"
+
+#. module: l10n_sk_hr_payroll_oca
+#: model:hr.rule.parameter,name:l10n_sk_hr_payroll_oca.rule_parameter_child_bonus_under_15
+msgid "Slovakia: Child tax bonus per child < 15y"
+msgstr "Slovensko: daňový bonus na dítě do 15 let"
+
+#. module: l10n_sk_hr_payroll_oca
+#: model:hr.rule.parameter,name:l10n_sk_hr_payroll_oca.rule_parameter_dds_annual_cap
+msgid "Slovakia: DDS (III. pilier) annual deductible cap"
+msgstr "Slovensko: roční odečitatelný limit DDS (III. pilíř)"
+
+#. module: l10n_sk_hr_payroll_oca
+#: model:hr.rule.parameter,name:l10n_sk_hr_payroll_oca.rule_parameter_social_disability_ee
+msgid "Slovakia: Disability insurance rate (employee)"
+msgstr "Slovensko: sazba invalidního pojištění (zaměstnanec)"
+
+#. module: l10n_sk_hr_payroll_oca
+#: model:hr.rule.parameter,name:l10n_sk_hr_payroll_oca.rule_parameter_social_disability_er
+msgid "Slovakia: Disability insurance rate (employer)"
+msgstr "Slovensko: sazba invalidního pojištění (zaměstnavatel)"
+
+#. module: l10n_sk_hr_payroll_oca
+#: model:hr.rule.parameter,name:l10n_sk_hr_payroll_oca.rule_parameter_meal_employer_pct
+msgid "Slovakia: Employer meal contribution (% of meal allowance)"
+msgstr "Slovensko: příspěvek zaměstnavatele na stravování (% ze stravného)"
+
+#. module: l10n_sk_hr_payroll_oca
+#: model:hr.rule.parameter,name:l10n_sk_hr_payroll_oca.rule_parameter_prekazka_pocasie_pct
+msgid "Slovakia: Employer obstacle — adverse weather (%)"
+msgstr "Slovensko: překážka na straně zaměstnavatele — nepříznivé počasí (%)"
+
+#. module: l10n_sk_hr_payroll_oca
+#: model:hr.rule.parameter,name:l10n_sk_hr_payroll_oca.rule_parameter_prekazka_ine_pct
+msgid "Slovakia: Employer obstacle — other (%)"
+msgstr "Slovensko: překážka na straně zaměstnavatele — ostatní (%)"
+
+#. module: l10n_sk_hr_payroll_oca
+#: model:hr.rule.parameter,name:l10n_sk_hr_payroll_oca.rule_parameter_prekazka_prestoj_pct
+msgid "Slovakia: Employer obstacle — prestoj (%)"
+msgstr "Slovensko: překážka na straně zaměstnavatele — prostoj (%)"
+
+#. module: l10n_sk_hr_payroll_oca
+#: model:hr.rule.parameter,name:l10n_sk_hr_payroll_oca.rule_parameter_prekazka_vazne_pct
+msgid "Slovakia: Employer obstacle — serious operational reasons (%)"
+msgstr ""
+"Slovensko: překážka na straně zaměstnavatele — vážné provozní důvody (%)"
+
+#. module: l10n_sk_hr_payroll_oca
+#: model:hr.rule.parameter,name:l10n_sk_hr_payroll_oca.rule_parameter_pn_employer_days
+msgid "Slovakia: Employer-paid sick-leave (PN) day count"
+msgstr "Slovensko: počet dní PN hrazených zaměstnavatelem"
+
+#. module: l10n_sk_hr_payroll_oca
+#: model:hr.rule.parameter,name:l10n_sk_hr_payroll_oca.rule_parameter_garnishment_basic_coeff
+msgid ""
+"Slovakia: Garnishment basic non-seizable coefficient (× subsistence minimum)"
+msgstr ""
+"Slovensko: exekuce — koeficient základní nezabavitelné částky (× životní "
+"minimum)"
+
+#. module: l10n_sk_hr_payroll_oca
+#: model:hr.rule.parameter,name:l10n_sk_hr_payroll_oca.rule_parameter_garnishment_dependent_coeff
+msgid "Slovakia: Garnishment per-dependant coefficient (× basic)"
+msgstr ""
+"Slovensko: exekuce — koeficient na vyživovanou osobu (× základní částka)"
+
+#. module: l10n_sk_hr_payroll_oca
+#: model:hr.rule.parameter,name:l10n_sk_hr_payroll_oca.rule_parameter_garnishment_priority_coeff
+msgid ""
+"Slovakia: Garnishment priority non-seizable coefficient (× subsistence "
+"minimum)"
+msgstr ""
+"Slovensko: exekuce — koeficient nezabavitelné částky u přednostních "
+"pohledávek (× životní minimum)"
+
+#. module: l10n_sk_hr_payroll_oca
+#: model:hr.rule.parameter,name:l10n_sk_hr_payroll_oca.rule_parameter_garnishment_unlimited_mult
+msgid "Slovakia: Garnishment unlimited-seizure multiple (× basic)"
+msgstr "Slovensko: exekuce — násobek pro neomezené srážky (× základní částka)"
+
+#. module: l10n_sk_hr_payroll_oca
+#: model:hr.rule.parameter,name:l10n_sk_hr_payroll_oca.rule_parameter_social_guarantee_er
+msgid "Slovakia: Guarantee insurance rate (employer)"
+msgstr "Slovensko: sazba garančního pojištění (zaměstnavatel)"
+
+#. module: l10n_sk_hr_payroll_oca
+#: model:hr.rule.parameter,name:l10n_sk_hr_payroll_oca.rule_parameter_health_oop_max
+msgid "Slovakia: Health OOP maximum monthly amount"
+msgstr ""
+"Slovensko: zdravotní pojištění — maximální měsíční odpočitatelná položka "
+"(OOP)"
+
+#. module: l10n_sk_hr_payroll_oca
+#: model:hr.rule.parameter,name:l10n_sk_hr_payroll_oca.rule_parameter_health_oop_phaseout_end
+msgid "Slovakia: Health OOP phase-out end (monthly income)"
+msgstr "Slovensko: zdravotní pojištění — konec náběhu OOP (měsíční příjem)"
+
+#. module: l10n_sk_hr_payroll_oca
+#: model:hr.rule.parameter,name:l10n_sk_hr_payroll_oca.rule_parameter_health_rate_employee_ztp
+msgid "Slovakia: Health insurance rate (employee, ZŤP)"
+msgstr ""
+
+#. module: l10n_sk_hr_payroll_oca
+#: model:hr.rule.parameter,name:l10n_sk_hr_payroll_oca.rule_parameter_health_rate_employee
+msgid "Slovakia: Health insurance rate (employee, standard)"
+msgstr "Slovensko: sazba zdravotního pojištění (zaměstnanec, standardní)"
+
+#. module: l10n_sk_hr_payroll_oca
+#: model:hr.rule.parameter,name:l10n_sk_hr_payroll_oca.rule_parameter_health_rate_employer_ztp
+msgid "Slovakia: Health insurance rate (employer, ZŤP)"
+msgstr ""
+
+#. module: l10n_sk_hr_payroll_oca
+#: model:hr.rule.parameter,name:l10n_sk_hr_payroll_oca.rule_parameter_health_rate_employer
+msgid "Slovakia: Health insurance rate (employer, standard)"
+msgstr "Slovensko: sazba zdravotního pojištění (zaměstnavatel, standardní)"
+
+#. module: l10n_sk_hr_payroll_oca
+#: model:hr.rule.parameter,name:l10n_sk_hr_payroll_oca.rule_parameter_health_min_base
+msgid "Slovakia: Health minimum monthly base (subsistence minimum)"
+msgstr ""
+"Slovensko: minimální měsíční vyměřovací základ zdravotního pojištění "
+"(životní minimum)"
+
+#. module: l10n_sk_hr_payroll_oca
+#: model:hr.rule.parameter,name:l10n_sk_hr_payroll_oca.rule_parameter_income_tax_bands_annual
+msgid "Slovakia: Income tax bands (annual)"
+msgstr "Slovensko: pásma daně z příjmů (roční)"
+
+#. module: l10n_sk_hr_payroll_oca
+#: model:hr.rule.parameter,name:l10n_sk_hr_payroll_oca.rule_parameter_income_tax_bands
+msgid "Slovakia: Income tax bands (monthly)"
+msgstr "Slovensko: pásma daně z příjmů (měsíční)"
+
+#. module: l10n_sk_hr_payroll_oca
+#: model:hr.rule.parameter,name:l10n_sk_hr_payroll_oca.rule_parameter_pn_max_dvz
+msgid "Slovakia: Maximum daily assessment base (max DVZ)"
+msgstr "Slovensko: maximální denní vyměřovací základ (max. DVZ)"
+
+#. module: l10n_sk_hr_payroll_oca
+#: model:hr.rule.parameter,name:l10n_sk_hr_payroll_oca.rule_parameter_monthly_taxable_max
+msgid "Slovakia: Maximum monthly social assessment base"
+msgstr "Slovensko: maximální měsíční vyměřovací základ sociálního pojištění"
+
+#. module: l10n_sk_hr_payroll_oca
+#: model:hr.rule.parameter,name:l10n_sk_hr_payroll_oca.rule_parameter_stravne_5_12h
+msgid "Slovakia: Meal allowance, 5–12 h"
+msgstr "Slovensko: stravné, 5–12 h"
+
+#. module: l10n_sk_hr_payroll_oca
+#: model:hr.rule.parameter,name:l10n_sk_hr_payroll_oca.rule_parameter_meal_min_hours
+msgid "Slovakia: Meal — hours of work in a shift that must be exceeded"
+msgstr ""
+"Slovensko: stravování — počet hodin práce ve směně, který je třeba překročit"
+
+#. module: l10n_sk_hr_payroll_oca
+#: model:hr.rule.parameter,name:l10n_sk_hr_payroll_oca.rule_parameter_min_hourly_wage
+msgid "Slovakia: Minimum hourly wage (40h/week)"
+msgstr "Slovensko: minimální hodinová mzda (40 h/týden)"
+
+#. module: l10n_sk_hr_payroll_oca
+#: model:hr.rule.parameter,name:l10n_sk_hr_payroll_oca.rule_parameter_meal_voucher_min_pct
+msgid "Slovakia: Minimum meal voucher value (% of meal allowance)"
+msgstr "Slovensko: minimální hodnota stravenky (% ze stravného)"
+
+#. module: l10n_sk_hr_payroll_oca
+#: model:hr.rule.parameter,name:l10n_sk_hr_payroll_oca.rule_parameter_nczd_monthly
+msgid "Slovakia: Monthly non-taxable part per taxpayer (NČZD)"
+msgstr ""
+
+#. module: l10n_sk_hr_payroll_oca
+#: model:hr.rule.parameter,name:l10n_sk_hr_payroll_oca.rule_parameter_nczd_taper_const
+msgid "Slovakia: NČZD taper constant (annual)"
+msgstr ""
+
+#. module: l10n_sk_hr_payroll_oca
+#: model:hr.rule.parameter,name:l10n_sk_hr_payroll_oca.rule_parameter_nczd_taper_divisor
+msgid "Slovakia: NČZD taper divisor of the annual base"
+msgstr ""
+
+#. module: l10n_sk_hr_payroll_oca
+#: model:hr.rule.parameter,name:l10n_sk_hr_payroll_oca.rule_parameter_nczd_taper_threshold
+msgid "Slovakia: NČZD taper threshold (annual tax base)"
+msgstr ""
+
+#. module: l10n_sk_hr_payroll_oca
+#: model:hr.rule.parameter,name:l10n_sk_hr_payroll_oca.rule_parameter_social_pension_ee
+msgid "Slovakia: Old-age pension rate (employee)"
+msgstr "Slovensko: sazba starobního pojištění (zaměstnanec)"
+
+#. module: l10n_sk_hr_payroll_oca
+#: model:hr.rule.parameter,name:l10n_sk_hr_payroll_oca.rule_parameter_social_pension_er
+msgid "Slovakia: Old-age pension rate (employer)"
+msgstr "Slovensko: sazba starobního pojištění (zaměstnavatel)"
+
+#. module: l10n_sk_hr_payroll_oca
+#: model:hr.rule.parameter,name:l10n_sk_hr_payroll_oca.rule_parameter_social_reserve_er
+msgid "Slovakia: Reserve fund rate (employer)"
+msgstr "Slovensko: sazba rezervního fondu solidarity (zaměstnavatel)"
+
+#. module: l10n_sk_hr_payroll_oca
+#: model:hr.rule.parameter,name:l10n_sk_hr_payroll_oca.rule_parameter_dohoda_oop_seasonal
+msgid "Slovakia: Seasonal DoPČ OOP, monthly"
+msgstr ""
+
+#. module: l10n_sk_hr_payroll_oca
+#: model:hr.rule.parameter,name:l10n_sk_hr_payroll_oca.rule_parameter_social_shorttime_er
+msgid "Slovakia: Short-time-work financing rate (employer)"
+msgstr ""
+"Slovensko: sazba pojištění na financování podpory v době skrácené práce "
+"(zaměstnavatel)"
+
+#. module: l10n_sk_hr_payroll_oca
+#: model:hr.rule.parameter,name:l10n_sk_hr_payroll_oca.rule_parameter_pn_rate_tier1
+msgid "Slovakia: Sick-pay (PN) rate, days 1–3 (%)"
+msgstr "Slovensko: sazba náhrady příjmu při PN, 1.–3. den (%)"
+
+#. module: l10n_sk_hr_payroll_oca
+#: model:hr.rule.parameter,name:l10n_sk_hr_payroll_oca.rule_parameter_pn_rate_tier2
+msgid "Slovakia: Sick-pay (PN) rate, days 4+ (%)"
+msgstr "Slovensko: sazba náhrady příjmu při PN, od 4. dne (%)"
+
+#. module: l10n_sk_hr_payroll_oca
+#: model:hr.rule.parameter,name:l10n_sk_hr_payroll_oca.rule_parameter_pn_tier1_days
+msgid "Slovakia: Sick-pay (PN) tier-1 day count"
+msgstr "Slovensko: počet dní PN v 1. pásmu"
+
+#. module: l10n_sk_hr_payroll_oca
+#: model:hr.rule.parameter,name:l10n_sk_hr_payroll_oca.rule_parameter_social_sickness_ee
+msgid "Slovakia: Sickness insurance rate (employee)"
+msgstr "Slovensko: sazba nemocenského pojištění (zaměstnanec)"
+
+#. module: l10n_sk_hr_payroll_oca
+#: model:hr.rule.parameter,name:l10n_sk_hr_payroll_oca.rule_parameter_social_sickness_er
+msgid "Slovakia: Sickness insurance rate (employer)"
+msgstr "Slovensko: sazba nemocenského pojištění (zaměstnavatel)"
+
+#. module: l10n_sk_hr_payroll_oca
+#: model:hr.rule.parameter,name:l10n_sk_hr_payroll_oca.rule_parameter_zivotne_minimum
+msgid "Slovakia: Subsistence minimum (adult individual), monthly"
+msgstr "Slovensko: životní minimum (plnoletá fyzická osoba), měsíčně"
+
+#. module: l10n_sk_hr_payroll_oca
+#: model:hr.rule.parameter,name:l10n_sk_hr_payroll_oca.rule_parameter_social_unemployment_ee
+msgid "Slovakia: Unemployment insurance rate (employee)"
+msgstr "Slovensko: sazba pojištění v nezaměstnanosti (zaměstnanec)"
+
+#. module: l10n_sk_hr_payroll_oca
+#: model:hr.rule.parameter,name:l10n_sk_hr_payroll_oca.rule_parameter_social_unemployment_er
+msgid "Slovakia: Unemployment insurance rate (employer)"
+msgstr "Slovensko: sazba pojištění v nezaměstnanosti (zaměstnavatel)"
+
+#. module: l10n_sk_hr_payroll_oca
+#: model:hr.rule.parameter,name:l10n_sk_hr_payroll_oca.rule_parameter_social_unemployment_er_no_shorttime
+msgid ""
+"Slovakia: Unemployment insurance rate (employer, no short-time financing)"
+msgstr ""
+"Slovensko: sazba pojištění v nezaměstnanosti (zaměstnavatel, bez financování"
+" skrácené práce)"
+
+#. module: l10n_sk_hr_payroll_oca
+#: model:hr.salary.rule.category,name:l10n_sk_hr_payroll_oca.hr_payroll_social_security_employee
+msgid "Social Security (Employee)"
+msgstr "Sociální pojištění (zaměstnanec)"
+
+#. module: l10n_sk_hr_payroll_oca
+#: model:hr.salary.rule.category,name:l10n_sk_hr_payroll_oca.hr_payroll_social_security_employer
+msgid "Social Security (Employer)"
+msgstr "Sociální pojištění (zaměstnavatel)"
+
+#. module: l10n_sk_hr_payroll_oca
+#: model:hr.salary.rule,name:l10n_sk_hr_payroll_oca.l10n_sk_social_security_total_employee
+#: model:hr.salary.rule.category,name:l10n_sk_hr_payroll_oca.hr_payroll_social_security_employee_total
+msgid "Social Security Total (Employee)"
+msgstr "Sociální pojištění celkem (zaměstnanec)"
+
+#. module: l10n_sk_hr_payroll_oca
+#: model:hr.salary.rule,name:l10n_sk_hr_payroll_oca.l10n_sk_social_security_total_employer
+#: model:hr.salary.rule.category,name:l10n_sk_hr_payroll_oca.hr_payroll_social_security_employer_total
+msgid "Social Security Total (Employer)"
+msgstr "Sociální pojištění celkem (zaměstnavatel)"
+
+#. module: l10n_sk_hr_payroll_oca
+#: model:ir.model.fields,field_description:l10n_sk_hr_payroll_oca.field_l10n_sk_tax_reconciliation__nczd_spouse
+msgid "Spouse Non-taxable Part (NČZD)"
+msgstr ""
+
+#. module: l10n_sk_hr_payroll_oca
+#: model:ir.model.fields,help:l10n_sk_hr_payroll_oca.field_hr_leave_type__l10n_sk_payroll_code
+msgid ""
+"Stable payroll code used by the Slovak salary rules to classify this "
+"absence: holiday and paid obstacle are paid at average earnings (insurable +"
+" taxable); sickness drives the employer sick-pay compensation; family care "
+"and unpaid leave only cut worked days (no pay). The four § 142 employer-side"
+" obstacles are each paid at their own statutory percentage of average "
+"earnings, which is why they are separate codes rather than one bucket."
+msgstr ""
+"Stálý mzdový kód, podle kterého slovenská mzdová pravidla klasifikují tuto "
+"nepřítomnost: dovolená a placená překážka se hradí průměrným výdělkem "
+"(podléhá pojistnému i dani); nemoc zakládá náhradu příjmu při PN hrazenou "
+"zaměstnavatelem; ošetřování člena rodiny a neplacené volno pouze snižují "
+"počet odpracovaných dní (bez náhrady). Čtyři překážky na straně "
+"zaměstnavatele podle § 142 se hradí každá vlastním zákonným procentem "
+"průměrného výdělku, proto jde o samostatné kódy, a ne o jednu skupinu."
+
+#. module: l10n_sk_hr_payroll_oca
+#: model:ir.model.fields.selection,name:l10n_sk_hr_payroll_oca.selection__hr_version__l10n_sk_pension_type__old_age
+msgid "Starobný dôchodok (old-age)"
+msgstr ""
+
+#. module: l10n_sk_hr_payroll_oca
+#: model:ir.model.fields,field_description:l10n_sk_hr_payroll_oca.field_l10n_sk_tax_reconciliation__state
+msgid "State"
+msgstr "Stav"
+
+#. module: l10n_sk_hr_payroll_oca
+#: model:hr.leave.accrual.plan,name:l10n_sk_hr_payroll_oca.l10n_sk_accrual_plan_dovolenka_4w
+msgid "Statutory annual leave — 4 weeks (20 days)"
+msgstr "Zákonná dovolená — 4 týdny (20 dní)"
+
+#. module: l10n_sk_hr_payroll_oca
+#: model:hr.leave.type,name:l10n_sk_hr_payroll_oca.l10n_sk_leave_type_vzdelavanie
+msgid "Study Leave, paid (vzdelávanie, § 140)"
+msgstr ""
+
+#. module: l10n_sk_hr_payroll_oca
+#: model:hr.leave.type,name:l10n_sk_hr_payroll_oca.l10n_sk_leave_type_vzdelavanie_unpaid
+msgid "Study Leave, unpaid (vzdelávanie, § 140)"
+msgstr ""
+
+#. module: l10n_sk_hr_payroll_oca
+#: model:ir.model.fields,help:l10n_sk_hr_payroll_oca.field_l10n_sk_tax_reconciliation__annual_child_bonus_paid
+msgid "Sum of the child tax bonus already paid out monthly."
+msgstr ""
+"Součet daňového bonusu na dítě již vyplaceného v jednotlivých měsících."
+
+#. module: l10n_sk_hr_payroll_oca
+#: model:ir.model.fields,help:l10n_sk_hr_payroll_oca.field_l10n_sk_tax_reconciliation__annual_advance_tax
+msgid "Sum of the monthly income tax advances withheld during the year."
+msgstr "Součet měsíčních záloh na daň z příjmů sražených během roku."
+
+#. module: l10n_sk_hr_payroll_oca
+#: model:ir.model.fields,help:l10n_sk_hr_payroll_oca.field_l10n_sk_tax_reconciliation__annual_tax_base
+msgid ""
+"Sum of the monthly income tax bases (Σ (gross − employee insurance)) for the"
+" tax year."
+msgstr ""
+"Součet měsíčních základů daně z příjmů (Σ (hrubá mzda − pojistné "
+"zaměstnance)) za zdaňovací období."
+
+#. module: l10n_sk_hr_payroll_oca
+#: model:ir.model.fields,field_description:l10n_sk_hr_payroll_oca.field_l10n_sk_tax_reconciliation__dds_contributions
+msgid "Supplementary Pension Contributions (DDS, 3rd pillar)"
+msgstr "Příspěvky na doplňkové důchodové spoření (DDS, 3. pilíř)"
+
+#. module: l10n_sk_hr_payroll_oca
+#: model:ir.model.fields,help:l10n_sk_hr_payroll_oca.field_l10n_sk_tax_reconciliation__dds_contributions
+msgid ""
+"Supplementary pension savings (3rd pillar) contributions paid in the year; "
+"deductible from the tax base up to the annual cap of 180 € (§11 ods. 8 ZDP)."
+" Amounts above the cap are ignored."
+msgstr ""
+"Příspěvky na doplňkové důchodové spoření (3. pilíř) zaplacené v roce; "
+"odečitatelné od základu daně do ročního limitu 180 € (§ 11 odst. 8 ZDP). "
+"Částky nad limit se nezohledňují."
+
+#. module: l10n_sk_hr_payroll_oca
+#: model:ir.model.fields,field_description:l10n_sk_hr_payroll_oca.field_l10n_sk_tax_reconciliation__asignacia_note
+msgid "Tax Assignation Note (2%/3%)"
+msgstr "Poukázání podílu zaplacené daně (2 %/3 %)"
+
+#. module: l10n_sk_hr_payroll_oca
+#: model:hr.salary.rule,name:l10n_sk_hr_payroll_oca.l10n_sk_tax_base_taken
+msgid "Tax Base Taken Over from Records Taxed Together"
+msgstr "Základ daně převzatý z karet zdaňovaných společně"
+
+#. module: l10n_sk_hr_payroll_oca
+#: model:hr.salary.rule.category,name:l10n_sk_hr_payroll_oca.hr_payroll_joint_tax_info
+msgid "Tax Base Taxed Together"
+msgstr "Základ daně zdaňovaný společně"
+
+#. module: l10n_sk_hr_payroll_oca
+#: model:hr.salary.rule,name:l10n_sk_hr_payroll_oca.l10n_sk_tax_base_moved
+msgid "Tax Base Taxed on the Other Record's Payslip"
+msgstr "Základ daně zdaněný na výplatní pásce jiné karty"
+
+#. module: l10n_sk_hr_payroll_oca
+#: model:ir.model.fields,field_description:l10n_sk_hr_payroll_oca.field_hr_employee__l10n_sk_tax_declaration_signed
+#: model:ir.model.fields,field_description:l10n_sk_hr_payroll_oca.field_hr_version__l10n_sk_tax_declaration_signed
+msgid "Tax Declaration Signed"
+msgstr "Prohlášení k dani podepsáno"
+
+#. module: l10n_sk_hr_payroll_oca
+#: model:ir.model.fields,field_description:l10n_sk_hr_payroll_oca.field_l10n_sk_tax_reconciliation__tax_underpayment_waived
+msgid "Tax Underpayment Not Withheld"
+msgstr "Nesražený daňový nedoplatek"
+
+#. module: l10n_sk_hr_payroll_oca
+#: model:ir.model.fields,field_description:l10n_sk_hr_payroll_oca.field_l10n_sk_tax_reconciliation__year
+msgid "Tax Year"
+msgstr "Zdaňovací období"
+
+#. module: l10n_sk_hr_payroll_oca
+#: model:ir.model.fields,field_description:l10n_sk_hr_payroll_oca.field_l10n_sk_tax_reconciliation__taxable_base
+msgid "Taxable Base"
+msgstr "Základ daně"
+
+#. module: l10n_sk_hr_payroll_oca
+#: model:hr.salary.rule,name:l10n_sk_hr_payroll_oca.l10n_sk_hr_payroll_structure_sk_employee_salary_gross_salary_rule
+msgid "Taxable Salary"
+msgstr "Zdanitelná mzda"
+
+#. module: l10n_sk_hr_payroll_oca
+#: model:ir.model.fields,field_description:l10n_sk_hr_payroll_oca.field_l10n_sk_tax_reconciliation__nczd_taxpayer
+msgid "Taxpayer Non-taxable Part (NČZD)"
+msgstr ""
+
+#. module: l10n_sk_hr_payroll_oca
+#: model:ir.model.fields,help:l10n_sk_hr_payroll_oca.field_hr_payroll_structure__l10n_sk_agreement_type
+msgid ""
+"The Slovak employment form this structure represents. Choosing the structure"
+" sets the contract's agreement type, and a contract may not then disagree "
+"with it."
+msgstr ""
+"Slovenská forma pracovního vztahu, kterou tato struktura představuje. Volbou"
+" struktury se nastaví typ dohody ve smlouvě a smlouva se s ní pak nesmí "
+"rozcházet."
+
+#. module: l10n_sk_hr_payroll_oca
+#. odoo-python
+#: code:addons/l10n_sk_hr_payroll_oca/models/hr_version.py:0
+msgid ""
+"The contracted working time of %(value).1f hours %(basis)s exceeds the "
+"statutory ceiling of %(ceiling).0f for this agreement type."
+msgstr ""
+"Sjednaná pracovní doba %(value).1f hodin %(basis)s překračuje zákonný strop "
+"%(ceiling).0f pro tento typ dohody."
+
+#. module: l10n_sk_hr_payroll_oca
+#: model:ir.model.fields,help:l10n_sk_hr_payroll_oca.field_hr_employee__l10n_sk_tax_declaration_signed
+#: model:ir.model.fields,help:l10n_sk_hr_payroll_oca.field_hr_version__l10n_sk_tax_declaration_signed
+msgid ""
+"The employee signed the taxpayer's declaration with this employer, so the "
+"monthly non-taxable part (NČZD) and the child tax bonus are applied here. "
+"Only one employer at a time may apply them."
+msgstr ""
+
+#. module: l10n_sk_hr_payroll_oca
+#: model:ir.model.fields,help:l10n_sk_hr_payroll_oca.field_hr_employee__l10n_sk_meal_short_shift
+#: model:ir.model.fields,help:l10n_sk_hr_payroll_oca.field_hr_version__l10n_sk_meal_short_shift
+msgid ""
+"The employer provides the meal, or the financial contribution, also for a "
+"shift in which the employee works four hours or less, as § 152 ods. 9 of the"
+" Labour Code allows after consulting the employees' representatives. A day "
+"then counts when any work was done on it; without this a day counts only "
+"with more than four hours worked (§ 152 ods. 2). Not used when Meal Days / "
+"Month is set."
+msgstr ""
+"Zaměstnavatel poskytuje stravování nebo finanční příspěvek na stravování i "
+"při směně, ve které zaměstnanec odpracuje čtyři hodiny nebo méně, jak to po "
+"projednání se zástupci zaměstnanců umožňuje § 152 odst. 9 slovenského "
+"zákoníku práce. Den se pak počítá, pokud v něm byla vykonána jakákoli "
+"práce; jinak se počítá jen den s více než čtyřmi odpracovanými hodinami (§ "
+"152 odst. 2). Nepoužije se, jsou-li vyplněny Dny stravování / měsíc."
+
+#. module: l10n_sk_hr_payroll_oca
+#. odoo-python
+#: code:addons/l10n_sk_hr_payroll_oca/models/hr_version.py:0
+msgid ""
+"The hourly rate of %(rate).3f is below the minimum hourly wage of "
+"%(minimum).3f (§ 119 ods. 1 and § 223 ods. 2 Zákonníka práce)."
+msgstr ""
+
+#. module: l10n_sk_hr_payroll_oca
+#. odoo-python
+#: code:addons/l10n_sk_hr_payroll_oca/models/hr_version.py:0
+#: code:addons/l10n_sk_hr_payroll_oca/models/l10n_sk_tax_reconciliation.py:0
+msgid "The pension at 1 January cannot be negative."
+msgstr "Důchod k 1. lednu nemůže být záporný."
+
+#. module: l10n_sk_hr_payroll_oca
+#: model:ir.model.fields,help:l10n_sk_hr_payroll_oca.field_hr_employee__l10n_sk_pension_type
+#: model:ir.model.fields,help:l10n_sk_hr_payroll_oca.field_hr_version__l10n_sk_pension_type
+msgid ""
+"The pension the worker has been granted, if any. It changes the social-"
+"insurance fund set (zákon 461/2003): a DoVP/DoPČ holder with any of these "
+"pensions is pension-insured only, with no sickness or unemployment insurance"
+" (§ 4 ods. 1 písm. b)); a starobný, predčasný starobný or over-70 % "
+"invalidný pensioner pays no unemployment insurance on any form (§ 19 ods. 3 "
+"písm. b)); and after a starobný, predčasný starobný or a výsluhový dôchodok "
+"at pension age neither the worker nor the employer pays disability insurance"
+" (§ 128 ods. 3). Survivors' pensions (vdovský, sirotský) change nothing and "
+"are not listed."
+msgstr ""
+
+#. module: l10n_sk_hr_payroll_oca
+#. odoo-python
+#: code:addons/l10n_sk_hr_payroll_oca/models/fund_capture.py:0
+msgid "The recorded payroll fund bases no longer match the payslip."
+msgstr ""
+"Zaznamenané vyměřovací základy mzdových fondů již neodpovídají výplatní "
+"pásce."
+
+#. module: l10n_sk_hr_payroll_oca
+#: model:ir.model.fields,help:l10n_sk_hr_payroll_oca.field_hr_employee__l10n_sk_health_exempt
+#: model:ir.model.fields,help:l10n_sk_hr_payroll_oca.field_hr_version__l10n_sk_health_exempt
+msgid ""
+"The worker is a state insuree (poistenec štátu) — typically a student on a "
+"DoBPŠ agreement or a working pensioner — so the agreement income carries no "
+"health insurance (employee, employer, or minimum-base top-up), per z. "
+"580/2004. Independent of the pension OOP: a student is health-exempt even in"
+" a month where the OOP is not claimed."
+msgstr ""
+
+#. module: l10n_sk_hr_payroll_oca
+#: model:ir.model.fields,help:l10n_sk_hr_payroll_oca.field_hr_employee__l10n_sk_guarantee_exempt
+#: model:ir.model.fields,help:l10n_sk_hr_payroll_oca.field_hr_version__l10n_sk_guarantee_exempt
+msgid ""
+"The worker is a statutory body or its member with at least a 50% share in "
+"the employer, so is NOT guarantee-insured (garančné poistenie), per § 4 ods."
+" 4 z. 461/2003 — the employer pays no guarantee-fund premium for them. All "
+"other social/health contributions are unaffected."
+msgstr ""
+
+#. module: l10n_sk_hr_payroll_oca
+#. odoo-python
+#: code:addons/l10n_sk_hr_payroll_oca/models/hr_payroll_structure_form.py:0
+msgid ""
+"This contract is on the %(struct)s structure, which is the %(form)s "
+"employment form, but its agreement type is %(actual)s. Change the structure "
+"rather than the agreement type — the structure is what decides the form."
+msgstr ""
+"Tato smlouva má strukturu %(struct)s, která odpovídá formě pracovního vztahu"
+" %(form)s, ale její typ dohody je %(actual)s. Změňte strukturu, nikoli typ "
+"dohody — o formě rozhoduje struktura."
+
+#. module: l10n_sk_hr_payroll_oca
+#: model:ir.model,name:l10n_sk_hr_payroll_oca.model_hr_leave_type
+msgid "Time Off Type"
+msgstr "Typ nepřítomnosti"
+
+#. module: l10n_sk_hr_payroll_oca
+#: model:ir.model.fields,field_description:l10n_sk_hr_payroll_oca.field_l10n_sk_tax_reconciliation__nczd_total
+msgid "Total Non-taxable Part (NČZD)"
+msgstr ""
+
+#. module: l10n_sk_hr_payroll_oca
+#: model:ir.model.fields.selection,name:l10n_sk_hr_payroll_oca.selection__l10n_sk_tax_reconciliation__result_type__nedoplatok
+msgid "Underpayment"
+msgstr "Nedoplatek"
+
+#. module: l10n_sk_hr_payroll_oca
+#: model:hr.salary.rule,name:l10n_sk_hr_payroll_oca.l10n_sk_unemployment_insurance_employee
+msgid "Unemployment Insurance"
+msgstr "Pojištění v nezaměstnanosti"
+
+#. module: l10n_sk_hr_payroll_oca
+#: model:hr.salary.rule,name:l10n_sk_hr_payroll_oca.l10n_sk_unemployment_insurance_employer
+msgid "Unemployment Insurance (Employer)"
+msgstr "Pojištění v nezaměstnanosti (zaměstnavatel)"
+
+#. module: l10n_sk_hr_payroll_oca
+#: model:hr.leave.type,name:l10n_sk_hr_payroll_oca.l10n_sk_leave_type_neplatene
+msgid "Unpaid Leave"
+msgstr "Neplacené volno"
+
+#. module: l10n_sk_hr_payroll_oca
+#: model:ir.model.fields.selection,name:l10n_sk_hr_payroll_oca.selection__hr_leave_type__l10n_sk_payroll_code__neplatene
+msgid "Unpaid leave"
+msgstr "Neplacené volno"
+
+#. module: l10n_sk_hr_payroll_oca
+#: model:ir.model.fields.selection,name:l10n_sk_hr_payroll_oca.selection__hr_version__l10n_sk_pension_type__service_at_age
+msgid ""
+"Výsluhový dôchodok po dovŕšení dôchodkového veku (service pension, pension "
+"age reached)"
+msgstr ""
+
+#. module: l10n_sk_hr_payroll_oca
+#: model:hr.salary.rule,name:l10n_sk_hr_payroll_oca.l10n_sk_wage_garnishment
+#: model:hr.salary.rule.category,name:l10n_sk_hr_payroll_oca.hr_payroll_garnishment
+msgid "Wage Garnishment"
+msgstr "Exekuční srážky ze mzdy"
+
+#. module: l10n_sk_hr_payroll_oca
+#: model:ir.model.fields,help:l10n_sk_hr_payroll_oca.field_l10n_sk_tax_reconciliation__gather_from_payslips
+msgid ""
+"When set, computing the reconciliation reads the annual tax base, advance "
+"tax and child bonus already paid from the employee's monthly payslips of the"
+" tax year. Untick to enter those totals manually."
+msgstr ""
+"Je-li zaškrtnuto, výpočet zúčtování načte roční základ daně, sražené zálohy "
+"na daň a již vyplacený daňový bonus na dítě z měsíčních výplatních pásek "
+"zaměstnance za zdaňovací období. Zrušte zaškrtnutí, chcete-li tyto součty "
+"zadat ručně."
+
+#. module: l10n_sk_hr_payroll_oca
+#: model:ir.model.fields,help:l10n_sk_hr_payroll_oca.field_hr_employee__l10n_sk_income_regular
+#: model:ir.model.fields,help:l10n_sk_hr_payroll_oca.field_hr_version__l10n_sk_income_regular
+msgid ""
+"Whether the agreed remuneration is a PRAVIDELNY (regular monthly) income. "
+"This — not the kind of agreement — decides the social-insurance fund set: a "
+"worker with irregular income pays only old-age and disability insurance, "
+"with no sickness, unemployment or short-time contribution. Both DoVP and "
+"DoPC can lawfully be agreed either way, so it is recorded separately. Always"
+" true for a standard employment relationship."
+msgstr ""
+"Zda je sjednaná odměna PRAVIDELNÝ (pravidelný měsíční) příjem. O skupině "
+"fondů sociálního pojištění rozhoduje právě toto — nikoli druh dohody: "
+"pracovník s nepravidelným příjmem platí jen starobní a invalidní pojištění, "
+"bez nemocenského pojištění, pojištění v nezaměstnanosti a příspěvku na "
+"kurzarbeit. DoVP i DoPČ lze zákonně sjednat oběma způsoby, proto se to "
+"eviduje zvlášť. U běžného pracovního poměru vždy pravda."
+
+#. module: l10n_sk_hr_payroll_oca
+#: model:hr.leave.accrual.plan,name:l10n_sk_hr_payroll_oca.l10n_sk_accrual_plan_obstacle_accompany_disabled_10d
+msgid "Work obstacle — accompanying a disabled child (ZŤP), 10 days/year"
+msgstr ""
+
+#. module: l10n_sk_hr_payroll_oca
+#: model:hr.leave.accrual.plan,name:l10n_sk_hr_payroll_oca.l10n_sk_accrual_plan_obstacle_accompany_7d
+msgid "Work obstacle — accompanying a family member, 7 days/year"
+msgstr "Překážka v práci — doprovod rodinného příslušníka, 7 dní/rok"
+
+#. module: l10n_sk_hr_payroll_oca
+#: model:hr.leave.accrual.plan,name:l10n_sk_hr_payroll_oca.l10n_sk_accrual_plan_obstacle_exam_7d
+msgid "Work obstacle — medical examination, 7 days/year"
+msgstr "Překážka v práci — lékařské vyšetření, 7 dní/rok"
+
+#. module: l10n_sk_hr_payroll_oca
+#: model:ir.model.fields,help:l10n_sk_hr_payroll_oca.field_hr_employee__l10n_sk_agreement_type
+#: model:ir.model.fields,help:l10n_sk_hr_payroll_oca.field_hr_version__l10n_sk_agreement_type
+msgid ""
+"Work-agreement type outside a standard employment relationship. The fund set"
+" follows the INCOME REGULARITY rather than the kind of agreement — see the "
+"Regular monthly income flag. Health insurance applies to all of them unless "
+"the worker is a state insuree."
+msgstr ""
+"Typ dohody o práci mimo pracovní poměr. Skupina fondů se řídí PRAVIDELNOSTÍ "
+"PŘÍJMU, nikoli druhem dohody — viz příznak Pravidelný měsíční příjem. "
+"Zdravotní pojištění se vztahuje na všechny, pokud pracovník není pojištěncem"
+" státu."
+
+#. module: l10n_sk_hr_payroll_oca
+#: model:ir.model.fields,help:l10n_sk_hr_payroll_oca.field_l10n_sk_tax_reconciliation__pension_annual
+msgid ""
+"Yearly old-age, early old-age or service pension, 13th included, that the "
+"employee drew at the start of the year (§ 11 ods. 6 ZDP). Taken from the "
+"contract version in force on 1 January; correct it here to what the employee"
+" declared. The taxpayer's NČZD is reduced by it, to nothing when the pension"
+" is higher."
+msgstr ""
+"Roční starobní, předčasný starobní nebo výsluhový důchod včetně 13. důchodu,"
+" který zaměstnanec pobíral na začátku roku (§ 11 ods. 6 ZDP). Přebírá se z "
+"verze smlouvy platné k 1. lednu; zde jej opravte na částku, kterou "
+"zaměstnanec uvedl. O tuto částku se sníží nezdanitelná část základu daně na "
+"daňovníka, a je-li důchod vyšší, neuplatní se vůbec."
+
+#. module: l10n_sk_hr_payroll_oca
+#: model:ir.model.fields,field_description:l10n_sk_hr_payroll_oca.field_hr_employee__l10n_sk_ztp
+#: model:ir.model.fields,field_description:l10n_sk_hr_payroll_oca.field_hr_version__l10n_sk_ztp
+msgid "ZŤP / Disabled"
+msgstr ""
+
+#. module: l10n_sk_hr_payroll_oca
+#. odoo-python
+#: code:addons/l10n_sk_hr_payroll_oca/models/hr_version.py:0
+msgid ""
+"A yearly pension amount requires the tax-relevant pension flag on this "
+"version."
+msgstr ""
+"Roční částka důchodu vyžaduje na této verzi příznak daňově relevantního "
+"důchodu."
+
+#. module: l10n_sk_hr_payroll_oca
+#: model:ir.model.fields,field_description:l10n_sk_hr_payroll_oca.field_hr_employee__l10n_sk_tax_pensioner
+#: model:ir.model.fields,field_description:l10n_sk_hr_payroll_oca.field_hr_version__l10n_sk_tax_pensioner
+msgid "Draws a tax-relevant pension"
+msgstr "Pobírá daňově relevantní důchod"
+
+#. module: l10n_sk_hr_payroll_oca
+#: model:ir.model.fields,help:l10n_sk_hr_payroll_oca.field_hr_employee__l10n_sk_nczd_pension_annual
+#: model:ir.model.fields,help:l10n_sk_hr_payroll_oca.field_hr_version__l10n_sk_nczd_pension_annual
+msgid ""
+"For the annual tax reconciliation (§ 11 ods. 6 ZDP): the yearly amount, 13th"
+" pension included, of an old-age, early old-age or service pension, a "
+"compensatory supplement, or a foreign pension of the same kind, that the "
+"employee was drawing at the start of the tax year (or was granted back to "
+"it). The taxpayer's NČZD is reduced by it, to nothing when the pension is "
+"higher. Disability, widow's and orphan's pensions do not count. Leave empty "
+"when there is no such pension. This annual amount is not the monthly "
+"allowance: review the tax pension fact on the version in force on 1 January "
+"for monthly advances."
+msgstr ""
+"Pro roční zúčtování daně (§ 11 ods. 6 slovenského ZDP): roční částka včetně "
+"13. důchodu starobního, předčasného starobního nebo výsluhového důchodu, "
+"vyrovnávacího příplatku nebo zahraničního důchodu stejného druhu, který "
+"zaměstnanec pobíral na začátku zdaňovacího období (nebo mu byl přiznán "
+"zpětně k němu). O tuto částku se sníží NČZD na daňovníka, je-li důchod "
+"vyšší, až na nulu. Invalidní, vdovský, vdovecký a sirotčí důchod se "
+"nezapočítávají. Pokud takový důchod není, ponechte pole prázdné. Tato roční "
+"částka není měsíční NČZD: pro měsíční zálohy ověřte daňový údaj o důchodu na"
+" verzi platné k 1. lednu."
+
+#. module: l10n_sk_hr_payroll_oca
+#. odoo-python
+#: code:addons/l10n_sk_hr_payroll_oca/models/l10n_sk_tax_reconciliation.py:0
+msgid ""
+"Reconcile the 1 January tax pension flag and the reviewed yearly pension "
+"amount before annual reconciliation."
+msgstr ""
+"Před ročním zúčtováním uveďte do souladu lednový příznak daňového důchodu a "
+"ověřenou roční částku důchodu."
+
+#. module: l10n_sk_hr_payroll_oca
+#. odoo-python
+#: code:addons/l10n_sk_hr_payroll_oca/models/hr_employee.py:0
+msgid ""
+"Record the employee's pension tax fact on a version effective at 1 January "
+"before claiming monthly allowance."
+msgstr ""
+"Před uplatněním měsíční NČZD zaznamenejte daňový údaj o důchodu na verzi "
+"účinné k 1. lednu."
+
+#. module: l10n_sk_hr_payroll_oca
+#. odoo-python
+#: code:addons/l10n_sk_hr_payroll_oca/models/hr_employee.py:0
+#: code:addons/l10n_sk_hr_payroll_oca/models/hr_payslip.py:0
+#: code:addons/l10n_sk_hr_payroll_oca/models/l10n_sk_tax_reconciliation.py:0
+msgid ""
+"Review the employee's 1 January pension version in the payroll company."
+msgstr "Ověřte lednovou důchodovou verzi zaměstnance v mzdové společnosti."
+
+#. module: l10n_sk_hr_payroll_oca
+#. odoo-python
+#: code:addons/l10n_sk_hr_payroll_oca/models/hr_payslip.py:0
+msgid ""
+"The 1 January version indicates a pension. Review its tax-relevant pension "
+"flag against the retained declaration."
+msgstr ""
+"Verze k 1. lednu uvádí důchod. Ověřte její příznak daňově relevantního "
+"důchodu podle uchovaného prohlášení."
+
+#. module: l10n_sk_hr_payroll_oca
+#: model:ir.model.fields,help:l10n_sk_hr_payroll_oca.field_hr_employee__l10n_sk_tax_pensioner
+#: model:ir.model.fields,help:l10n_sk_hr_payroll_oca.field_hr_version__l10n_sk_tax_pensioner
+msgid ""
+"The employee draws a pension under section 11(6), as recorded in the "
+"retained taxpayer declaration. This is a fact at this version's effective "
+"date, including retroactive awards, foreign equivalents and compensatory "
+"supplements. Monthly advances read the version in force on 1 January. A "
+"midyear award preserves that year's monthly allowance. Disability, widow's "
+"and orphan's pensions alone do not set this flag."
+msgstr ""
+"Zaměstnanec pobírá důchod podle § 11 ods. 6 slovenského ZDP, jak uvádí "
+"uchované prohlášení daňovníka. Údaj platí k datu účinnosti této verze, "
+"včetně zpětně přiznaných důchodů, zahraničních obdob a vyrovnávacích "
+"příplatků. Měsíční zálohy čtou verzi platnou k 1. lednu. Důchod přiznaný "
+"během roku zachová měsíční NČZD v daném roce. Samotný invalidní, vdovský, "
+"vdovecký nebo sirotčí důchod tento příznak nenastavuje."
+
+#. module: l10n_sk_hr_payroll_oca
+#. odoo-python
+#: code:addons/l10n_sk_hr_payroll_oca/models/hr_payslip.py:0
+msgid ""
+"Use the employee and company contract version for the monthly pension tax "
+"profile."
+msgstr ""
+"Pro měsíční důchodový daňový profil použijte verzi smlouvy příslušného "
+"zaměstnance a společnosti."
+
+#. module: l10n_sk_hr_payroll_oca
+#: model:ir.model.fields,help:l10n_sk_hr_payroll_oca.field_hr_employee__l10n_sk_agreement_oop
+#: model:ir.model.fields,help:l10n_sk_hr_payroll_oca.field_hr_version__l10n_sk_agreement_oop
+msgid ""
+"Claim the pension deductible allowance (odvodová odpočítateľná položka, § "
+"227a and § 138a zákona 461/2003 Z. z.) on this agreement. It reduces the "
+"assessment base for old-age, disability and the reserve fund by up to 200 € "
+"a month (300 € from 2027). A person may claim it on one agreement a month."
+msgstr ""
+"Uplatnit na této dohodě odvodovou odpočitatelnou položku (§ 227a a § 138a "
+"zákona 461/2003 Z. z.). Snižuje vyměřovací základ na starobní a invalidní "
+"pojištění a do rezervního fondu solidarity nejvýše o 200 € měsíčně (od roku "
+"2027 o 300 €). Osoba si ji může uplatnit na jedné dohodě měsíčně."
+
+#. module: l10n_sk_hr_payroll_oca
+#. odoo-python
+#: code:addons/l10n_sk_hr_payroll_oca/models/hr_version.py:0
+msgid ""
+"Enter the day the worker notified the OOP claim and proved the leave: on the"
+" ground of leave the OOP applies from that notice only (§ 227a ods. 3)."
+msgstr ""
+"Zadejte den, kdy pracovník oznámil uplatnění OOP a prokázal dovolenou: z "
+"důvodu dovolené se OOP uplatňuje až od tohoto oznámení (§ 227a ods. 3)."
+
+#. module: l10n_sk_hr_payroll_oca
+#: model:ir.model.fields,help:l10n_sk_hr_payroll_oca.field_hr_employee__l10n_sk_agreement_oop_leave_end
+#: model:ir.model.fields,help:l10n_sk_hr_payroll_oca.field_hr_version__l10n_sk_agreement_oop_leave_end
+msgid ""
+"Last day of the maternity, paternity or parental leave. The worker reports "
+"it at least eight days ahead; the OOP stops with the month of this day (§ "
+"227a ods. 4)."
+msgstr ""
+"Poslední den mateřské, otcovské nebo rodičovské dovolené. Pracovník jej "
+"oznámí nejpozději osm dní předem; OOP skončí měsícem tohoto dne (§ 227a ods."
+" 4)."
+
+#. module: l10n_sk_hr_payroll_oca
+#: model:ir.model.fields,field_description:l10n_sk_hr_payroll_oca.field_hr_employee__l10n_sk_agreement_oop_leave_end
+#: model:ir.model.fields,field_description:l10n_sk_hr_payroll_oca.field_hr_version__l10n_sk_agreement_oop_leave_end
+msgid "Leave Ends (OOP)"
+msgstr "Konec dovolené (OOP)"
+
+#. module: l10n_sk_hr_payroll_oca
+#: model:ir.model.fields.selection,name:l10n_sk_hr_payroll_oca.selection__hr_version__l10n_sk_agreement_oop_reason__parental
+msgid "Maternity, paternity or parental leave"
+msgstr "Mateřská, otcovská nebo rodičovská dovolená"
+
+#. module: l10n_sk_hr_payroll_oca
+#: model:ir.model.fields,field_description:l10n_sk_hr_payroll_oca.field_hr_employee__l10n_sk_agreement_oop
+#: model:ir.model.fields,field_description:l10n_sk_hr_payroll_oca.field_hr_version__l10n_sk_agreement_oop
+msgid "OOP Agreement"
+msgstr "OOP z dohody"
+
+#. module: l10n_sk_hr_payroll_oca
+#: model:ir.model.fields,field_description:l10n_sk_hr_payroll_oca.field_hr_employee__l10n_sk_agreement_oop_reason
+#: model:ir.model.fields,field_description:l10n_sk_hr_payroll_oca.field_hr_version__l10n_sk_agreement_oop_reason
+msgid "OOP Ground"
+msgstr "Důvod OOP"
+
+#. module: l10n_sk_hr_payroll_oca
+#: model:ir.model.fields,field_description:l10n_sk_hr_payroll_oca.field_hr_employee__l10n_sk_agreement_oop_notified
+#: model:ir.model.fields,field_description:l10n_sk_hr_payroll_oca.field_hr_version__l10n_sk_agreement_oop_notified
+msgid "OOP Notice Received"
+msgstr "Oznámení o OOP doručeno"
+
+#. module: l10n_sk_hr_payroll_oca
+#: model:ir.model.fields.selection,name:l10n_sk_hr_payroll_oca.selection__hr_version__l10n_sk_agreement_oop_reason__pension_student
+msgid "Pensioner or student"
+msgstr "Důchodce nebo student"
+
+#. module: l10n_sk_hr_payroll_oca
+#: model:ir.model.fields,field_description:l10n_sk_hr_payroll_oca.field_hr_payslip__l10n_sk_fund_assessment
+msgid "Recorded payroll fund bases"
+msgstr ""
+
+#. module: l10n_sk_hr_payroll_oca
+#. odoo-python
+#: code:addons/l10n_sk_hr_payroll_oca/models/hr_version.py:0
+msgid ""
+"The OOP on the ground of maternity, paternity or parental leave exists on a "
+"DoVP or DoPČ only (§ 227a ods. 1 zákona 461/2003 Z. z.)."
+msgstr ""
+"OOP z důvodu mateřské, otcovské nebo rodičovské dovolené existuje jen u DoVP"
+" nebo DoPČ (§ 227a ods. 1 zákona 461/2003 Z. z.)."
+
+#. module: l10n_sk_hr_payroll_oca
+#: model:ir.model.fields,help:l10n_sk_hr_payroll_oca.field_hr_employee__l10n_sk_agreement_oop_notified
+#: model:ir.model.fields,help:l10n_sk_hr_payroll_oca.field_hr_version__l10n_sk_agreement_oop_notified
+msgid ""
+"The day the worker notified the claim in writing and, on the ground of "
+"leave, also proved the leave (the confirmation of the employer the leave is "
+"taken with). The OOP applies from the start of the agreement if this is no "
+"later than that day, otherwise from the following month (§ 227a ods. 3). "
+"Required on the ground of leave; left empty on another ground, the OOP "
+"applies while the box is ticked. Keep the notice and the proof in the "
+"worker's documents."
+msgstr ""
+"Den, kdy pracovník písemně oznámil uplatnění a u důvodu dovolené ji také "
+"prokázal (potvrzením zaměstnavatele, u kterého dovolenou čerpá). OOP se "
+"uplatní od vzniku dohody, pokud je tento den nejpozději dnem jejího vzniku, "
+"jinak od následujícího měsíce (§ 227a ods. 3). U důvodu dovolené je povinný;"
+" zůstane-li u jiného důvodu prázdný, OOP platí, dokud je pole zaškrtnuté. "
+"Oznámení a doklad uložte mezi dokumenty pracovníka."
+
+#. module: l10n_sk_hr_payroll_oca
+#: model:ir.model.fields,help:l10n_sk_hr_payroll_oca.field_l10n_sk_tax_reconciliation__assigns_tax_share
+msgid ""
+"The employee asked for the confirmation of tax paid in order to assign a "
+"share of it (§ 50, § 50aa ZDP). The tax then has to be paid in full, so an "
+"underpayment of 5 € or less is withheld as well (§ 38 ods. 7 ZDP)."
+msgstr ""
+"Zaměstnanec požádal o potvrzení o zaplacení daně, aby mohl poukázat její "
+"podíl (§ 50, § 50aa ZDP). Daň pak musí být zaplacena v plné výši, proto se "
+"srazí i nedoplatek 5 € nebo nižší (§ 38 ods. 7 ZDP)."
+
+#. module: l10n_sk_hr_payroll_oca
+#: model:ir.model.fields,help:l10n_sk_hr_payroll_oca.field_hr_employee__l10n_sk_agreement_oop_reason
+#: model:ir.model.fields,help:l10n_sk_hr_payroll_oca.field_hr_version__l10n_sk_agreement_oop_reason
+msgid ""
+"Why the worker may claim the OOP. A person on maternity, paternity or "
+"parental leave may claim it on a DoVP or DoPČ from 1 January 2027; that "
+"claim starts and ends by the dates below."
+msgstr ""
+"Proč si pracovník může OOP uplatnit. Osoba na mateřské, otcovské nebo "
+"rodičovské dovolené si ji může uplatnit u DoVP nebo DoPČ od 1. ledna 2027; "
+"takové uplatnění začíná a končí podle dat níže."
+
+#. module: l10n_sk_hr_payroll_oca
+#: model:ir.model.fields,field_description:l10n_sk_hr_payroll_oca.field_hr_payslip__l10n_sk_sick_pay_warning
+msgid "Sick Pay Warning"
+msgstr "Upozornění k náhradě příjmu při PN"
+
+#. module: l10n_sk_hr_payroll_oca
+#. odoo-python
+#: code:addons/l10n_sk_hr_payroll_oca/models/hr_version.py:0
+msgid "per week"
+msgstr "týdně"
+
+#. module: l10n_sk_hr_payroll_oca
+#. odoo-python
+#: code:addons/l10n_sk_hr_payroll_oca/models/hr_version.py:0
+msgid "per year"
+msgstr "ročně"
+
+#. module: l10n_sk_hr_payroll_oca
+#: model:ir.model.constraint,message:l10n_sk_hr_payroll_oca.constraint_hr_payslip_input_l10n_sk_bonus_quarters_positive
+msgid "A bonus covers at least one quarter."
+msgstr "Odměna se poskytuje alespoň za jedno čtvrtletí."
+
+#. module: l10n_sk_hr_payroll_oca
+#: model:ir.model.fields,help:l10n_sk_hr_payroll_oca.field_hr_payslip_input__l10n_sk_bonus_quarters
+msgid ""
+"How many calendar quarters this bonus is for: 2 for a half-year bonus, 4 "
+"for an annual one or for an anniversary. The average earnings count one "
+"quarter's share of it, by the time worked, in each of that many quarters, "
+"starting with the one it is paid in (§ 134 ods. 6 Zákonníka práce). Pay "
+"and deductions do not depend on it."
+msgstr ""
+"Za kolik kalendářních čtvrtletí se odměna poskytuje: 2 u pololetní, 4 u "
+"roční odměny nebo při výročí. Do průměrného výdělku se v tolika "
+"čtvrtletích, počínaje čtvrtletím vyplacení, započte vždy její podíl na "
+"jedno čtvrtletí podle odpracované doby (§ 134 ods. 6 Zákonníka práce). "
+"Výplata ani srážky na tom nezávisí."
+
+#. module: l10n_sk_hr_payroll_oca
+#: model:ir.model.fields,field_description:l10n_sk_hr_payroll_oca.field_hr_payslip_input__l10n_sk_bonus_quarters
+msgid "Quarters Covered"
+msgstr "Počet čtvrtletí"
+
+#. module: l10n_sk_hr_payroll_oca
+#: model:ir.model.fields,field_description:l10n_sk_hr_payroll_oca.field_hr_payslip__company_country_code
+msgid "Company Country Code"
+msgstr "Kód země společnosti"

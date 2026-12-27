@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright 2026 Data Dance s.r.o.
+     License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl). -->
+<odoo>
+    <!-- The last block of the súhrnný výkaz hlavička: who files and the date
+         of the declaration. -->
+    <record id="cssk_ec_summary_statement_view_form_sk" model="ir.ui.view">
+        <field name="name">cssk.ec.summary.statement.form.sk</field>
+        <field name="model">cssk.ec.summary.statement</field>
+        <field name="inherit_id" ref="l10n_cssk_ec_summary_base.cssk_ec_summary_statement_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//notebook/page[@name='lines']" position="after">
+                <field name="l10n_sk_country_code" invisible="1"/>
+                <page string="Hlavička" name="l10n_sk_header"
+                      invisible="l10n_sk_country_code != 'SK' or legacy">
+                    <group>
+                        <group string="Konateľ / oprávnená osoba">
+                            <field name="l10n_sk_authorized_name" string="Meno a priezvisko"
+                                   readonly="state not in ('draft', 'preview')"/>
+                            <field name="l10n_sk_authorized_phone" string="Telefón"
+                                   readonly="state not in ('draft', 'preview')"/>
+                            <field name="l10n_sk_authorized_email" string="E-mail"
+                                   readonly="state not in ('draft', 'preview')"/>
+                        </group>
+                        <group>
+                            <field name="l10n_sk_declaration_date"
+                                   readonly="state not in ('draft', 'preview')"/>
+                        </group>
+                    </group>
+                </page>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- The kind of filing as the súhrnný výkaz names it: tlačivo SVDPHv20, "Druh súhrnného výkazu: riadny / opravný / dodatočný".
+         Shown for SK statements only, in place of the shared field's
+         neutral "Filing Type"; untranslated, being the form's own wording. -->
+    <record id="cssk_ec_summary_statement_view_form_filing_type_sk" model="ir.ui.view">
+        <field name="name">cssk.ec.summary.statement.form.sk.filing.type</field>
+        <field name="model">cssk.ec.summary.statement</field>
+        <field name="inherit_id" ref="l10n_cssk_ec_summary_base.cssk_ec_summary_statement_view_form"/>
+        <field name="arch" type="xml">
+            <field name="statement_type_id" position="attributes">
+                <attribute name="invisible" add="country_code == 'SK'" separator=" or "/>
+            </field>
+            <field name="statement_type_id" position="after">
+                <field name="statement_type_id" string="Druh súhrnného výkazu"
+                       invisible="country_code != 'SK'"/>
+            </field>
+        </field>
+    </record>
+
+</odoo>

@@ -1,0 +1,108 @@
+/**
+ * Website: the business's own website editor (Sveltia CMS, installed from Apps) inside FieldDeal.
+ * It's the site's own /admin page in a frame, so it works as it does on its own: people sign in to
+ * it with GitHub (its sign-in window reports back to the frame) or a token, and it saves to the
+ * site's repository. FieldDeal never sees that sign-in. It's light or dark with the device, as in a
+ * tab of its own (browsers don't pass a frame's color-scheme on). A site that won't be shown inside
+ * another one opens in a tab instead.
+ */
+import { CMS_NAMES, siteName, websiteOf, type WebsiteSite } from "@crewtavo/core/website";
+import { useState } from "react";
+import { Link } from "react-router-dom";
+import { Spinner } from "@/components/ui/Button";
+import { Icon } from "@/components/ui/Icon";
+import { PageHeader, useDocumentTitle } from "@/components/ui/PageHeader";
+import { EmptyState, NoAccess } from "@/components/ui/States";
+import { can, hasRole, useSession } from "@/lib/session";
+import { T, t } from "@/lib/i18n";
+import s from "./website.module.css";
+
+export function WebsitePage() {
+  const session = useSession();
+  const site = websiteOf(session.company.settings);
+  useDocumentTitle(site ? siteName(site) : t("Website"));
+  const canInstall = hasRole(session, "admin") && can(session, "apps");
+
+  if (!(hasRole(session, "admin", "office") && can(session, "marketing"))) return <div className="content"><NoAccess title={t("Website")} /></div>;
+  if (!site) {
+    return (
+      <div className="content">
+        <PageHeader title={t("Website")} />
+        <EmptyState icon="globe" title={t("Edit your website here")} action={canInstall ? <Link className="btn btn-primary" to="/apps/sveltia">{t("Install Sveltia CMS")}</Link> : undefined}>
+          {canInstall
+            ? t("If your website has Sveltia CMS, install it from Apps and add your website's address. Its editor then opens right here.")
+            : t("Ask an owner or admin to install Sveltia CMS from Apps. Your website's editor then opens right here.")}
+        </EmptyState>
+      </div>
+    );
+  }
+  if (site.framing === "blocked") return <OpensInTab site={site} canInstall={canInstall} />;
+  return <Editor site={site} />;
+}
+
+/** The editor, filling the space under the top bar, with a slim bar of its own above it. */
+function Editor({ site }: { site: WebsiteSite }) {
+  const [reloads, setReloads] = useState(0);
+  const [loaded, setLoaded] = useState(false);
+  const name = siteName(site);
+  return (
+    <div className={s.page}>
+      <div className={s.bar}>
+        <span className={s.icon} aria-hidden="true"><Icon name="globe" size={16} /></span>
+        <strong className={s.name}>{name}</strong>
+        <span className={s.cms}>{site.cms ? t(CMS_NAMES[site.cms]) : t("Website editor")}</span>
+        <span className="grow" />
+        <button
+          type="button"
+          className="btn btn-sm btn-ghost btn-icon"
+          aria-label={t("Reload the editor")}
+          title={t("Reload the editor")}
+          onClick={() => {
+            setLoaded(false);
+            setReloads((n) => n + 1);
+          }}
+        >
+          <Icon name="refresh" size={16} />
+        </button>
+        <a className="btn btn-sm btn-ghost" href={site.admin_url} target="_blank" rel="noreferrer" aria-label={t("Open in a new tab")} title={t("Open in a new tab")}>
+          <Icon name="external" size={14} />
+          <span className="hide-mobile">{t("Open in a new tab")}</span>
+        </a>
+      </div>
+      <div className={s.frameArea}>
+        {!loaded && <div className={s.loading}><Spinner size={22} label={t("Loading {name}", { name })} /></div>}
+        <iframe
+          key={reloads}
+          className={s.frame}
+          src={site.admin_url}
+          title={t("{name} editor", { name })}
+          // Copying and pasting in the editor, and its own full-screen buttons.
+          allow="clipboard-read; clipboard-write; fullscreen"
+          // Everything the editor does in a tab of its own (its sign-in window, which isn't
+          // sandboxed itself, its storage, dialogs and downloads), except taking over FieldDeal's tab.
+          sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox allow-modals allow-downloads allow-storage-access-by-user-activation"
+          onLoad={() => setLoaded(true)}
+        />
+      </div>
+    </div>
+  );
+}
+
+/** The website keeps other sites from showing it: a button to open the editor in its own tab. */
+function OpensInTab({ site, canInstall }: { site: WebsiteSite; canInstall: boolean }) {
+  const name = siteName(site);
+  return (
+    <div className="content">
+      <PageHeader title={t("Website")} />
+      <EmptyState
+        icon="globe"
+        title={t("{name} opens in its own tab", { name })}
+        action={<a className="btn btn-primary" href={site.admin_url} target="_blank" rel="noreferrer">{site.cms ? t("Open {cms}", { cms: t(CMS_NAMES[site.cms]) }) : t("Open the editor")} <Icon name="external" size={14} /></a>}
+      >
+        {canInstall
+          ? <T text="Your website doesn't let other sites show it, so its editor can't open inside FieldDeal. <link>See how to change that</link>." link={(x) => <Link to="/apps/sveltia">{x}</Link>} />
+          : t("Your website doesn't let other sites show it, so its editor can't open inside FieldDeal.")}
+      </EmptyState>
+    </div>
+  );
+}

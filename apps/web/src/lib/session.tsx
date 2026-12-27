@@ -1,0 +1,612 @@
+/**
+ * Startup and identity: load config, restore the Supabase session, then load the user's companies.
+ * No session -> sign-in page. No company yet -> onboarding. An owner or admin of a business that
+ * hasn't agreed to the current license -> agree first. Otherwise children render with
+ * useSession() available and API calls carry the active company.
+ */
+import type { Permission, Role } from "@crewtavo/core/roles";
+import { AuthClient, type Session as AuthSession } from "@supabase/supabase-js";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { createContext, Suspense, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { Button } from "@/components/ui/Button";
+import { confirm } from "@/components/ui/Confirm";
+import { ShellSkeleton } from "@/components/ui/Skeleton";
+import { EmptyState, ErrorState } from "@/components/ui/States";
+import { SetupWait } from "@/features/setup/SetupWait";
+import { registerFieldActions } from "@/features/field/fieldActions";
+import { api, ApiError, companyFeatures, loadConfig, setActiveCompany, supabase, type AppConfig } from "./api";
+import { deferred, loadable } from "./deferred";
+import { spanishLoad } from "./spanish";
+import { readEmailLink, readHashSignIn, redeemEmailLink, type Redeemed, type SwitchQuestion } from "./emailLink";
+import { setCountry, setCurrency } from "./format";
+import { followProfile, forgetLanguageAtSignOut, languageChoice, pickedAtSignIn } from "./i18n";
+import { forgetOfflineCache, keepQueuedFieldActions, keepsDayOffline, pendingFieldActions, signOutWarning, startOfflineCache } from "./offline";
+import { photosNotSent } from "./offlinePhotos";
+import { setRecentsPerson } from "./recent";
+import { useThemeForPage } from "./theme";
+import { setSessionExpiredHandler } from "./queryClient";
+import { toast } from "./toast";
+import { flushUndos } from "./undo";
+import { reportError, startMonitoring, type MonitoringConfig } from "./monitoring";
+import { t, type Locale } from "@/lib/i18n";
+
+/**
+ * The active company. A sub gets only its basics (company_basics() in the database): no slug, trade
+ * or address, and settings with just the clock, branding and working hours.
+ */
+export interface Company {
+  id: string;
+  name: string;
+  slug?: string;
+  trade_preset?: string;
+  timezone: string;
+  currency: string;
+  /**
+   * Where the business works, "US", "CA", "GB" (Settings → Company). A sub's basics don't have it:
+   * businessCountry() (core countries.ts) guesses it from the time zone then.
+   */
+  country?: string | null;
+  /** The shop's address (Settings → Company). */
+  address?: { line1?: string; city?: string; region?: string; postal_code?: string } | null;
+  phone?: string | null;
+  settings: Record<string, unknown>;
+}
+
+/** The sub a person signs in as, when their level is Subcontractor, and what the office lets them do. */
+export interface SubLogin {
+  id: string;
+  name: string;
+  /** They see the client's phone and email, not just their name. */
+  can_contact_clients: boolean;
+  /** Their own clock, for an office that also wants their hours. */
+  uses_clock: boolean;
+  /**
+   * A sign-in FieldDeal made for this sub (false: someone's own account, which signs in with its own
+   * password and is told at its own address, as it always has).
+   */
+  own_sign_in?: boolean;
+  /**
+   * For their own sign-in: their record has a number sign-in codes are texted to, and an email (not a
+   * placeholder) codes and notices are emailed to: how they get back in on a new phone, and where
+   * notices go. Never the number or address themselves.
+   */
+  has_phone?: boolean;
+  has_email?: boolean;
+  /** For their own sign-in: the office has a phone for them, which texts go to unless they add their own. */
+  phone_on_file?: boolean;
+}
+
+interface Me {
+  /** locale: the language they chose (en, es), or null to follow this device; missing from a server older than it. */
+  profile: { user_id: string; email: string | null; full_name: string; phone: string | null; color?: string | null; avatar_url?: string | null; locale?: string | null };
+  /** False when every sign-in this person has is a sub's: they can't set up a business with it. */
+  can_create_company?: boolean;
+  /** Where the web app's errors go now, or null when they aren't reported (as /api/config said at load). */
+  sentry?: MonitoringConfig | null;
+  memberships: Array<{ role: Role; role_name: string; role_id?: string | null; permissions: Permission[]; company: Company; subcontractor?: SubLogin | null; email_connected?: boolean; sms_connected?: boolean; ai_connected?: boolean; chatgpt_plan?: boolean; fal_connected?: boolean; terms_accepted?: boolean; railway_needed?: boolean; erp?: boolean; b2b?: boolean }>;
+}
+
+export interface Session {
+  config: AppConfig;
+  userId: string;
+  profile: Me["profile"];
+  companies: Me["memberships"];
+  company: Company;
+  role: Role;
+  /** The role's display name: a custom role ("Foreman") or a built-in one ("Office"). */
+  roleName: string;
+  /** Their custom role (Settings → Roles), if they have one. */
+  roleId: string | null;
+  /** Areas this person's role includes. */
+  permissions: Permission[];
+  /** The sub they sign in as (role "subcontractor"); null for the team. */
+  subcontractor: SubLogin | null;
+  switchCompany: (id: string) => void;
+  /** The ERP beside this app is set up and this person may go to it (shell/SuiteSwitch.tsx). */
+  erp: boolean;
+  /** The same for the B2B tools, which only owners and admins get into. */
+  b2b: boolean;
+  /** True once signed out. */
+  signOut: () => Promise<boolean>;
+  refresh: () => Promise<unknown>;
+}
+
+const SessionContext = createContext<Session | null>(null);
+const COMPANY_KEY = "crewtavo.company";
+
+function storedCompany(): string | null {
+  try {
+    return localStorage.getItem(COMPANY_KEY);
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * The screens before the app (signing in, setting a password, a business's first setup, the license,
+ * connecting Railway) download when one is shown, not with every page: most visits are by someone
+ * already signed in, and the pages clients open never show them. While one downloads, the shell's
+ * skeleton stays up, as it is while the session loads just before (Before).
+ */
+const signIn = loadable(spanishLoad("signIn", () => import("@/features/auth/LoginPage")));
+const setup = loadable(spanishLoad("setup", () => import("@/features/setup/SetupPage")));
+// Only ever around an error that already says what to do: with no connection to download the setup
+// steps, that error shows on its own, as it does when the steps can't be checked.
+const setupGate = loadable(() => setup().catch(() => ({ SetupGate: ({ children }: { children: ReactNode }) => <>{children}</> })));
+const onboarding = loadable(spanishLoad("onboarding", () => import("@/features/auth/OnboardingPage")));
+const terms = loadable(spanishLoad("terms", () => import("@/features/legal/License")));
+const railway = loadable(spanishLoad("railwaySetup", () => import("@/features/setup/RailwaySetupPage")));
+const LoginPage = deferred(signIn, "LoginPage");
+const SetPasswordPage = deferred(signIn, "SetPasswordPage");
+const SwitchAccountPage = deferred(signIn, "SwitchAccountPage");
+const FirstRun = deferred(setup, "FirstRun");
+const SetupGate = deferred(setupGate, "SetupGate");
+const OnboardingPage = deferred(onboarding, "OnboardingPage");
+const TermsPage = deferred(terms, "TermsPage");
+const RailwaySetupPage = deferred(railway, "RailwaySetupPage");
+
+const Before = ({ children, fallback = <Waiting /> }: { children: ReactNode; fallback?: ReactNode }) => <Suspense fallback={fallback}>{children}</Suspense>;
+
+/**
+ * Setting up a one-business FieldDeal goes from the owner's account to Home through screens this
+ * provider shows one at a time: FirstRun's owner steps, then OnboardingPage, then on Railway
+ * RailwaySetupPage. Between two of them the owner's account loads, or the next screen's code
+ * downloads, and the app's skeleton (Home's shape) showed there, flashing between the steps. So
+ * while setting up: the next screens' code downloads ahead (startedSetup), the key file stays up,
+ * its button busy, while the new owner's account loads (ownerSigningIn), and any wait left, such as
+ * the page reloading after Railway's sign-in, shows the setup's empty frame (SetupWait). The mark is
+ * kept for the tab, so a reload in the middle still knows, and goes once the app opens (SetupOver).
+ */
+const SETTING_UP = "crewtavo:setting-up";
+let ownerJustSignedIn = false;
+
+function settingUp(): boolean {
+  try {
+    return sessionStorage.getItem(SETTING_UP) === "1";
+  } catch {
+    return false;
+  }
+}
+
+/** Setup has begun in this tab: the screens after this one download now, so none waits on its code. */
+export function startedSetup(platform?: string) {
+  try {
+    sessionStorage.setItem(SETTING_UP, "1");
+  } catch {
+    // Storage blocked: only a reload in the middle shows the app's skeleton.
+  }
+  void onboarding().catch(() => undefined);
+  if (platform === "railway") void railway().catch(() => undefined);
+}
+
+/** The owner who just made their account is signing in (OwnerSetupPage); false if that failed. */
+export function ownerSigningIn(yes = true) {
+  ownerJustSignedIn = yes;
+}
+
+/** A wait before the app: the setup's frame while setting up, the app's skeleton otherwise. */
+function Waiting() {
+  return settingUp() ? <SetupWait /> : <ShellSkeleton />;
+}
+
+/** Shown on a setup screen: setup is under way in this tab. */
+function SettingUp({ platform }: { platform?: string }) {
+  useEffect(() => startedSetup(platform), [platform]);
+  return null;
+}
+
+/** Shown with the app: setup, if there was one, is over. */
+function SetupOver() {
+  useEffect(() => {
+    ownerJustSignedIn = false;
+    try {
+      sessionStorage.removeItem(SETTING_UP);
+    } catch {
+      // Nothing was kept.
+    }
+  }, []);
+  return null;
+}
+
+/**
+ * Someone with no sign-in kept here, or arriving with one in a link, is about to see the sign-in
+ * screens (and, on a one-business instance, its setup check first): those download alongside the
+ * settings, so they're in by the time they show. Only from a screen that needs a sign-in.
+ */
+function startSignIn() {
+  if (savedSession() && !arrivingLink) return;
+  void signIn().catch(() => undefined);
+  void setup().catch(() => undefined);
+}
+
+function Centered({ children }: { children: ReactNode }) {
+  return (
+    <div style={{ minHeight: "100vh", display: "grid", placeItems: "center", padding: 16, background: "var(--ground)" }}>
+      <div className="card" style={{ width: "min(480px, 100%)" }}>{children}</div>
+    </div>
+  );
+}
+
+/** A one-time link from an email (invite, password reset, sign-in), read before the URL is cleared (lib/emailLink.ts). */
+const emailLink = (() => {
+  try {
+    return readEmailLink(window.location.search);
+  } catch {
+    return null;
+  }
+})();
+
+/**
+ * A sign-in handed over in the URL's hash (Sign in with Google comes back with one), taken like an
+ * emailed link: someone signed in here is asked before it takes their place (lib/emailLink.ts).
+ */
+const hashSignIn = (() => {
+  try {
+    return emailLink ? null : readHashSignIn(window.location.hash);
+  } catch {
+    return null;
+  }
+})();
+
+/** What the page was opened with to sign in, if anything. */
+const arrivingLink = emailLink ?? hashSignIn;
+
+/** Arriving from a password-reset or invitation email (read before the URL is cleared). */
+const arrivedVia = (() => {
+  if (emailLink) return emailLink.welcome || emailLink.type === "invite" ? "invite" : emailLink.type === "recovery" ? "recovery" : null;
+  try {
+    const type = hashSignIn?.type ?? new URLSearchParams(window.location.search).get("type");
+    return type === "recovery" || type === "invite" ? type : null;
+  } catch {
+    return null;
+  }
+})();
+
+let redeeming: Promise<Redeemed> | null = null;
+
+/**
+ * Trades the emailed token for a sign-in, once (React runs effects twice in development), asking
+ * first when someone else is signed in here (lib/emailLink.ts). `ask` shows the question.
+ */
+function openEmailLink(config: AppConfig, ask: (question: SwitchQuestion) => Promise<boolean>): Promise<Redeemed> {
+  if (!arrivingLink) return Promise.resolve({ problem: null, kept: false });
+  redeeming ??= redeemEmailLink(arrivingLink, {
+    auth: supabase().auth,
+    // Keeps nothing: the sign-in already here stays as it is unless they choose to switch.
+    apart: () => new AuthClient({ url: `${config.supabaseUrl}/auth/v1`, headers: { apikey: config.supabaseKey, Authorization: `Bearer ${config.supabaseKey}` }, persistSession: false, autoRefreshToken: false, detectSessionInUrl: false, storageKey: "crewtavo-email-link" }),
+    ask,
+  }).finally(() => {
+    // The token works once, and a sign-in in the hash is someone's: keep both out of the address bar and history.
+    const url = new URL(window.location.href);
+    for (const key of ["token_hash", "type", "welcome"]) url.searchParams.delete(key);
+    if (hashSignIn) url.hash = "";
+    window.history.replaceState(window.history.state, "", url.pathname + url.search + url.hash);
+  });
+  return redeeming;
+}
+
+/** After a password reset (which may follow a lost phone or a leaked password): end every other sign-in, keep this one. */
+const signOutElsewhere = () => supabase().auth.signOut({ scope: "others" }).then(() => undefined, () => undefined);
+
+export function SessionProvider({ children, requireCompany = true }: { children: ReactNode; requireCompany?: boolean }) {
+  // Every signed-in screen is under one: the roofing visit's homeowner screens go light as they open.
+  useThemeForPage();
+  useEffect(startSignIn, []);
+  const queryClient = useQueryClient();
+  // Runs with no signal too: loadConfig falls back to the settings saved last time.
+  const config = useQuery({ queryKey: ["config"], queryFn: loadConfig, staleTime: Infinity, retry: 2, networkMode: "always", meta: { silent: true } });
+  const [auth, setAuth] = useState<AuthSession | null | undefined>(undefined);
+  const [companyId, setCompanyId] = useState<string | null>(storedCompany);
+  const [settingPassword, setSettingPassword] = useState<"recovery" | "invite" | null>(arrivedVia);
+  const [linkProblem, setLinkProblem] = useState<string | null>(null);
+  /** An emailed link for another account than the one signed in here, waiting on the person's answer. */
+  const [switching, setSwitching] = useState<(SwitchQuestion & { answer: (yes: boolean) => void }) | null>(null);
+  /** Whose sign-in this browser keeps isn't settled while an emailed link (or a sign-in in the hash) is being opened. */
+  const openingLink = useRef(Boolean(arrivingLink));
+  /** The person chose to sign out (rather than the app signing them out). */
+  const signingOut = useRef(false);
+
+  useEffect(() => {
+    if (!config.data) return;
+    const client = supabase();
+    let lastUser: string | null = null;
+    const ask = (question: SwitchQuestion) =>
+      new Promise<boolean>((resolve) =>
+        setSwitching({
+          ...question,
+          answer: (yes) => {
+            setSwitching(null);
+            resolve(yes);
+          },
+        }),
+      );
+    void openEmailLink(config.data, ask)
+      .then(({ problem, kept }) => {
+        openingLink.current = false;
+        if (kept) {
+          // The person here stays signed in: what the link was for (a new password, say) isn't theirs.
+          setSettingPassword(null);
+          if (problem) toast.error(problem);
+        } else setLinkProblem(problem);
+        return client.auth.getSession();
+      })
+      .catch((error: unknown) => {
+        // The sign-in couldn't be read at all (the browser's storage blocked, say): settled as one that
+        // came back with an error below, rather than left on the loading screen.
+        openingLink.current = false;
+        reportError(error, { feature: "email_link" });
+        return { data: { session: null }, error };
+      })
+      .then(({ data, error }) => {
+        // No signal and the sign-in needs refreshing: keep going with the saved one (refreshed once
+        // the connection is back) rather than sending the crew to the sign-in page.
+        const session = data.session ?? (error && !navigator.onLine ? savedSession() : null);
+        lastUser = session?.user.id ?? null;
+        setAuth(session);
+        // An expired reset or invite link leaves no session: just show sign-in.
+        if (!session) setSettingPassword(null);
+      });
+    const { data } = client.auth.onAuthStateChange((event, session) => {
+      // Until an emailed link is settled, the sign-in it brings, or the one it may replace, isn't shown.
+      if (openingLink.current) return;
+      setAuth(session);
+      if (session) lastUser = session.user.id;
+      // A re-sent invite arrives as a recovery link; keep the "set your password" wording.
+      if (event === "PASSWORD_RECOVERY") setSettingPassword((current) => current ?? "recovery");
+      if (event === "SIGNED_OUT") {
+        // Signing out on purpose leaves nothing of theirs on the phone (it may be shared). Signed out
+        // by the app (the sign-in expired, or couldn't be refreshed on a flaky connection), their
+        // unsent field actions stay, and go out when they sign back in.
+        if (lastUser && signingOut.current) forgetOfflineCache(lastUser);
+        else if (lastUser) keepQueuedFieldActions(queryClient, lastUser);
+        signingOut.current = false;
+        lastUser = null;
+        queryClient.clear();
+        // Their language leaves with them: the next person to sign in here never gets it unasked (lib/i18n.tsx).
+        forgetLanguageAtSignOut();
+      }
+    });
+    return () => data.subscription.unsubscribe();
+  }, [config.data, queryClient]);
+
+  useEffect(() => {
+    setSessionExpiredHandler(() => {
+      supabase().auth.signOut().catch(() => undefined);
+    });
+  }, []);
+
+  const me = useQuery({
+    queryKey: ["me", auth?.user.id],
+    queryFn: async () => {
+      const key = `crewtavo.me.${auth!.user.id}`;
+      try {
+        const fresh = await api.get<Me>("/me");
+        // Whether errors are reported, as the server says now: an owner may have turned reports off
+        // since this page loaded. (A server older than this doesn't say, and nothing changes.)
+        if (fresh.sentry !== undefined) startMonitoring(fresh.sentry);
+        try {
+          localStorage.setItem(key, JSON.stringify(fresh));
+        } catch {
+          // Storage full or private mode.
+        }
+        return fresh;
+      } catch (error) {
+        // No signal: who I am and my companies, from last time.
+        const saved = error instanceof ApiError && error.status === 0 ? localStorage.getItem(key) : null;
+        if (saved) return JSON.parse(saved) as Me;
+        throw error;
+      }
+    },
+    networkMode: "always",
+    enabled: Boolean(auth),
+    staleTime: 5 * 60_000,
+    meta: { silent: true },
+  });
+
+  const membership = me.data?.memberships.find((m) => m.company.id === companyId) ?? me.data?.memberships[0];
+  setActiveCompany(membership?.company.id ?? null);
+  setRecentsPerson(auth?.user.id ?? null);
+  setCurrency(membership?.company.currency);
+  setCountry(membership?.company);
+
+  // Their own language, once known: the app reloads into it when this device was in another, and a
+  // language picked on the sign-in page is saved with them, so their notifications come in it too
+  // (lib/i18n.tsx). Never the language someone else left on the device.
+  const hasMe = Boolean(me.data);
+  const profileLocale = me.data?.profile.locale;
+  const refetchMe = me.refetch;
+  useEffect(() => {
+    if (!hasMe) return;
+    void followProfile(profileLocale, async (locale) => {
+      await api.patch("/me", { locale });
+      await refetchMe();
+    });
+  }, [hasMe, profileLocale, refetchMe]);
+
+  // Crews and subs keep their day on the phone; queued field actions survive closing the app (lib/offline.ts).
+  const userId = auth?.user.id;
+  const role = membership?.role;
+  // Screens wait for the saved data, so it's in place before they start loading their own.
+  const [cacheFor, setCacheFor] = useState<string | null>(null);
+  useEffect(() => {
+    if (!userId || !role) return;
+    // In this order: startOfflineCache adds its retry rules to the defaults registered here.
+    registerFieldActions(queryClient);
+    const stop = startOfflineCache(queryClient, userId, keepsDayOffline(role));
+    setCacheFor(userId);
+    return () => {
+      stop();
+      setCacheFor(null);
+    };
+  }, [userId, role, queryClient]);
+
+  const switchCompany = useCallback(
+    (id: string) => {
+      try {
+        localStorage.setItem(COMPANY_KEY, id);
+      } catch {
+        // Private mode: the choice just won't survive a reload.
+      }
+      setCompanyId(id);
+      setActiveCompany(id);
+      queryClient.removeQueries({ predicate: (q) => !["config", "me"].includes(String(q.queryKey[0])) });
+    },
+    [queryClient],
+  );
+
+  /**
+   * Signing out on purpose, from the menu or a screen before the app (the license, setting up a
+   * business, choosing a password), clears everything of theirs from this phone, so first say if
+   * field actions are still waiting to send.
+   */
+  const signOut = useCallback(async () => {
+    const warning = signOutWarning(pendingFieldActions(queryClient), userId ? photosNotSent(userId) : 0);
+    const ok =
+      !warning ||
+      (await confirm({
+        ...warning,
+        confirmLabel: t("Sign out anyway"),
+        danger: true,
+      }));
+    if (!ok) return false;
+    // A delete still showing its Undo goes through now, while the person is still signed in.
+    await flushUndos();
+    signingOut.current = true;
+    await supabase().auth.signOut().catch(() => undefined);
+    // Still set: no SIGNED_OUT came (the sign-in needed refreshing and that didn't get through).
+    const signedOut = !signingOut.current;
+    if (!signedOut) toast.error(t("Couldn't sign out. Try again when you have signal."));
+    signingOut.current = false;
+    return signedOut;
+  }, [queryClient, userId]);
+
+  const value = useMemo<Session | null>(() => {
+    if (!config.data || !auth || !me.data || !membership || cacheFor !== auth.user.id) return null;
+    return {
+      config: { ...config.data, features: companyFeatures(config.data.features, membership) },
+      userId: auth.user.id,
+      profile: me.data.profile,
+      companies: me.data.memberships,
+      company: membership.company,
+      role: membership.role,
+      roleName: membership.role_name,
+      roleId: membership.role_id ?? null,
+      permissions: membership.permissions ?? [],
+      erp: membership.erp === true,
+      b2b: membership.b2b === true,
+      subcontractor: membership.role === "subcontractor" ? membership.subcontractor ?? null : null,
+      switchCompany,
+      signOut,
+      refresh: () => me.refetch(),
+    };
+  }, [config.data, auth, me, membership, switchCompany, signOut, cacheFor]);
+
+  // Errors before anyone can use the app are usually unfinished setup: SetupGate shows the steps instead.
+  if (config.error) {
+    return (
+      <Before>
+        <SetupGate>
+          <Centered>
+            <ErrorState title={t("Can't reach FieldDeal")} error={config.error} onRetry={() => config.refetch()} />
+          </Centered>
+        </SetupGate>
+      </Before>
+    );
+  }
+  if (switching) return <Before><SwitchAccountPage current={switching.current} link={switching.link} onAnswer={switching.answer} /></Before>;
+  if (!config.data || auth === undefined) return <Waiting />;
+  // A one-business instance: setup steps, or the owner's first account, before the sign-in page.
+  const signedOut = <Before>{config.data.singleCompany ? <FirstRun><LoginPage notice={linkProblem} /></FirstRun> : <LoginPage notice={linkProblem} />}</Before>;
+  if (!auth) return signedOut;
+  if (settingPassword) return <Before><SetPasswordPage kind={settingPassword} onDone={() => setSettingPassword(null)} onSignOut={signOut} onSignOutElsewhere={signOutElsewhere} /></Before>;
+  if (me.error) {
+    return (
+      <Before>
+        <SetupGate>
+          <Centered>
+            <ErrorState title={t("Couldn't load your account")} error={me.error} onRetry={() => me.refetch()} />
+            <div style={{ display: "flex", justifyContent: "center", paddingBottom: 24, marginTop: -12 }}>
+              <Button variant="ghost" icon="logout" onClick={() => signOut()}>{t("Sign out")}</Button>
+            </div>
+          </Centered>
+        </SetupGate>
+      </Before>
+    );
+  }
+  // The same screens as before signing in, so the owner who just made their account keeps their key
+  // file on screen, its button busy, until their account is in.
+  if (!me.data) return ownerJustSignedIn ? signedOut : <Waiting />;
+  if (!membership) {
+    // Someone who only ever signed in as a sub, whose sign-in the office took away: not a business to set up.
+    if (requireCompany && me.data.can_create_company === false) {
+      return (
+        <Centered>
+          <EmptyState icon="lock" title={t("Your sign-in is turned off")} action={<Button variant="ghost" icon="logout" onClick={() => signOut()}>{t("Sign out")}</Button>}>
+            {t("The business that gave you this sign-in has turned it off. Ask their office to turn it back on.")}
+          </EmptyState>
+        </Centered>
+      );
+    }
+    // Someone who signed up is asked their language first, unless they chose one already (a new
+    // instance's owner was asked before their account was made).
+    const askLanguage = languageChoice() && !config.data.singleCompany && me.data.profile.locale == null && !pickedAtSignIn();
+    const saveLanguage = async (locale: Locale) => {
+      await api.patch("/me", { locale });
+      await me.refetch();
+    };
+    return requireCompany ? <><SettingUp platform={config.data.platform} /><Before fallback={<SetupWait />}><OnboardingPage onCreated={() => me.refetch()} onSignOut={signOut} ownerName={me.data.profile.full_name} askLanguage={askLanguage} onLanguage={saveLanguage} /></Before></> : <>{children}</>;
+  }
+  // Only false from the server counts: an account saved for working offline may predate it.
+  if (membership.terms_accepted === false && (membership.role === "owner" || membership.role === "admin")) {
+    return <Before><TermsPage companyName={membership.company.name} onAccepted={() => me.refetch()} onSignOut={signOut} /></Before>;
+  }
+  // On Railway the owner connects it first (required: the warnings before Railway stops FieldDeal
+  // need it), then, just after setting up, may pick a web address (skippable).
+  if (requireCompany && membership.role === "owner" && config.data.platform === "railway" && (membership.railway_needed || membership.company.settings?.railway_setup === "pending")) {
+    const inSetup = membership.company.settings?.railway_setup === "pending";
+    return <>{inSetup && <SettingUp platform="railway" />}<Before fallback={<SetupWait />}><RailwaySetupPage companyName={membership.company.name} tradePreset={membership.company.trade_preset} currency={membership.company.currency} ownerName={me.data.profile.full_name} ownerEmail={me.data.profile.email} needed={Boolean(membership.railway_needed)} inSetup={inSetup} onDone={() => me.refetch()} onSignOut={signOut} /></Before></>;
+  }
+  // The app is opening: its skeleton, setup or not.
+  if (!value) return <ShellSkeleton />;
+  return <SessionContext.Provider value={value}><SetupOver />{children}</SessionContext.Provider>;
+}
+
+export function useSession(): Session {
+  const session = useContext(SessionContext);
+  if (!session) throw new Error("useSession must be used inside SessionProvider"); // i18n-ignore: for developers
+  return session;
+}
+
+/** The session where there may be none yet: a screen that needs a sign-in but not a company (AI assistant consent). */
+export const useSessionIfAny = (): Session | null => useContext(SessionContext);
+
+/** Owners can do everything; otherwise check the member's role. */
+export const hasRole = (session: Pick<Session, "role">, ...roles: string[]) => session.role === "owner" || roles.includes(session.role);
+
+/** A subcontractor, signed in for their own visits and paperwork only (docs/subcontractors-plan.md). */
+export const isSub = (session: Pick<Session, "role">) => session.role === "subcontractor";
+
+/** Someone every one of whose sign-ins is a sub's: no team anywhere (an AI assistant isn't for them). */
+export const onlySubs = (companies: ReadonlyArray<{ role: string }> | null | undefined) => Boolean(companies?.length) && companies!.every((m) => m.role === "subcontractor");
+
+/**
+ * Whether this person's own time is kept: everyone on the team, and a sub only when the office
+ * turned on "Uses the clock" for them. Otherwise a sub has no clock, and Start and Complete don't
+ * clock them in or out (the database refuses their time too).
+ */
+export const keepsTime = (session: Pick<Session, "role" | "subcontractor">) => session.role !== "subcontractor" || session.subcontractor?.uses_clock === true;
+
+/** Does this person's role include an area (invoices, reports, marketing...)? */
+export const can = (session: Pick<Session, "role" | "permissions">, permission: Permission) => session.role === "owner" || session.permissions.includes(permission);
+
+/** The sign-in Supabase saved in this browser, for opening the app with no signal. */
+function savedSession(): AuthSession | null {
+  try {
+    const key = Object.keys(localStorage).find((k) => /^sb-.+-auth-token$/.test(k));
+    const parsed = key ? (JSON.parse(localStorage.getItem(key) ?? "null") as (AuthSession & { currentSession?: AuthSession }) | null) : null;
+    const session = parsed?.access_token ? parsed : parsed?.currentSession ?? null;
+    return session?.user ? session : null;
+  } catch {
+    return null;
+  }
+}

@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Sick pay that could not be computed is said on the payslip. -->
+    <record id="hr_payslip_view_form_l10n_sk" model="ir.ui.view">
+        <field name="name">hr.payslip.form.l10n_sk</field>
+        <field name="model">hr.payslip</field>
+        <field name="inherit_id" ref="payroll.hr_payslip_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//sheet" position="before">
+                <div class="alert alert-warning mb-0" role="alert"
+                     invisible="not l10n_sk_sick_pay_warning">
+                    <field name="l10n_sk_sick_pay_warning" readonly="1"/>
+                </div>
+            </xpath>
+        </field>
+    </record>
+    <!-- § 134 ods. 6 Zákonníka práce: how many quarters a bonus is for. -->
+    <record id="hr_payslip_view_form_l10n_sk_bonus" model="ir.ui.view">
+        <field name="name">hr.payslip.form.l10n_sk.bonus</field>
+        <field name="model">hr.payslip</field>
+        <field name="inherit_id" ref="payroll.hr_payslip_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='input_line_ids']" position="before">
+                <field name="company_country_code" invisible="1"/>
+            </xpath>
+            <xpath expr="//field[@name='input_line_ids']/list/field[@name='amount']" position="after">
+                <field name="l10n_sk_bonus_quarters"
+                       column_invisible="parent.company_country_code != 'SK'"
+                       invisible="code != 'BONUS'" width="140px"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

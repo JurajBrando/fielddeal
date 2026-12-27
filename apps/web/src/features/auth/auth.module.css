@@ -1,0 +1,278 @@
+/*
+ * The screens before the app: signing in, setting up a business, the terms, a new server's first run
+ * (Setup-Flow, Setup-Phone and Setup-SelfHosted boards). A form column with the brand above and the
+ * language below, beside a quiet picture of what comes next. One column when there's no picture.
+ * On a phone: the grouped ground, a large title, fields on cards, and the main action in a bar at
+ * the bottom within thumb reach.
+ */
+.page { min-height: 100dvh; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); background: var(--page); color: var(--ink); }
+.page[data-aside="wide"] { grid-template-columns: minmax(0, 1fr) clamp(340px, 30vw, 440px); }
+.page[data-layout="one"] { grid-template-columns: minmax(0, 1fr); }
+
+.left { display: flex; flex-direction: column; min-width: 0; min-height: 100dvh; padding: 28px 56px 24px; }
+.top { display: flex; align-items: center; gap: 12px; min-height: 32px; }
+.brand { display: inline-flex; align-items: center; gap: 9px; font-size: var(--fs-16); font-weight: 800; letter-spacing: -0.03em; color: var(--brand-ink); }
+.topEnd { display: flex; align-items: center; gap: 10px; margin-left: auto; font-size: var(--fs-14); color: var(--text-3); }
+.topEnd :global(.link-btn) { font-size: var(--fs-14); }
+.topLead { white-space: nowrap; }
+
+.main { flex: 1; display: flex; flex-direction: column; justify-content: center; width: 100%; max-width: 400px; margin-inline: auto; padding: 32px 0; }
+.page[data-layout="one"] .main { max-width: 460px; margin-inline: auto; }
+.main[data-width="wide"] { max-width: none; justify-content: flex-start; padding-top: 28px; }
+.main[data-width="read"] { max-width: 460px; }
+/* A screen's own column: its title, form, actions and quiet ways out, top to bottom. */
+.flow { display: flex; flex-direction: column; min-width: 0; }
+/* A column as wide as the frame allows (the public license page). */
+.wide { width: 100%; }
+.page .main:has(> .wide) { max-width: 720px; }
+/*
+ * Page to page in a setup (AuthLayout's step): the new question comes in a little from the side
+ * it's on and fades up, as one-question onboarding flows move (Mobbin: Melio, Mercury, Whop);
+ * its picture fades in. Only the opacity changes for those who'd rather have less motion.
+ */
+@keyframes step-on { from { opacity: 0; transform: translateX(20px); } }
+@keyframes step-back { from { opacity: 0; transform: translateX(-20px); } }
+@keyframes step-fade { from { opacity: 0; } }
+.main[data-enter], .center[data-enter] { animation: step-on 360ms var(--ease-out) both; }
+.main[data-enter="back"] { animation-name: step-back; }
+.asideBody[data-enter] { animation: step-fade 420ms var(--ease-out) both; }
+@media (prefers-reduced-motion: reduce) {
+  .main[data-enter], .main[data-enter="back"], .center[data-enter] { animation-name: step-fade; animation-duration: 200ms; }
+}
+/* A message in the middle of the screen: check your email, setting it up. */
+.center { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 32px 0; text-align: center; }
+
+.foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 24px; font-size: var(--fs-12); color: var(--text-3); }
+.foot a, .foot :global(.link-btn) { color: var(--text-2); font-weight: 500; font-size: var(--fs-12); text-decoration: none; }
+.foot a:hover, .foot :global(.link-btn):hover { color: var(--ink); text-decoration: underline; }
+.lang { display: inline-flex; align-items: center; gap: 6px; }
+.lang strong { font-weight: 600; color: var(--text-2); }
+.lang > * + *::before { content: "·"; margin-right: 6px; color: var(--text-3); font-weight: 400; }
+
+/* The picture beside the form, on the grouped ground; it stays in view while a long form scrolls. */
+.aside { position: sticky; top: 0; align-self: start; height: 100dvh; display: flex; align-items: center; justify-content: center; padding: 40px; background: var(--m-group); border-left: 1px solid var(--divider); }
+.aside[data-align="top"] { align-items: flex-start; padding-top: 120px; }
+.asideBody { width: 100%; max-width: 420px; }
+/*
+ * Sign-in's picture (Mobbin: Square, Origin, Pin, Clay): an inset navy panel, FieldDeal's own ink, with
+ * what it does in one line over a slice of Home that runs off the panel's right edge.
+ */
+.aside[data-panel] { display: block; padding: 16px 16px 16px 0; background: var(--page); border-left: 0; }
+.aside[data-panel] > .asideBody { max-width: none; height: 100%; }
+.panel { --panel: #0f2a35; display: flex; flex-direction: column; justify-content: center; gap: 36px; height: 100%; overflow: hidden; padding: 48px 0 48px clamp(40px, 5vw, 72px); border-radius: 20px; background: var(--panel); }
+:global(:root.dark) .panel { --panel: #13303b; box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.06); }
+.panelHead { max-width: 460px; margin: 0; padding-right: 40px; font-size: var(--fs-30); font-weight: 700; letter-spacing: var(--tracking-display); line-height: 1.15; color: #fff; text-wrap: balance; }
+.shot {
+  flex: none; overflow: hidden; padding: 0 28px 22px; border-radius: 14px 0 0 14px;
+  background: var(--page); color: var(--ink); box-shadow: 0 30px 80px -20px rgb(0 0 0 / 0.55); animation: page-in 700ms var(--ease-out) 120ms both;
+}
+.shotStrip { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin: 0 -28px 22px; border-bottom: 1px solid var(--divider); }
+.shotStrip > div { display: grid; gap: 8px; padding: 16px 20px 18px; border-top: 3px solid var(--c); }
+.shotStrip > div + div { border-left: 1px solid var(--divider); }
+.shotStrip span { display: flex; align-items: center; gap: 6px; font-size: var(--fs-13); font-weight: 650; color: var(--c-text); }
+.shotStrip span > svg { color: var(--c); }
+.shotStrip b { font-size: var(--fs-22); font-weight: 700; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.shotStrip [data-stage="requests"] { --c: var(--req); --c-text: var(--req-text); }
+.shotStrip [data-stage="quote"] { --c: var(--quote); --c-text: var(--quote-text); }
+.shotStrip [data-stage="job"] { --c: var(--job); --c-text: var(--job-text); }
+.shotStrip [data-stage="invoice"] { --c: var(--invoice); --c-text: var(--invoice-text); }
+.cap { position: absolute; left: 40px; right: 40px; bottom: 28px; margin: 0; font-size: var(--fs-13); color: var(--text-3); text-align: center; text-wrap: balance; }
+
+/* Words */
+.title { margin: 0; font-size: var(--fs-32); font-weight: 700; letter-spacing: -0.025em; line-height: 1.15; text-wrap: balance; }
+.title:focus { outline: none; }
+.sub { margin: 8px 0 0; font-size: var(--fs-15); line-height: 1.45; color: var(--text-2); }
+.sub strong { color: var(--ink); font-weight: 600; }
+.hint { margin: 0; font-size: var(--fs-12); color: var(--text-3); line-height: 1.45; }
+.note { margin: 0; font-size: var(--fs-13); color: var(--text-3); line-height: 1.5; }
+
+/* The form: 44px fields on the page's ground, 46px buttons. */
+.form { display: grid; gap: 14px; margin-top: 24px; }
+.form :global(.input), .form :global(.select) { height: 44px; padding-inline: 12px; border-radius: 10px; font-size: var(--fs-15); }
+.form :global(.select) { padding-right: 32px; }
+.form :global(.input-group > .addon:not(.addon-right) + .input) { padding-left: 36px; }
+.form :global(.btn), .acts :global(.btn) { height: 46px; padding: 0 20px; border-radius: 10px; font-size: var(--fs-15); }
+.form :global(.btn-sm) { height: var(--control-sm); padding: 0 10px; border-radius: var(--radius-control); font-size: var(--fs-13); }
+/* Show and Hide, inside the password field. */
+.keyInput { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; letter-spacing: 0.04em; }
+.codeInput { font-size: var(--fs-24) !important; font-variant-numeric: tabular-nums; letter-spacing: 0.3em; }
+.reveal { position: absolute; right: 4px; top: 50%; transform: translateY(-50%); height: 36px; padding: 0 10px; border: 0; border-radius: 8px; background: none; font-size: var(--fs-13); font-weight: 600; color: var(--green); cursor: pointer; }
+.reveal:hover { background: var(--fill-2); }
+/* No icon on the left, so not the input group's 32px for one: the words start where the email's do. */
+.password:global(.input-group) > :global(.input) { padding-left: 12px; padding-right: 64px; }
+.labelRow { position: relative; }
+.forgot { position: absolute; top: 0; right: 0; z-index: 1; font-size: var(--fs-13); }
+
+.acts { display: flex; align-items: center; gap: 10px; margin-top: 24px; }
+.acts[data-stack] { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+.center > .acts { justify-content: center; }
+.acts :global(.btn) > svg { width: 18px; height: 18px; }
+/* Longer words (Spanish) wrap inside the button instead of pushing the column wider. */
+.acts :global(.btn) { height: auto; min-height: 46px; min-width: 0; max-width: 100%; padding-block: 8px; white-space: normal; text-wrap: balance; text-align: center; line-height: 1.25; }
+.or { display: flex; align-items: center; gap: 12px; font-size: var(--fs-12); color: var(--quiet); }
+.or::before, .or::after { content: ""; flex: 1; height: 1px; background: var(--divider); }
+/* Quiet ways in under the form (a sub's code, back to sign in). */
+.ways { display: grid; justify-items: center; gap: 10px; margin-top: 20px; font-size: var(--fs-13); color: var(--text-3); text-align: center; }
+.ways :global(.link-btn) { font-size: var(--fs-13); }
+
+/* A round back button beside the steps, on a phone. */
+.back { display: none; }
+
+/* Check your email: the envelope, the address, and a quiet line while it waits. */
+.mailTile { display: grid; place-items: center; width: 60px; height: 60px; margin-bottom: 22px; border-radius: 16px; background: var(--fill-2); color: var(--ink); }
+.status { display: inline-flex; align-items: center; gap: 8px; height: 30px; padding: 0 12px; border-radius: var(--radius-pill); background: var(--fill-2); font-size: var(--fs-13); font-weight: 600; color: var(--text-2); }
+.status::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--req); box-shadow: 0 0 0 3px color-mix(in srgb, var(--req) 25%, transparent); animation: waiting 2s var(--ease-in-out) infinite; }
+.status[data-tone="danger"]::before { background: var(--danger); box-shadow: 0 0 0 3px color-mix(in srgb, var(--danger) 25%, transparent); animation: none; }
+@keyframes waiting { 50% { box-shadow: 0 0 0 6px color-mix(in srgb, var(--req) 0%, transparent); } }
+@media (prefers-reduced-motion: reduce) { .status::before { animation: none; } }
+
+/* A check mark list (what you agree to, what comes with a trade, where to keep the key file). */
+.list { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; }
+.list li { display: flex; align-items: flex-start; gap: 10px; font-size: var(--fs-14); line-height: 1.45; color: var(--text-2); }
+.list li > svg { flex: none; margin-top: 2px; color: var(--green); }
+.list b { color: var(--ink); font-weight: 600; }
+
+/* Today's visits, drawn small beside sign-in. */
+.dayHead { display: flex; justify-content: space-between; font-size: var(--fs-13); font-weight: 700; }
+.dayHead span:last-child { font-weight: 500; color: var(--text-3); }
+.dayRow { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--row-divider); font-size: var(--fs-13); }
+.dayRow time { width: 64px; flex: none; color: var(--text-3); font-variant-numeric: tabular-nums; }
+.dayRow i { width: 8px; height: 8px; flex: none; border-radius: 2px; }
+.dayRow .who { color: var(--text-3); }
+.dayWhat { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.dayQuote { display: flex; justify-content: space-between; align-items: center; margin-top: 18px; padding: 12px 14px; border-radius: 12px; background: var(--fill); font-size: var(--fs-14); }
+.dayQuote small { display: block; font-size: var(--fs-12); color: var(--text-3); }
+.dayQuote b:last-child { font-variant-numeric: tabular-nums; }
+
+/* Finish setting up: numbered steps, a command to copy, why it's needed. */
+.steps { display: grid; gap: 16px; margin: 20px 0 0; padding: 0; list-style: none; counter-reset: step; }
+.steps li { display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 12px; font-size: var(--fs-14); line-height: 1.5; color: var(--text-2); }
+.steps li::before { counter-increment: step; content: counter(step); display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--fill-2); font-size: var(--fs-13); font-weight: 700; color: var(--ink); }
+.steps strong { color: var(--ink); font-weight: 600; }
+.code { padding: 1px 6px; border-radius: 6px; background: var(--fill-2); font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.9em; color: var(--ink); overflow-wrap: anywhere; }
+
+/* Connecting an AI assistant: the two apps, where it leads, what it reads. */
+.apps { display: flex; align-items: center; justify-content: center; gap: 10px; }
+.appTile { width: 52px; height: 52px; border-radius: 14px; display: grid; place-items: center; background: var(--fill-2); color: var(--ink); font-weight: 700; font-size: var(--fs-20); overflow: hidden; }
+.appTile img { width: 100%; height: 100%; object-fit: cover; }
+.appTile[data-us] { background: var(--page); box-shadow: inset 0 0 0 1px var(--border); }
+.link { display: flex; align-items: center; gap: 6px; color: var(--quiet); }
+.link::before, .link::after { content: ""; width: 18px; border-top: 1.5px dashed var(--border-strong); }
+.consentHead { margin-top: 22px; text-align: center; }
+.facts { margin: 24px 0 0; border-top: 1px solid var(--divider); }
+.fact { display: grid; gap: 4px; padding: 14px 0; border-bottom: 1px solid var(--divider); font-size: var(--fs-14); line-height: 1.45; color: var(--text-2); }
+.fact dt { font-size: var(--fs-12); font-weight: 600; color: var(--text-3); }
+.fact dd { margin: 0; }
+.host { font-size: var(--fs-20); font-weight: 700; line-height: 1.25; color: var(--ink); overflow-wrap: anywhere; }
+.destination { display: grid; gap: 2px; }
+.destination[data-known] { grid-template-columns: auto minmax(0, 1fr); column-gap: 8px; align-items: center; }
+.destination[data-known] > svg { color: var(--green); }
+.destination[data-known] .host + span { grid-column: 2; }
+.scopes { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.scopes li { display: flex; gap: 10px; align-items: flex-start; color: var(--ink); }
+.scopes li svg { margin-top: 3px; color: var(--green); flex: none; }
+.consentWarn { margin-top: 24px; }
+.consentWarn :global(.host) { display: block; }
+
+/* Loading */
+.skeletonStack { display: grid; gap: 14px; margin-top: 24px; }
+
+/* The key file: download it, or see the keys to print. */
+.keySheet { display: grid; gap: 14px; }
+.keySheet .hint { display: block; font-size: var(--fs-13); }
+/* In a dialog, Done sits at the right like any dialog's button. */
+.keySheet > :global(.btn) { justify-self: end; }
+/* On a setup screen, under the title like any screen's first words. */
+.flow > .keySheet { margin-top: 8px; }
+.flow > :global(.callout) + .keySheet { margin-top: 14px; }
+.keyFile { display: flex; align-items: center; gap: 14px; padding: 14px 16px; border-radius: 14px; box-shadow: inset 0 0 0 1px var(--border); background: var(--page); }
+.keyIcon { display: grid; place-items: center; flex: none; width: 44px; height: 44px; border-radius: 12px; background: var(--green-tint); color: var(--green-dark); }
+.keyName { display: block; font-size: var(--fs-15); font-weight: 600; color: var(--ink); overflow-wrap: anywhere; }
+.keyFile :global(.btn) { flex: none; }
+.fold { padding: 4px 16px; border-radius: 12px; box-shadow: inset 0 0 0 1px var(--border); }
+.fold > summary { list-style: none; display: flex; align-items: center; gap: 8px; min-height: 44px; font-size: var(--fs-14); font-weight: 600; cursor: pointer; }
+.fold > summary::-webkit-details-marker { display: none; }
+.fold > summary::after { content: ""; margin-left: auto; width: 7px; height: 7px; border-right: 1.75px solid var(--text-3); border-bottom: 1.75px solid var(--text-3); transform: rotate(45deg); transition: transform var(--dur-fast); }
+.fold[open] > summary::after { transform: rotate(-135deg); }
+.keys { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 4px 18px; margin: 4px 0 12px; padding: 0; list-style-position: inside; white-space: nowrap; font: 600 var(--fs-15)/2 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; color: var(--ink); }
+.keys li::marker { color: var(--text-3); font-weight: 500; }
+.foldActs { padding-bottom: 12px; }
+.saved { display: flex; align-items: flex-start; gap: 12px; font-size: var(--fs-14); line-height: 1.45; color: var(--ink); cursor: pointer; }
+.saved input { width: 22px; height: 22px; margin: 0; border-radius: 6px; flex: none; }
+.saved[data-off] { color: var(--text-3); cursor: default; }
+
+/* A small laptop: less room beside the form. */
+@media (max-width: 1080px) {
+  .left { padding-inline: 40px; }
+}
+
+/* ---------- Phones ---------- */
+@media (max-width: 900px) {
+  .page, .page[data-aside="wide"] { grid-template-columns: minmax(0, 1fr); background: var(--m-group); }
+  .aside, .aside[data-panel] { display: none; }
+  .left { padding: max(8px, env(safe-area-inset-top)) 16px 0; }
+  .top { min-height: 44px; }
+  .topEnd { font-size: var(--fs-15); }
+  .topEnd :global(.link-btn) { min-height: 44px; font-size: var(--fs-15); }
+  .topLead { display: none; }
+  .main, .page[data-layout="one"] .main, .main[data-width="read"] { max-width: none; margin-inline: 0; justify-content: flex-start; padding: 16px 0 0; }
+  .center { padding-inline: 8px; }
+  .center > .acts { align-self: stretch; justify-content: stretch; margin-inline: -24px; }
+  .center:has(> .acts) { padding: 48px 8px 0; }
+  /* What sits on a fill on the page sits on a card on the phone's grey ground. */
+  .mailTile, .status, .code, .steps li::before, .appTile, .appTile[data-us] { background: var(--m-card); }
+  .appTile[data-us] { box-shadow: none; }
+  .title { font-size: var(--fs-30); line-height: 1.15; }
+  .sub { margin-top: 6px; font-size: var(--fs-15); }
+
+  .form { margin-top: 20px; }
+  .form :global(.input), .form :global(.select) { height: 50px; border-radius: 12px; border-width: 1.5px; background-color: var(--m-card); font-size: var(--fs-16); }
+  .form :global(.field) { font-size: var(--fs-14); }
+  .flow { flex: 1; }
+  .reveal { height: 44px; font-size: var(--fs-14); }
+
+  /* The main action, pinned at the bottom of the screen above the language switch. */
+  .acts { position: sticky; bottom: 0; z-index: 2; display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; margin: auto -16px 0; padding: 10px 16px max(12px, env(safe-area-inset-bottom)); border-top: 1px solid var(--divider); background: var(--m-group); }
+  .main:has(.acts) { padding-bottom: 0; }
+  .acts :global(.btn) { width: 100%; min-height: 48px; border-radius: 12px; font-size: var(--fs-15); }
+  .acts :global(.btn:not(.btn-primary, .btn-ghost)) { border-color: transparent; background: var(--m-card); }
+  .acts :global(.btn-primary) { order: -1; min-height: 50px; border-radius: 14px; font-size: var(--fs-16); }
+  .acts[data-back] :global(.btn[data-back]) { display: none; }
+  .or { display: none; }
+  .ways { margin-top: 16px; padding-bottom: 8px; }
+  /* Sign out or the language on the left, the server on the right; the language alone in the middle. */
+  .foot { padding: 4px 0 max(8px, env(safe-area-inset-bottom)); font-size: var(--fs-13); }
+  .foot:has(> span:empty) { justify-content: center; }
+  .foot :global(.link-btn) { min-height: 44px; padding-inline: 4px; font-size: var(--fs-13); }
+  .ways { gap: 0; }
+  .ways :global(.link-btn) { min-height: 44px; }
+  .ways > p { padding-block: 6px; }
+  .forgot::after { content: ""; position: absolute; inset: -13px -8px; }
+  .foot > :empty { display: none; }
+
+  .back { position: relative; display: grid; place-items: center; flex: none; width: 40px; height: 40px; margin-left: -2px; padding: 0; border: 0; border-radius: 50%; background: var(--m-card); color: var(--ink); cursor: pointer; }
+  .back::after { content: ""; position: absolute; inset: -2px; }
+  .top:has(.back) .brand { display: none; }
+
+  .list { margin-top: 16px; padding: 14px 16px; border-radius: 14px; background: var(--m-card); gap: 10px; }
+
+  .steps li { font-size: var(--fs-15); }
+  .left .keyFile, .left .fold { background: var(--m-card); box-shadow: none; }
+  .keyFile { flex-wrap: wrap; }
+  .keyFile > :global(.grow) { flex: 1 1 0; }
+  .keyFile :global(.btn), .foldActs :global(.btn) { height: 44px; }
+  .keyFile :global(.btn) { width: 100%; }
+  /* Two keys to a row still fit a dialog on the narrowest phone. */
+  .keys { column-gap: 12px; font-size: var(--fs-14); }
+  .saved { padding-block: 11px; }
+  .keySheet > :global(.btn) { justify-self: stretch; height: 48px; }
+  .facts { border-top: 0; margin-top: 18px; overflow: hidden; border-radius: 14px; background: var(--m-card); }
+  .fact { padding: 12px 16px; border-bottom-color: var(--row-divider); }
+  .fact:last-child { border-bottom: 0; }
+}
+
+@media print {
+  .page, .page[data-aside="wide"] { display: block; min-height: 0; }
+  .aside, .foot, .back, .acts { display: none; }
+  .left { min-height: 0; padding: 0; }
+}

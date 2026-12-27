@@ -1,0 +1,3 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+link_admin,suite.link,model_suite_link,base.group_system,1,0,0,0
+problem_user,suite.problem,model_suite_problem,base.group_system,1,0,0,0

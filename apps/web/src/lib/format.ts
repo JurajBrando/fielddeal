@@ -1,0 +1,174 @@
+import { businessCountry } from "@crewtavo/core/countries";
+import { formatter } from "@crewtavo/core/format";
+import { taxPercent } from "@crewtavo/core/money";
+import { dateTag, weekStartsSunday, type ClockStyle } from "@crewtavo/core/regional";
+import { intlLocale, t } from "./i18n";
+
+/** Currencies a business can pick (Settings → Company and sign-up): the API takes the same list. */
+export { CURRENCIES } from "@crewtavo/core/money";
+
+let currency = "USD";
+
+/**
+ * Numbers, dates and money in the app's language: "en-US", or "es-US" for Spanish (US-style
+ * numbers and money with Spanish words: "jue, 15 de oct", "9:20 a.m."). The Intl formatters are
+ * shared in @crewtavo/core/format rather than made again for every row. Money shows the symbol
+ * people there write: "$" for Canadian or Australian dollars too (not "CA$", "A$"), "R" for rand,
+ * "£", "€".
+ */
+const language = () => (intlLocale().startsWith("es") ? "es" : intlLocale().startsWith("sk") ? "sk" : "en");
+const active = () => formatter(language(), { country, currency });
+
+/** The business's currency (companies.currency), which the session sets; numbers stay US-style, only the symbol changes. */
+export function setCurrency(code: string | null | undefined) {
+  const next = (code || "USD").toUpperCase();
+  if (next === currency) return;
+  try {
+    new Intl.NumberFormat("en-US", { style: "currency", currency: next });
+    currency = next;
+  } catch {
+    // Not a currency code: keep what was there.
+  }
+}
+
+/** The currency money shows in: "USD", "CAD". */
+export const moneyCurrency = () => currency;
+
+/**
+ * The symbol before an amount typed in a money box, as money shows it: "$" (for Canadian and
+ * Australian dollars too), "£", "€", "R". The business's currency unless another is given.
+ */
+export function currencySymbol(code: string = currency): string {
+  try {
+    const parts = new Intl.NumberFormat("en-US", { style: "currency", currency: code, currencyDisplay: "narrowSymbol" }).formatToParts(0);
+    return parts.find((part) => part.type === "currency")?.value ?? "$";
+  } catch {
+    return "$";
+  }
+}
+
+let country = "US";
+
+/** The business's country (companies.country, or the guess from its time zone), which the session sets. */
+export function setCountry(company: { country?: string | null; timezone?: string | null } | null | undefined) {
+  country = company ? businessCountry(company) : "US";
+}
+
+/** Where the business works: "US", "CA", "GB" (core countries.ts). For code outside React; a screen can read the session's company. */
+export const companyCountry = () => country;
+
+/**
+ * The Intl tag dates and times are shown in: the business's country's way in the app's language
+ * (core regional.ts dateTag), "en-GB" for "16 Oct 2026, 14:05", "en-US" for "Oct 16, 2026, 2:05 PM".
+ * Numbers and money stay in intlLocale(), the language's own.
+ */
+export const dateLocale = () => {
+  // The screen's language as intlLocale() has it (Spanish only on the screens that are, English in a
+  // downloaded file), in the business's country's way.
+  return active().dateLocale;
+};
+
+/**
+ * dateLocale() for words that are only in English, such as an office dialog that also opens on a
+ * screen in Spanish: the business's country's way, in English whatever the screen.
+ */
+export const englishDateLocale = () => dateTag(country);
+
+/**
+ * A time of day from its hour and minute, as the business's country keeps time (core regional.ts
+ * clockStyle), for labels built from a time rather than a moment: "7 AM" and "1:30 PM" in the US
+ * ("7:00 AM" with `minutes`), "7 a.m." in Canada and on a screen in Spanish, "7 am" in Australia,
+ * "07:00" and "13:30" on a 24-hour clock.
+ */
+export function clockText(hour: number, minute = 0, { minutes = false, style }: { minutes?: boolean; style?: ClockStyle } = {}): string {
+  return active().clock(hour, minute, { minutes, style });
+}
+
+export const formatMoney = (n: number | null | undefined) => active().money(n);
+export const formatMoneyCents = (n: number | null | undefined) => active().moneyCents(n);
+/** "$9.9K", "$1.2M"; amounts under $1,000 stay whole dollars ("$711", not "$710.8"). */
+export const formatMoneyCompact = (n: number | null | undefined) => active().moneyCompact(n);
+
+/** "Thu, Oct 15" */
+export const formatDay = (value: string | Date) => active().day(value);
+
+/** "7:20 AM", in `timeZone` when given (the company's), otherwise the browser's. */
+export const formatTime = (value: string | Date, timeZone?: string, options?: Intl.DateTimeFormatOptions) => active().time(value, timeZone, options);
+
+export const formatNumber = (n: number, digits = 0, minimumDigits = digits) => active().number(n, digits, minimumDigits);
+
+/** A tax rate (stored as a fraction) as a percent, to the 0.0001% it's kept to: "8.875%", "8.25%". */
+export const formatTaxRate = (rate: number | string | null | undefined) => `${active().number(taxPercent(rate), 4, 2)}%`;
+
+/** "Oct 16, 2026" */
+export const formatDate = (value: string | Date | null | undefined, options?: Intl.DateTimeFormatOptions) => (value ? active().date(value, options) : "—");
+
+/** "Thu, Oct 16, 7:00 AM", in `timeZone` when given (the company's), otherwise the browser's. */
+export const formatDateTime = (value: string | Date, timeZone?: string, options?: Intl.DateTimeFormatOptions) => active().dateTime(value, timeZone, options);
+
+/** "3 days ago", "in 2 hours" */
+export function timeAgo(value: string | Date): string {
+  const seconds = (new Date(value).getTime() - Date.now()) / 1000;
+  const rtf = new Intl.RelativeTimeFormat(intlLocale(), { numeric: "auto" });
+  const units: Array<[Intl.RelativeTimeFormatUnit, number]> = [["year", 31536000], ["month", 2592000], ["week", 604800], ["day", 86400], ["hour", 3600], ["minute", 60]];
+  for (const [unit, size] of units) if (Math.abs(seconds) >= size) return rtf.format(Math.round(seconds / size), unit);
+  return t("just now");
+}
+
+/** "Thursday", "jueves": a weekday's name in the app's language (0 is Sunday). */
+export const weekdayName = (day: number, width: "long" | "short" | "narrow" = "long") => active().weekday(day, width);
+
+/** "April", "abril": a month's name in the app's language (1 is January). */
+export const monthName = (month: number, width: "long" | "short" | "narrow" = "long") => active().month(month, width);
+
+const US_ZONES = ["America/New_York", "America/Chicago", "America/Denver", "America/Phoenix", "America/Los_Angeles", "America/Anchorage", "Pacific/Honolulu"];
+// For browsers that can't list every zone.
+const SOME_ZONES = ["America/Puerto_Rico", "America/Toronto", "America/Vancouver", "Europe/London", "Australia/Sydney"];
+const ALL_ZONES = (() => {
+  try {
+    return (Intl as unknown as { supportedValuesOf?: (k: string) => string[] }).supportedValuesOf?.("timeZone") ?? SOME_ZONES;
+  } catch {
+    return SOME_ZONES;
+  }
+})();
+
+/** Time zones to pick from: the business's own first, then the US ones, then every other. */
+export const timeZoneChoices = (current?: string | null) => [...new Set([current, ...US_ZONES, ...ALL_ZONES])].filter((z): z is string => Boolean(z));
+
+/**
+ * A time zone as the choice lists write it: "America/New York"; in Spanish with its own name after it,
+ * "America/New York (hora oriental)".
+ */
+export function timeZoneLabel(zone: string, language: string = "en"): string {
+  const id = zone.replace(/_/g, " ");
+  if (language !== "es") return id;
+  try {
+    const name = new Intl.DateTimeFormat("es-US", { timeZone: zone, timeZoneName: "longGeneric" }).formatToParts(new Date()).find((p) => p.type === "timeZoneName")?.value;
+    return name && !name.startsWith("GMT") ? `${id} (${name})` : id;
+  } catch {
+    return id;
+  }
+}
+
+/** Today's date (YYYY-MM-DD) in a time zone. */
+export const todayIn = (timeZone: string) => new Date().toLocaleDateString("en-CA", { timeZone });
+
+/** The date (YYYY-MM-DD) a timestamp falls on in a time zone: 8:30 PM Oct 16 in New York is Oct 16, not the UTC Oct 17. */
+export const dateIn = (value: string | Date, timeZone: string) => new Date(value).toLocaleDateString("en-CA", { timeZone });
+
+export const addDaysIso = (date: string, days: number) => {
+  const d = new Date(`${date}T12:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + days);
+  return d.toISOString().slice(0, 10);
+};
+
+/**
+ * The first day (YYYY-MM-DD) of the week `date` (YYYY-MM-DD) is in, as the business's country hangs
+ * its calendar (core regional.ts weekStartsSunday): its Sunday in the US and Canada, its Monday in
+ * the UK. For "this week" in a list; the schedule's and pay's weeks start Monday everywhere.
+ */
+export const weekStartOf = (date: string) => addDaysIso(date, -((new Date(`${date}T12:00:00Z`).getUTCDay() + (weekStartsSunday(country) ? 0 : 6)) % 7));
+
+/** One-line address from a property row. */
+export const addressLine = (p: { line1?: string | null; city?: string | null; region?: string | null; postal_code?: string | null } | null | undefined) =>
+  p ? [p.line1, [p.city, p.region].filter(Boolean).join(", "), p.postal_code].filter(Boolean).join(" · ") : "";

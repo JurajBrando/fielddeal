@@ -1,0 +1,371 @@
+/**
+ * The PDF of an estimate or invoice (pdf/document.ts and document.typ, laid out by Typst), made here
+ * rather than in the browser: Safari on an iPhone crashes making one in the page, and a PDF from the
+ * server is just a file the phone shows and prints, on the whole sheet with no browser header or
+ * footer.
+ *
+ * It's made for someone the server knows: the page asks for a print ticket first (printTicket), as a
+ * signed-in member of the business or with a Client Hub link, and the ticket says whose document it
+ * is. Its pictures come from that business's own storage, never from an address in the request:
+ * the letterhead, logo and package pictures by their /api/public paths, a signature or initials as
+ * the PNG it was drawn as. Any other picture is left off.
+ *
+ * A document is limited in size (PDF_LIMITS), and its PDF is made in a process of its own
+ * (pdf/worker.ts), a couple at once, each stopped when it takes too long: making one never holds up
+ * the rest of the server.
+ */
+import { existsSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+import { knownTimeZoneName } from "@crewtavo/core/format";
+import { translator } from "@crewtavo/core/i18n";
+import { z } from "zod";
+import type { DocumentCompany, DocumentData } from "../../../web/src/features/documents/types";
+import type { TemplateSettings } from "@crewtavo/core/documents";
+import type { Env } from "../env";
+import { signToken, verifyToken } from "../lib/crypto";
+import { assetDir } from "../lib/reviewCard";
+import { storedFile } from "../lib/storedFile";
+import { adminClient, type Db } from "../lib/supabase";
+import { documentPictures, type PaperKind, type PdfPicture } from "../pdf/document";
+import { renderDocument, type RenderJob } from "../pdf/render";
+import { gate, onProcess } from "../pdf/threads";
+import { renderReport, type ReportPdfView } from "../pdf/report";
+import { LETTERHEAD_MAX_BYTES } from "./letterhead";
+import { isDrawnPng, isPng, LOGO_MAX_BYTES, pngSize } from "./logo";
+import { PACKAGE_PICTURE_MAX_BYTES } from "./packagePictures";
+import { isJpeg } from "./photos";
+
+/** The most a drawn signature or initials may be, as text (a data URL) and as a picture. */
+const DRAWN_MAX_CHARS = 1_500_000;
+const MAX_SIDE = 6000;
+
+/** A PNG's or JPEG's size in pixels, from its header; null when it's neither, or bigger than any picture here. */
+export function pictureSize(bytes: Uint8Array): { width: number; height: number } | null {
+  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+  let size: { width: number; height: number } | null = null;
+  if (isPng(bytes)) size = { width: view.getUint32(16), height: view.getUint32(20) };
+  else if (isJpeg(bytes)) {
+    // The frame's header (SOF0 to SOF15, but not DHT, JPG or DAC) says its height and width.
+    for (let at = 2; at + 9 < bytes.length; ) {
+      if (bytes[at] !== 0xff) return null;
+      const marker = bytes[at + 1]!;
+      if (marker >= 0xc0 && marker <= 0xcf && marker !== 0xc4 && marker !== 0xc8 && marker !== 0xcc) {
+        size = { width: view.getUint16(at + 7), height: view.getUint16(at + 5) };
+        break;
+      }
+      at += 2 + view.getUint16(at + 2);
+    }
+  }
+  return size && size.width > 0 && size.height > 0 && size.width <= MAX_SIDE && size.height <= MAX_SIDE ? size : null;
+}
+
+const UUID = "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}";
+/** The business's own pictures, by the path the pages load them from, and where each is stored. */
+const STORED: Array<{ path: RegExp; folder: string; ext: "png" | "jpg"; max: number }> = [
+  { path: new RegExp(`^/api/public/letterhead/(${UUID})/(${UUID})\\.png$`, "i"), folder: "letterhead", ext: "png", max: LETTERHEAD_MAX_BYTES },
+  { path: new RegExp(`^/api/public/logo/(${UUID})/(${UUID})\\.png$`, "i"), folder: "logo", ext: "png", max: LOGO_MAX_BYTES },
+  { path: new RegExp(`^/api/public/package/(${UUID})/(${UUID})\\.jpg$`, "i"), folder: "packages", ext: "jpg", max: PACKAGE_PICTURE_MAX_BYTES },
+  { path: new RegExp(`^/api/public/service/(${UUID})/(${UUID})\\.jpg$`, "i"), folder: "services", ext: "jpg", max: PACKAGE_PICTURE_MAX_BYTES },
+];
+
+/**
+ * One of the document's pictures, from `company`'s storage or as drawn; null for any other (another
+ * business's included), or one that isn't a picture.
+ */
+export async function pictureFor(admin: Db, url: string, company: string): Promise<PdfPicture | null> {
+  let bytes: Uint8Array | null = null;
+  let format: "png" | "jpg" = "png";
+  const drawn = /^data:image\/png;base64,([a-z0-9+/=]+)$/i.exec(url);
+  if (drawn) {
+    // No bigger, by its header, than a signature pad makes one (logo.ts isDrawnPng).
+    if (url.length > DRAWN_MAX_CHARS || !isDrawnPng(url)) return null;
+    bytes = Buffer.from(drawn[1]!, "base64");
+  } else {
+    // Only the path counts (the page may have it as a full address): nothing is fetched from another server.
+    let path: string;
+    try {
+      path = new URL(url, "http://local").pathname;
+    } catch {
+      return null;
+    }
+    const stored = STORED.map((s) => ({ s, m: s.path.exec(path) })).find((x) => x.m);
+    if (!stored || stored.m![1]!.toLowerCase() !== company.toLowerCase()) return null;
+    format = stored.s.ext;
+    bytes = await storedFile(admin, `${stored.m![1]!.toLowerCase()}/${stored.s.folder}/${stored.m![2]!.toLowerCase()}.${stored.s.ext}`, stored.s.max);
+  }
+  if (!bytes || !(format === "png" ? isPng(bytes) : isJpeg(bytes))) return null;
+  const size = pictureSize(bytes);
+  return size && { src: { data: Buffer.from(bytes), format }, ...size };
+}
+
+const text = (max: number) => z.string().max(max);
+const amount = z.number().finite();
+const signature = z.object({ name: text(200), image: text(DRAWN_MAX_CHARS).nullable(), date: text(40).nullable() }).nullish();
+const block = z.union([
+  z.object({ kind: z.enum(["p", "h3", "h4", "text"]), html: text(50_000) }),
+  z.object({ kind: z.literal("hr") }),
+  z.object({ kind: z.literal("li"), list: z.enum(["ul", "ol"]), number: z.number().int().min(0).max(100_000), html: text(50_000) }),
+  z.object({ kind: z.literal("quote"), quote: z.number().int(), html: text(50_000) }),
+  z.object({ kind: z.literal("row"), table: z.number().int(), head: z.boolean(), columns: z.number().int().min(1).max(20), cells: z.array(z.object({ tag: z.enum(["td", "th"]), html: text(20_000), colSpan: z.number().int().min(1).max(20) })).max(20) }),
+]);
+
+/** What a page sends to be made into a PDF: the document as it shows it, and the business's currency. */
+export const documentPdfInput = z.object({
+  template: z.unknown(),
+  company: z.object({
+    name: text(300),
+    phone: text(100).nullable(),
+    email: text(300).nullable(),
+    website: text(500).nullable(),
+    address: z.array(text(300)).max(10),
+    logo: text(500).nullable(),
+    settings: z.unknown().optional(),
+    // What its tax is called and its number for it, and its paper (left out by pages from before they printed: letter).
+    taxName: text(40).optional(),
+    taxNumber: text(60).nullish(),
+    legal: z.object({ ico: text(20), dic: text(20), register: text(200), iban: text(34), bic: text(11) }).nullish(),
+    paper: z.enum(["letter", "a4"]).optional(),
+  }),
+  currency: text(3),
+  timeZone: text(64).optional(),
+  data: z.object({
+    kind: z.enum(["estimate", "invoice"]),
+    number: z.number().int().nullable(),
+    // The language the page wrote it in (its fixed words and dates), as the page had it for the client.
+    locale: text(10).nullish(),
+    date: text(40).nullable(),
+    validUntil: text(40).nullish(),
+    dueOn: text(40).nullish(),
+    meta: z.array(text(200)).max(5).optional(),
+    reverseCharge: z.boolean().optional(),
+    pay: z.object({ lines: z.array(text(200)).max(5), dots: z.array(z.string().regex(/^[01]+$/).max(200)).max(200).nullable() }).nullish(),
+    title: text(500).nullish(),
+    facts: z.array(text(500)).max(20).optional(),
+    client: z.object({ name: text(300), lines: z.array(text(300)).max(10) }),
+    lines: z.array(z.object({ name: text(500), description: text(5000).nullish(), quantity: amount, unit: text(40), unit_price: amount, list_price: amount.nullish(), total: amount })).max(1000),
+    subtotal: amount,
+    discount: amount,
+    discountLabel: text(200).optional(),
+    credits: z.array(z.object({ label: text(300), amount })).max(50).optional(),
+    tax: amount,
+    taxRate: amount.nullish(),
+    taxExempt: text(300).optional(),
+    total: amount,
+    deposit: amount.nullish(),
+    repeats: text(300).nullish(),
+    payments: z.array(z.object({ label: text(300), amount })).max(200).optional(),
+    balanceDue: amount.nullish(),
+    notes: text(20_000).nullish(),
+    signatures: z.object({ customer: signature, company: signature }).optional(),
+    contract: z
+      .object({
+        sections: z
+          .array(
+            z.object({
+              id: text(100),
+              title: text(500),
+              html: text(100_000),
+              place: z.enum(["signatures", "terms"]),
+              initials: z.boolean(),
+              initialed: z.object({ image: text(DRAWN_MAX_CHARS), date: text(40).nullable() }).nullish(),
+              blocks: z.array(block).max(3000).optional(),
+            }),
+          )
+          .max(100),
+      })
+      .optional(),
+    options: z
+      .array(
+        z.object({
+          id: text(100),
+          name: text(300),
+          tier: text(60).nullable(),
+          picture: z.object({ src: text(500), width: z.number(), height: z.number() }).nullable(),
+          style: text(40),
+          highlights: z.array(text(500)).max(20),
+          warranty: text(2000),
+          total: amount.nullable(),
+          chosen: z.boolean(),
+        }),
+      )
+      .max(3)
+      .optional(),
+  }),
+});
+
+/** A time zone dates can be shown in ("America/New_York"), else none. */
+export function knownTimeZone(zone: string | undefined): string | undefined {
+  if (!zone) return undefined;
+  return knownTimeZoneName(zone) ? zone : undefined;
+}
+
+/** How long a print ticket lasts: a page asks for one just before it sends the document. */
+const TICKET_SECONDS = 5 * 60;
+
+/**
+ * Who may have a PDF made, signed by the server (lib/crypto signToken) for a few minutes: a member
+ * of the business, for any of its documents, as the office prints them; or a Client Hub link, for
+ * its own quote or invoice only (`doc`, by kind and number).
+ */
+export interface PrintTicket {
+  k: "document-pdf";
+  /** The business: its pictures are the only ones the PDF may have. */
+  c: string;
+  doc?: { kind: "estimate" | "invoice"; number: number | null };
+  exp: number;
+}
+
+const COMPANY_ID = new RegExp(`^${UUID}$`, "i");
+
+/** A print ticket for the business `company`, for `doc` only when it says which. */
+export function printTicket(env: Env, company: string, doc?: PrintTicket["doc"]): Promise<string> {
+  return signToken(env, { k: "document-pdf", c: company, ...(doc && { doc }), exp: Math.floor(Date.now() / 1000) + TICKET_SECONDS });
+}
+
+/** The print ticket a form sent, when it's one this server made and it hasn't run out. */
+export async function readPrintTicket(env: Env, ticket: unknown): Promise<PrintTicket | null> {
+  if (typeof ticket !== "string" || ticket.length > 2000) return null;
+  const read = await verifyToken<PrintTicket>(env, ticket).catch(() => null);
+  return read?.k === "document-pdf" && typeof read.c === "string" && COMPANY_ID.test(read.c) ? read : null;
+}
+
+/** Whether a ticket covers a document: any of the business's, or the one quote or invoice it's for. */
+export const ticketCovers = (ticket: PrintTicket, data: { kind: string; number: number | null }) =>
+  !ticket.doc || (ticket.doc.kind === data.kind && ticket.doc.number === (data.number ?? null));
+
+/**
+ * The most a document sent to print may hold: far more than any real one (a contract of a hundred
+ * pages, an invoice of hundreds of lines, a dozen initials), few enough that its PDF is quick to make.
+ */
+export const PDF_LIMITS = {
+  /** Values in the document as sent: each string, number, list and object. */
+  values: 100_000,
+  /** Characters of words, all told (drawn pictures aside). */
+  characters: 600_000,
+  /** A contract's pieces, all its sections' together: paragraphs, headings, items, rows and their cells. */
+  pieces: 6_000,
+  /** Drawn signatures and initials, each different one. */
+  drawn: 40,
+  /** Their pixels, all told: each takes several bytes to draw. */
+  drawnPixels: 16_000_000,
+} as const;
+
+const DRAWN_PREFIX = "data:image/png;base64,";
+
+/** A drawn signature's or initials' picture, where a document has one (signatures, initialed): not words. */
+const isDrawing = (key: string, value: unknown) => key === "image" && typeof value === "string" && value.startsWith(DRAWN_PREFIX);
+
+/**
+ * Whether a document as sent (read from JSON, not checked yet) holds more values or words than any
+ * may (PDF_LIMITS), counted before anything else is done with it. Drawn pictures are counted below.
+ */
+export function tooMuchToRead(json: unknown): boolean {
+  let values = 0;
+  let characters = 0;
+  const left: unknown[] = [json];
+  while (left.length) {
+    const value = left.pop();
+    values++;
+    if (typeof value === "string") {
+      characters += value.length;
+      if (characters > PDF_LIMITS.characters) return true;
+    } else if (value && typeof value === "object") {
+      const inside = Array.isArray(value) ? value : Object.entries(value).flatMap(([key, item]) => (isDrawing(key, item) ? [null] : [item]));
+      if (values + left.length + inside.length > PDF_LIMITS.values) return true;
+      for (const item of inside) left.push(item);
+    }
+  }
+  return false;
+}
+
+/** Whether a document has more contract than any may, or drawn signatures and initials too many or too big to draw (PDF_LIMITS). */
+export function tooMuchToDraw(data: DocumentData): boolean {
+  const sections = data.contract?.sections ?? [];
+  let pieces = 0;
+  for (const section of sections) for (const block of section.blocks ?? []) pieces += 1 + (block.kind === "row" ? block.cells.length : 0);
+  if (pieces > PDF_LIMITS.pieces) return true;
+  const drawn = new Set(
+    [data.signatures?.customer?.image, data.signatures?.company?.image, ...sections.map((s) => s.initialed?.image)].filter((url): url is string => typeof url === "string" && url.startsWith("data:")),
+  );
+  if (drawn.size > PDF_LIMITS.drawn) return true;
+  let pixels = 0;
+  for (const url of drawn) {
+    // One that isn't a drawn PNG is left off (pictureFor). Its size is in its header, the first 44 characters.
+    if (!isDrawnPng(url)) continue;
+    const [width, height] = pngSize(Buffer.from(url.slice(DRAWN_PREFIX.length, DRAWN_PREFIX.length + 44), "base64"));
+    pixels += width * height;
+  }
+  return pixels > PDF_LIMITS.drawnPixels;
+}
+
+/**
+ * Making PDFs: two at once, eight more waiting their turn (past that, Busy), each in its process for
+ * 20 seconds at most and with a cap on the memory its JavaScript holds.
+ */
+const PROCESSES = { size: 2, waiting: 8, timeoutMs: 20_000, memoryMb: 320 };
+const turn = gate(PROCESSES.size, PROCESSES.waiting);
+
+let worker: URL | null | undefined;
+
+/**
+ * The PDF process's script, next to the bundled server (dist/server/pdf-worker.mjs, scripts/build-server.mjs).
+ * Without one (running from the source, as the tests do), the PDF is made on this thread, still
+ * within the limits on how many at once.
+ */
+function pdfWorker(): URL | null {
+  if (worker === undefined) {
+    const file = new URL("./pdf-worker.mjs", import.meta.url);
+    worker = existsSync(fileURLToPath(file)) ? file : null;
+  }
+  return worker;
+}
+
+/** For tests: the PDF process's script to use (a build of pdf/worker.ts), or null to make PDFs on this thread. */
+export function setPdfWorker(file: URL | null) {
+  worker = file;
+}
+
+/**
+ * The PDF of a document on the business's template, with its pictures from the business's storage
+ * (`companyId`, the print ticket's), and its dates the way the business's country writes them.
+ * Throws Busy when too many are being made, and TookTooLong when this one runs out of time
+ * (pdf/threads.ts).
+ */
+export async function documentPdf(env: Env, input: { companyId: string; template: TemplateSettings; company: DocumentCompany; data: DocumentData; currency: string; timeZone?: string; paper?: PaperKind }): Promise<Buffer> {
+  const done = await turn();
+  try {
+    const admin = adminClient(env);
+    const urls = documentPictures(input.template, input.company, input.data);
+    const [loaded, business] = await Promise.all([Promise.all(urls.map((url) => pictureFor(admin, url, input.companyId))), admin.from("companies").select("country").eq("id", input.companyId).maybeSingle()]);
+    const { template, company, data, currency } = input;
+    // The translator is the one gate: Spanish only while people may choose a language, and never for another paper (a supplier's).
+    const language = input.paper ? "en" : translator(data.locale).locale;
+    const job: RenderJob = { template, company, data, currency, timeZone: knownTimeZone(input.timeZone), country: business.data?.country ?? null, pictures: urls.map((url, i): [string, PdfPicture | null] => [url, loaded[i] ?? null]), paper: input.paper ?? null, ...(language !== "en" && { language }) };
+    const fonts = assetDir().fonts;
+    const file = pdfWorker();
+    if (!file) return Buffer.from(await renderDocument(job, fonts));
+    const reply = await onProcess<{ pdf?: Uint8Array; error?: string }>(file, job, { fonts }, PROCESSES);
+    if (!reply.pdf) throw new Error(reply.error ?? "The PDF's process answered without one.");
+    return Buffer.from(reply.pdf.buffer, reply.pdf.byteOffset, reply.pdf.byteLength);
+  } finally {
+    done();
+  }
+}
+
+/**
+ * A saved report's PDF (pdf/report.ts), made as a document's is: in a process of its own, within
+ * the same limits on how many at once and how long each takes.
+ */
+export async function reportPdf(view: ReportPdfView): Promise<Buffer> {
+  const done = await turn();
+  try {
+    const fonts = assetDir().fonts;
+    const file = pdfWorker();
+    if (!file) return Buffer.from(renderReport(view, fonts));
+    const reply = await onProcess<{ pdf?: Uint8Array; error?: string }>(file, { report: view }, { fonts }, PROCESSES);
+    if (!reply.pdf) throw new Error(reply.error ?? "The PDF's process answered without one.");
+    return Buffer.from(reply.pdf.buffer, reply.pdf.byteOffset, reply.pdf.byteLength);
+  } finally {
+    done();
+  }
+}

@@ -1,0 +1,933 @@
+/**
+ * One app's page, a record page in the directory's language (App-Directory.dc.html, Page-Client):
+ * the crumb back to Apps, the app's icon beside its name, what it does in a quiet line, and a quiet
+ * line of facts (installed or not, who makes it). Before it's installed: Install, the one green
+ * button (on a phone, the floating pill), then screenshots, what it does and about it, with the facts
+ * and what FieldDeal can see and do in it on the side. Install turns it on or signs in right away, or
+ * opens its setup (a key, a calendar link) at the top of the page. Once it's installed: Open, and a
+ * More menu with the setup guide and Uninstall (danger, last); managing it (calendars, sign-in, keys)
+ * comes first, as flat sections.
+ *
+ * Claude and ChatGPT here are what powers FieldDeal's own AI (a key, or for ChatGPT a person's own
+ * plan). Using FieldDeal from inside either chat app is the connector, which is added and managed in
+ * Settings → AI assistants: their pages only point there.
+ */
+import { BRAND } from "@crewtavo/core/brand";
+import { PartnerAnchor } from "@/features/partners/PartnerAnchor";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
+import { Link, useParams, useSearchParams } from "react-router-dom";
+import { featureOn } from "@/components/shell/nav";
+import { Button } from "@/components/ui/Button";
+import { confirm } from "@/components/ui/Confirm";
+import { Dialog } from "@/components/ui/Dialog";
+import { DetailColumns } from "@/components/ui/DetailPage";
+import { Field, FormError } from "@/components/ui/Field";
+import { Icon } from "@/components/ui/Icon";
+import { Menu, type MenuEntry } from "@/components/ui/Menu";
+import { BackLink, Crumb, useDocumentTitle } from "@/components/ui/PageHeader";
+import { Fact, Facts, Section } from "@/components/ui/Section";
+import { DetailSkeleton } from "@/components/ui/Skeleton";
+import { EmptyState, ErrorState, NoAccess } from "@/components/ui/States";
+import { StatusPill, type Tone } from "@/components/ui/StatusPill";
+import { api } from "@/lib/api";
+import { copyText } from "@/lib/clipboard";
+import { timeAgo } from "@/lib/format";
+import { translateError } from "@crewtavo/core/i18n/patterns";
+import { getLocale, intlLocale, t, T } from "@/lib/i18n";
+import { useSession } from "@/lib/session";
+import { toast } from "@/lib/toast";
+import { assistantKeys } from "../assistant/data";
+import { OllamaPanel } from "./OllamaPanel";
+import { useDriveSwitch } from "../drive/useDriveSwitch";
+import { useMarketingSwitch } from "../marketing/useMarketingSwitch";
+import { CalendarFeedCard } from "../settings/CalendarFeedCard";
+import { AbcSupplyPanel } from "./AbcSupplyPanel";
+import { AiServiceChoice, OpenAiModelCard } from "./AiPanels";
+import { AnalyticsPanel, useAnalyticsSwitch } from "./AnalyticsPanel";
+import { AppCard, AppIcon, appName, shortName } from "./AppIcon";
+import { AppKeysCard } from "./AppKeysCard";
+import { ChatGptPlanCard, TeamPlansSwitch, useChatGptPlan } from "./ChatGptPlan";
+import { CalendarList, GoogleCalendarPanel, LinkCalendarsPanel, AddCalendarForm, useCalendars, type CalendarSource } from "./CalendarPanels";
+import { categoryName, infoFor, isFullSecretKey, LINK_ACCESS, MORE_LABELS, PASSWORD_HINT, STRIPE_NEW_KEY, useApps, usesMarketing, type AiState, type AppInfo, type AppRow } from "./catalog";
+import { DrivePanel } from "./DrivePanel";
+import { GoogleBeforeSignIn, GoogleBusinessPanel } from "./GoogleBusinessPanel";
+import { InstallRing, type InstallPhase } from "./InstallRing";
+import { useIsInstalled } from "./installed";
+import { LobPanel } from "./LobPanel";
+import { MarketingPanel } from "./MarketingPanel";
+import { MetaPanel } from "./MetaPanel";
+import { Fold, Step, Steps, kit } from "./PanelKit";
+import { hookState } from "./quo";
+import { QuoPanel } from "./QuoPanel";
+import { SCREENSHOTS, type Screenshot } from "./screenshots";
+import { StripePanel } from "./StripePanel";
+import { TeamChatPanel, useTeamChatSwitch } from "./TeamChatPanel";
+import { TwilioPanel } from "./TwilioPanel";
+import { useTradeAppSwitch } from "./tradeApps";
+import { WebsiteFormsPanel, useWebsiteFormsSwitch } from "./WebsiteFormsPanel";
+import { WebsitePanel } from "./WebsitePanel";
+
+const GOOGLE_SETTINGS = "https://calendar.google.com/calendar/r/settings";
+// OpenAI: where a key is made, and where its credit is added.
+const OPENAI_KEYS = "https://platform.openai.com/api-keys";
+const OPENAI_BILLING = "https://platform.openai.com/settings/organization/billing";
+// fal.ai: where a key is made, and where credit is added.
+const FAL_KEYS = "https://fal.ai/dashboard/keys";
+const FAL_BILLING = "https://fal.ai/dashboard/billing";
+const GOOGLE_SIGNIN_GUIDE = "https://crewtavo.com/docs/connections/google-calendar/#instant-updates-with-google-sign-in";
+
+/** Google Calendar on a server without Google sign-in: it works by secret address, like the link apps. */
+const byLinkOnly = (app: AppRow) => app.id === "google_calendar" && !app.available;
+
+/**
+ * QuickBooks and Zoho Books sign in with the business's own app at Intuit or Zoho. Install shows its
+ * keys first when the server has no app of its own, or when the business saved some (to change them).
+ */
+const keysFirst = (app: AppRow) => Boolean(app.takes_app_keys && (!app.available || app.app_keys));
+
+function statusOf(app: AppRow, installed: boolean): { label: string; tone: Tone } {
+  if (app.status === "error" || app.calendar_errors) return { label: t("Needs attention"), tone: "danger" };
+  // Google Business Profile waits on Google's approval, and on Marketing being installed.
+  if (installed && app.google_business) {
+    if (!app.google_business.marketing_on) return { label: t("Paused"), tone: "warning" };
+    if (app.google_business.problem === "approval" || app.google_business.problem === "not_enabled") return { label: t("Waiting on Google"), tone: "warning" };
+    if (app.google_business.problem === "location" || app.google_business.problem === "pick") return { label: t("Needs attention"), tone: "warning" };
+    // Google erring: FieldDeal tries again by itself, but nothing is coming in meanwhile.
+    if (app.google_business.problem === "error") return { label: t("Not syncing"), tone: "warning" };
+  }
+  // Facebook & Instagram posts from Marketing → Social, and only to the public once the Meta app is Live.
+  if (installed && app.meta) {
+    if (!app.meta.marketing_on) return { label: t("Paused"), tone: "warning" };
+    if (app.meta.problem === "pick" || app.meta.problem === "permissions" || app.meta.needs_business_permissions) return { label: t("Needs attention"), tone: "warning" };
+    if (!app.meta.live_confirmed_at) return { label: t("Not Live yet"), tone: "warning" };
+  }
+  // Quo's texts go out either way, but replies and calls don't come in while its webhook is in trouble.
+  if (installed && app.quo && (hookState(app.quo) === "problem" || hookState(app.quo) === "moved")) return { label: t("Needs attention"), tone: "warning" };
+  if (installed) return app.calendars ? { label: t.plural(app.calendars, { one: "{count} calendar", other: "{count} calendars" }, { count: app.calendars }), tone: "good" } : { label: t("Installed"), tone: "good" };
+  if (!app.available && !byLinkOnly(app) && !app.takes_app_keys) return { label: t("Not available yet"), tone: "muted" };
+  return { label: t("Not installed"), tone: "muted" };
+}
+
+/** Signed in or a key added: what /apps/:id/disconnect takes away. Stripe or Twilio set up for the server isn't the company's to remove. */
+const hasAccount = (app: AppRow) =>
+  (app.auth === "oauth" || app.auth === "api_key") && app.status !== "disconnected" && !(app.id === "stripe" && !app.stripe?.own) && !(app.id === "twilio" && !app.twilio?.own);
+
+/** Where Open goes: a page in FieldDeal, or the app itself. */
+const openTarget = (app: AppRow, info: AppInfo) => (app.id === "stripe" && !app.stripe?.own ? "/payouts" : (info.open ?? info.website));
+
+export function AppDetailPage() {
+  const { id = "" } = useParams();
+  const apps = useApps();
+  const app = apps.data?.apps.find((a) => a.id === id);
+  useDocumentTitle(app ? shortName(app) : t("Apps"));
+
+  if (!apps.allowed) return <NoAccess title={t("Apps")} />;
+  if (apps.error) return <><BackLink to="/apps">{t("Apps")}</BackLink><ErrorState error={apps.error} onRetry={() => apps.refetch()} /></>;
+  if (apps.isPending) return <DetailSkeleton />;
+  if (!app) {
+    return (
+      <>
+        <BackLink to="/apps">{t("Apps")}</BackLink>
+        <EmptyState icon="apps" title={t("That app isn't here")} action={<Link className="btn" to="/apps">{t("See all apps")}</Link>}>{t("It may have been renamed or removed.")}</EmptyState>
+      </>
+    );
+  }
+  return <AppListing key={app.id} app={app} all={apps.data!.apps} ai={apps.data!.ai} />;
+}
+
+function AppListing({ app, all, ai }: { app: AppRow; all: AppRow[]; ai: AiState | undefined }) {
+  const info = infoFor(app);
+  const session = useSession();
+  const queryClient = useQueryClient();
+  const [params, setParams] = useSearchParams();
+  const { isInstalled } = useIsInstalled();
+  const installed = isInstalled(app);
+  const calendars = useCalendars(app.category === "Calendar");
+  // Install pressed: installing right away ("working"), or waiting on the setup below for a key or a
+  // calendar link ("waiting"); then the ring fills ("done") and Uninstall shows.
+  // Back from signing in to it: the ring finishes filling there too.
+  const [phase, setPhase] = useState<InstallPhase | null>(() => (params.get("status") === "connected" ? "done" : null));
+  const started = useRef(0);
+  const setup = phase === "waiting";
+  const refresh = () => {
+    for (const key of ["apps", "calendars", "google-calendars"]) queryClient.invalidateQueries({ queryKey: [key] });
+    // The company's own Anthropic or OpenAI key (or the person's ChatGPT plan) turns on Ask and the other AI buttons, a fal.ai key
+    // Find paving on the measuring map, its Twilio account or Quo number texting (lib/session.tsx), and the
+    // website's editor puts Website in the menu.
+    if (app.id === "anthropic" || app.id === "chatgpt" || app.id === "fal" || app.id === "twilio" || app.id === "quo" || app.auth === "site") void session.refresh();
+    // The chat's model menu lists the models of the keys there are now.
+    if (app.category === "AI") queryClient.invalidateQueries({ queryKey: assistantKeys.all(session.company.id) });
+  };
+  const connect = useMutation({
+    mutationFn: () => api.post<{ authorization_url: string }>(`/apps/${app.id}/connect`),
+    onSuccess: (res) => window.location.assign(res.authorization_url), // the provider sends the person back to this page
+  });
+  const chatSwitch = useTeamChatSwitch();
+  const analyticsSwitch = useAnalyticsSwitch();
+  const formsSwitch = useWebsiteFormsSwitch();
+  const careersSwitch = useWebsiteFormsSwitch("careers");
+  const driveSwitch = useDriveSwitch();
+  const marketingSwitch = useMarketingSwitch();
+  const tradeSwitch = useTradeAppSwitch(app.id === "roofing" || app.id === "snow" || app.id === "inventory" ? app.id : "paving");
+  // Built-in apps turn on and off in the company's settings.
+  const builtinSwitch =
+    app.id === "website_analytics" ? analyticsSwitch
+    : app.id === "website_forms" ? formsSwitch
+    : app.id === "careers" ? careersSwitch
+    : app.id === "drive" ? driveSwitch
+    : app.id === "marketing" ? marketingSwitch
+    : app.id === "paving" || app.id === "roofing" || app.id === "snow" || app.id === "inventory" ? tradeSwitch
+    : chatSwitch;
+
+  // Uninstall takes this app's own calendars with it.
+  const sources = (calendars.data?.calendars ?? []).filter((s) => s.app === app.id);
+  // ChatGPT: the person's own plan, and whether the whole team may connect theirs, go with Uninstall too.
+  const plan = useChatGptPlan(app.id === "chatgpt");
+  // Stripe decides where clients' payments go: uninstalling it asks for the person's password.
+  const [askPassword, setAskPassword] = useState(false);
+  const uninstall = useMutation({
+    meta: { success: t("{app} uninstalled", { app: appName(app) }), inline: askPassword },
+    mutationFn: async (options: { remove_reviews?: boolean; password?: string } = {}) => {
+      // What didn't happen at the other end, said once the uninstall is through (onSuccess).
+      let note: string | null = null;
+      // Google's own calendars go with its sign-in; the ones added by address are removed here.
+      if (hasAccount(app)) {
+        const res = await api.post<{ revoked?: boolean }>(`/apps/${app.id}/disconnect`, options);
+        if (app.id === "meta" && res?.revoked === false) note = (t("Meta didn't confirm that it removed FieldDeal's access, so your app may still be listed on Facebook. To remove it there, open Settings & privacy, then Settings, then Business Integrations, pick the app and click Remove."));
+        // The other Google app signs in the same way, and Google would sign it out too.
+        else if (res?.revoked === false) note = t("Your Google sign-in stays, since {other} uses it too. Remove FieldDeal in your Google account's security settings to end both.", { other: app.id === "google_business" ? "Google Calendar" : "Google Business Profile" });
+      }
+      if (app.id === "chatgpt") {
+        if (app.team_plans || plan.data?.team_plans) await api.put("/ai/team-plans", { on: false });
+        if (app.my_plan) await api.post("/ai/chatgpt/disconnect", {});
+      }
+      if (app.auth === "site") await api.delete(`/apps/${app.id}/site`);
+      await Promise.all(sources.filter((s) => s.kind !== "google").map((s) => api.delete(`/calendars/${s.id}`)));
+      return note;
+    },
+    onSuccess: (note) => {
+      setPhase(null);
+      setAskPassword(false);
+      // After "uninstalled" (the page's own success toast comes first), so it sits on top of it, and long enough to read and act on.
+      if (note) toast.warning(note, { duration: 20_000 });
+    },
+    onSettled: () => {
+      refresh();
+      queryClient.invalidateQueries({ queryKey: ["chatgpt-plan"] });
+      queryClient.invalidateQueries({ queryKey: ["schedule"] });
+    },
+  });
+  const canUninstall = installed && (app.auth === "builtin" || app.auth === "site" || hasAccount(app) || Boolean(app.my_plan) || Boolean(app.team_plans) || sources.length > 0);
+
+  const askUninstall = async () => {
+    if (app.auth === "builtin") return builtinSwitch.turnOff();
+    if (app.id === "stripe" && hasAccount(app)) return setAskPassword(true);
+    if (app.id === "google_business") {
+      const choice = { remove: false };
+      const body = <UninstallReviews count={app.google_business?.review_count ?? 0} onChange={(remove) => (choice.remove = remove)} />;
+      if (await confirm({ title: t("Uninstall {app}?", { app: appName(app) }), body, confirmLabel: t("Uninstall"), danger: true })) uninstall.mutate({ remove_reviews: choice.remove });
+      return;
+    }
+    const body = uninstallBody(app, { calendars: sources.length, teamPlans: app.team_plans || plan.data?.team_plans });
+    if (await confirm({ title: t("Uninstall {app}?", { app: appName(app) }), body, confirmLabel: t("Uninstall"), danger: true })) uninstall.mutate({});
+  };
+
+  const install = () => {
+    started.current = Date.now();
+    const failed = { onError: () => setPhase(null) };
+    if (app.auth === "builtin") {
+      setPhase("working");
+      return builtinSwitch.toggle.mutate(true, failed);
+    }
+    // Signing in is the setup; Google also offers adding a calendar by its address instead. Google
+    // Business Profile has steps to take before signing in, Google's access request first.
+    if (app.auth === "oauth" && app.available && app.id !== "google_calendar" && app.id !== "google_business" && !keysFirst(app)) {
+      setPhase("working");
+      return connect.mutate(undefined, failed);
+    }
+    setPhase("waiting");
+  };
+  useEffect(() => {
+    if (setup) document.getElementById("app-install")?.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
+  }, [setup]);
+  // Installed: the ring fills, held long enough to be seen when installing was quick, then Uninstall.
+  useEffect(() => {
+    if (phase === "done") {
+      const finish = setTimeout(() => setPhase(null), 650);
+      return () => clearTimeout(finish);
+    }
+    if (!phase) return;
+    if (installed) {
+      const fill = setTimeout(() => setPhase("done"), Math.max(0, started.current + 900 - Date.now()));
+      return () => clearTimeout(fill);
+    }
+    // Installing that never shows up as installed (the page couldn't refresh) gives Install back.
+    if (phase === "working") {
+      const giveUp = setTimeout(() => setPhase(null), 20_000);
+      return () => clearTimeout(giveUp);
+    }
+  }, [phase, installed]);
+
+  const status = statusOf(app, installed);
+  const callback = params.get("status") ? { ok: params.get("status") === "connected", message: params.get("message"), pending: params.get("pending") } : null;
+  const unavailable = !app.available && !byLinkOnly(app) && !app.takes_app_keys;
+  // Google Business Profile's reviews show in Marketing, and Facebook & Instagram posts from it, so Marketing is installed first.
+  const needsMarketing = (app.id === "google_business" || app.id === "meta") && !installed && !featureOn(session.company.settings, "marketing");
+  const needsReconnect = app.auth === "oauth" && app.status === "error" && app.available;
+  // The business's own app keys are saved but it isn't signed in yet: their card shows, with the sign-in.
+  const keysSaved = keysFirst(app) && Boolean(app.app_keys);
+  const open = openTarget(app, info);
+  // Google Business Profile opens Marketing → Reviews, which isn't there while Marketing is off.
+  const opens = !(app.id === "google_business" && app.google_business?.marketing_on === false);
+  // Facebook & Instagram opens Marketing → Social, which isn't there while Marketing is off either.
+  const metaOpens = !(app.id === "meta" && app.meta?.marketing_on === false);
+  // These three open Marketing, which an admin who connects apps without the marketing area can't
+  // open: no Open, rather than one that leads to "no access".
+  const marketingOpens = !OPENS_MARKETING.has(app.id) || usesMarketing(session);
+
+  // The buttons next to the name: Install (the page's one green button; a phone's floating pill),
+  // which turns into its progress ring like an app store's; once it's installed, Open (or Reconnect
+  // when it needs it), with Uninstall last in the More menu.
+  const removing = uninstall.isPending || (installed && builtinSwitch.toggle.isPending);
+  let actions: ReactNode;
+  if (phase) {
+    actions = <InstallRing phase={phase} name={appName(app)} onStop={() => setPhase(null)} />;
+  } else if (removing) {
+    actions = <Button loading>{t("Uninstalling")}</Button>;
+  } else if (installed) {
+    actions = needsReconnect ? (
+      <Button variant="primary" icon="refresh" loading={connect.isPending} onClick={() => connect.mutate()}>{t("Reconnect")}</Button>
+    ) : !opens || !metaOpens || !marketingOpens ? null : open.startsWith("/") ? (
+      <Link className="btn" to={open}><Icon name="arrowRight" size={16} />{t("Open")}</Link>
+    ) : (
+      <a className="btn" href={open} target="_blank" rel="noreferrer"><Icon name="external" size={16} />{t("Open")}</a>
+    );
+  } else if (unavailable || needsMarketing) {
+    actions = <Button className="app-install" disabled>{t("Install")}</Button>;
+  } else {
+    actions = <Button className="app-install" variant="primary" icon="plus" onClick={install}>{t("Install")}</Button>;
+  }
+  const more: MenuEntry[] = [
+    { label: t("Setup guide"), icon: "book", end: "↗", onSelect: () => window.open(app.docs, "_blank", "noopener,noreferrer") },
+    { separator: true },
+    { label: t("Uninstall"), icon: "trash", danger: true, onSelect: askUninstall, hidden: !canUninstall },
+  ];
+  const showMore = installed && !phase && !removing;
+
+  const others = all.filter((a) => a.category === app.category && a.id !== app.id);
+  const googleSources = sources.filter((s) => s.app === "google_calendar" && s.kind !== "google");
+  const access = byLinkOnly(app) ? LINK_ACCESS : info.access;
+  const connectsWith = byLinkOnly(app) ? t("Secret address (ICS)") : info.connectsWith;
+  const shots = SCREENSHOTS[app.id] ?? [];
+  const name = shortName(app);
+  const callbackGood = callback?.ok && !signedInNotReady(callback.pending, app);
+
+  // Google, signed in or not: adding a calendar by its secret address instead.
+  const googleByAddress = (
+    <Fold summary={t("Or add a calendar by its secret address")} open={googleSources.length > 0 || undefined}>
+      <p className={kit.note}><T text="Works without signing in, and only shows that calendar on your schedule. For visits in Google without signing in, use <link>Settings → Calendars</link>." link={(s) => <Link to="/settings?tab=calendars">{s}</Link>} /></p>
+      {googleSources.length > 0 && <CalendarList sources={googleSources} />}
+      <span id="google_calendar-add" />
+      <AddCalendarForm app="google_calendar" appName="Google" steps={info.steps?.map((s) => t(s))} addOnPaste />
+    </Fold>
+  );
+  const googleSignIn = (
+    <Section className={kit.panel} title={t("Sign in with Google")}>
+      <p className={kit.note}>{t("Pick which of your calendars show on the schedule, and put visits on a Google calendar that stays up to date.")}</p>
+      <Button variant="primary" loading={connect.isPending} onClick={() => connect.mutate()}>{t("Sign in with Google")}</Button>
+    </Section>
+  );
+
+  return (
+    <>
+      {askPassword && (
+        <UninstallWithPassword
+          app={app}
+          busy={uninstall.isPending}
+          error={uninstall.error}
+          onUninstall={(password) => uninstall.mutate({ password })}
+          onClose={() => {
+            setAskPassword(false);
+            uninstall.reset();
+          }}
+        />
+      )}
+
+      <header className="page-header app-head">
+        <div className="app-head-crumb"><Crumb to="/apps">{t("Apps")}</Crumb></div>
+        <AppIcon id={app.id} name={app.name} size="xl" />
+        <h1 className="page-title">{name}</h1>
+        {(actions || showMore) && (
+          <div className="page-actions">
+            {actions}
+            {showMore && <Menu items={more} title={name} />}
+          </div>
+        )}
+        <p className="page-lede">{t(info.tagline)}</p>
+        {/* The App Store's row of facts under the name: each a quiet label over its value, between hairlines. */}
+        <dl className="app-stats">
+          {!phase && <div><dt>{t("Status")}</dt><dd><StatusPill label={status.label} tone={status.tone} /></dd></div>}
+          <div><dt>{t("Made by")}</dt><dd>{info.developer}</dd></div>
+          {app.category !== "Team" && <div><dt>{t("Category")}</dt><dd>{categoryName(app.category)}</dd></div>}
+          {installed && ((app.id === "stripe" && !app.stripe?.own) || (app.id === "twilio" && !app.twilio?.own)) && <div><dt>{t("Account")}</dt><dd>{t("Set up for this server")}</dd></div>}
+        </dl>
+      </header>
+
+      {/* Not installed yet: what it looks like comes first, as an app store shows it. */}
+      {!installed && shots.length > 0 && <Screenshots shots={shots} />}
+
+      {info.beta && (
+        <div className="callout callout-info" role="note">
+          <Icon name="info" size={16} />
+          <div className="grow"><div>{t("Beta")}</div>{t(info.beta)}</div>
+        </div>
+      )}
+
+      {callback && (
+        <div className={`callout ${callbackGood ? "callout-good" : "callout-warning"}`} role={callback.ok ? "status" : "alert"}>
+          <Icon name={callbackGood ? "check" : "alert"} size={16} />
+          <div className="grow">
+            <div>{callback.ok ? (signedInNotReady(callback.pending, app) ? signedInWaiting(callback.pending) : t("{app} is installed.", { app: appName(app) })) : (callback.message ? translateError(getLocale(), callback.message) : t("{app} couldn't be installed. Try again.", { app: appName(app) }))}</div>
+            {callbackGood && (
+              app.id === "google_calendar" ? t("Now pick the calendars to show on your schedule.")
+                : app.id === "google_business" ? googleBusinessNext(callback.pending, app)
+                : app.id === "meta" ? metaNext(callback.pending)
+                : app.category === "Accounting" ? t("New invoices and payments will sync automatically.") : null
+            )}
+          </div>
+          <button type="button" className="icon-btn" aria-label={t("Dismiss")} onClick={() => setParams({}, { replace: true })}><Icon name="x" size={16} /></button>
+        </div>
+      )}
+
+      {/* ---- Installing it ---- */}
+      {/* Installing Drive on Railway makes its bucket first, and says what to do when it can't. */}
+      {app.id === "drive" && driveSwitch.toggle.error && (
+        <div className="callout callout-warning" role="alert">
+          <Icon name="alert" size={16} />
+          <div className="grow"><div>{driveSwitch.toggle.error.message}</div><Link to="/settings?tab=hosting">{t("Settings → Hosting")}</Link></div>
+        </div>
+      )}
+      {!installed && unavailable && <NotAvailable app={app} />}
+      {needsMarketing && !unavailable && (
+        <div className="callout callout-info" role="note">
+          <Icon name="info" size={16} />
+          <div className="grow">{app.id === "meta" ? t("Install Marketing - FieldDeal first: your posts are made in Marketing → Social.") : t("Install Marketing - FieldDeal first: your Google reviews show in Marketing → Reviews.")} <Link to="/apps/marketing">{all.find((a) => a.id === "marketing")?.name ?? t("Marketing")}</Link></div>
+        </div>
+      )}
+
+      <DetailColumns
+        grouped
+        className="app-cols"
+        side={
+          <>
+            <Section title={t("Information")}>
+              <Facts>
+                <Fact label={t("Made by")}>{info.developer}</Fact>
+                {/* The built-in apps' category is FieldDeal itself, which Made by already says. */}
+                <Fact label={t("Category")}>{app.category !== "Team" && categoryName(app.category)}</Fact>
+                <Fact label={t("Connects with")}>{connectsWith ? t(connectsWith) : connectsWith}</Fact>
+                {access.length > 0 && (
+                  <Fact label={t("FieldDeal can")} wide>
+                    <ul className="app-access">{access.map((a) => <li key={a}>{t(a)}</li>)}</ul>
+                  </Fact>
+                )}
+                <Fact label={t("Who can change it")}>{t("Owners and admins of {company}", { company: session.company.name })}</Fact>
+                {BRAND.appLinks[app.id] && (
+                  <Fact label={t("New there?")} wide><PartnerAnchor href={BRAND.appLinks[app.id]!}>{t("Open one with {app}", { app: app.name })}</PartnerAnchor></Fact>
+                )}
+                <Fact label={t("Website")}><a href={info.website} target="_blank" rel="noreferrer">{new URL(info.website).hostname.replace(/^www\./, "")} <Icon name="external" size={12} /></a></Fact>
+                <Fact label={t("Help")}><a href={app.docs} target="_blank" rel="noreferrer">{t("Setup guide")} <Icon name="external" size={12} /></a></Fact>
+              </Facts>
+            </Section>
+          </>
+        }
+      >
+        {!installed && (setup || keysSaved) && !unavailable && (
+          <div id="app-install" className="app-panels">
+            {byLinkOnly(app) ? (
+              <GoogleBySecretAddress app={app} sources={googleSources} />
+            ) : keysFirst(app) ? (
+              <AppKeysCard app={app} onChanged={refresh} onConnect={() => connect.mutate()} connecting={connect.isPending} />
+            ) : app.id === "google_business" ? (
+              <>
+                <GoogleBeforeSignIn app={app} onConnect={() => connect.mutate()} connecting={connect.isPending} />
+                <Fold summary={t("Or use your own Google app")}>
+                  <AppKeysCard app={app} onChanged={refresh} onConnect={() => connect.mutate()} connecting={connect.isPending} anchor={false} />
+                </Fold>
+              </>
+            ) : app.id === "google_calendar" ? (
+              <>{googleSignIn}{googleByAddress}</>
+            ) : app.auth === "link" ? (
+              <LinkCalendarsPanel app={app.id} appName={app.name} steps={info.steps?.map((s) => t(s))} />
+            ) : app.auth === "site" ? (
+              <WebsitePanel app={app} onSaved={refresh} />
+            ) : app.id === "abc_supply" ? (
+              <AbcSupplyPanel app={app} onChanged={refresh} />
+            ) : app.id === "twilio" ? (
+              <TwilioPanel app={app} onChanged={refresh} />
+            ) : app.id === "quo" ? (
+              <QuoPanel app={app} onChanged={refresh} />
+            ) : app.id === "lob" ? (
+              <LobPanel app={app} onChanged={refresh} />
+            ) : app.id === "ollama" ? (
+              <OllamaPanel app={app} onSaved={refresh} />
+            ) : app.id === "chatgpt" ? (
+              <>
+                <KeyCard app={app} onSaved={refresh} />
+                <ChatGptPlanCard where="app" />
+                <TeamPlansSwitch />
+              </>
+            ) : (
+              <KeyCard app={app} onSaved={refresh} />
+            )}
+          </div>
+        )}
+
+        {/* ---- Managing it ---- */}
+        {installed && (
+          <>
+            {byLinkOnly(app) && <GoogleBySecretAddress app={app} sources={googleSources} />}
+            {app.auth === "oauth" && app.available && app.id !== "google_business" && app.id !== "meta" && (app.status === "disconnected" ? app.id === "google_calendar" && googleSignIn : <AccountCard app={app} onChanged={refresh} />)}
+            {app.id === "meta" && <MetaPanel app={app} onChanged={refresh} />}
+            {app.id === "google_business" && <GoogleBusinessPanel app={app} onChanged={refresh} onReconnect={() => connect.mutate()} reconnecting={connect.isPending} />}
+            {/* Google Business Profile's and Facebook & Instagram's own panels are the page's setup anchor. */}
+            {app.app_keys && <AppKeysCard app={app} onChanged={refresh} onConnect={() => connect.mutate()} connecting={connect.isPending} anchor={app.id !== "google_business" && app.id !== "meta"} />}
+            {app.id === "google_calendar" && app.status === "connected" && <GoogleCalendarPanel />}
+            {app.id === "google_calendar" && app.available && googleByAddress}
+            {app.auth === "link" && <LinkCalendarsPanel app={app.id} appName={app.name} steps={info.steps?.map((s) => t(s))} />}
+            {(app.id === "anthropic" || app.id === "chatgpt") && <AiServiceChoice ai={ai} onChanged={refresh} />}
+            {app.id === "stripe" && app.stripe && <StripePanel app={app} onChanged={refresh} />}
+            {app.id === "ollama" && <OllamaPanel app={app} onSaved={refresh} />}
+            {app.auth === "api_key" && app.id !== "abc_supply" && app.id !== "twilio" && app.id !== "quo" && app.id !== "lob" && app.id !== "ollama" && <KeyCard app={app} onSaved={refresh} />}
+            {app.id === "chatgpt" && app.status !== "disconnected" && <OpenAiModelCard app={app} onChanged={refresh} />}
+            {app.id === "chatgpt" && <ChatGptPlanCard where="app" />}
+            {app.id === "chatgpt" && <TeamPlansSwitch />}
+            {app.id === "lob" && <LobPanel app={app} onChanged={refresh} />}
+            {app.id === "abc_supply" && <AbcSupplyPanel app={app} onChanged={refresh} />}
+            {app.id === "twilio" && <TwilioPanel app={app} onChanged={refresh} />}
+            {app.id === "quo" && <QuoPanel app={app} onChanged={refresh} />}
+            {app.id === "website_analytics" && <AnalyticsPanel />}
+            {app.id === "website_forms" && <WebsiteFormsPanel />}
+            {app.id === "careers" && <WebsiteFormsPanel kind="careers" />}
+            {app.id === "drive" && <DrivePanel />}
+            {app.id === "marketing" && <MarketingPanel />}
+            {app.id === "team_chat" && <TeamChatPanel />}
+            {app.auth === "site" && <WebsitePanel app={app} onSaved={refresh} />}
+          </>
+        )}
+
+        {/* Using FieldDeal from inside the chat app is the connector, which lives in Settings. */}
+        {AI_CHAT_APPS.has(app.id) && (
+          <div className="callout callout-info" role="note">
+            <Icon name="info" size={16} />
+            <div className="grow">
+              <div>{t("Using FieldDeal from inside {app}", { app: app.name })}</div>
+              <T text="Add the connector in <link>Settings → AI assistants</link>." link={(s) => <Link to="/settings?tab=assistants" style={{ textDecoration: "underline" }}>{s}</Link>} />
+            </div>
+          </div>
+        )}
+
+        {installed && shots.length > 0 && <Screenshots shots={shots} />}
+
+        {/* ---- What it does ---- */}
+        {info.highlights.length > 0 && (
+          <Section title={t("What it does")}>
+            <ul className="app-highlights">
+              {info.highlights.map((h) => (
+                <li key={h.title} className="app-highlight">
+                  <Icon name={h.icon} size={18} />
+                  <strong>{t(h.title)}</strong>
+                  <span>{t(h.text)}</span>
+                </li>
+              ))}
+            </ul>
+          </Section>
+        )}
+
+        <Section title={t("About")}>
+          <p className="app-about">{t(info.about)}</p>
+        </Section>
+      </DetailColumns>
+
+      {/* "You might also like": the rest of its category, as the directory's cards. */}
+      {others.length > 0 && (
+        <section className="app-shelf app-more" aria-labelledby="app-more-title">
+          <div className="app-shelf-head">
+            <h2 id="app-more-title">{MORE_LABELS[app.category] ? t(MORE_LABELS[app.category]) : t("More apps")}</h2>
+            <Link className="link-btn" to={`/apps?cat=${encodeURIComponent(app.category)}`}>{t("See all")}</Link>
+          </div>
+          <ul className="app-grid">{others.slice(0, 6).map((a) => <li key={a.id}><AppCard app={a} installed={isInstalled(a)} /></li>)}</ul>
+        </section>
+      )}
+    </>
+  );
+}
+
+/** Screenshots, side by side like an app store's, in the app's light and dark looks, scrolling sideways when there are more. */
+function Screenshots({ shots }: { shots: Screenshot[] }) {
+  return (
+    <section aria-label={t("Screenshots")} className="app-shots">
+      {shots.map((shot) => (
+        <figure key={shot.light}>
+          {/* The caption says what each shows, for everyone, so the pictures themselves are left unnamed. */}
+          <img className="app-shot-light" src={shot.light} alt="" loading="lazy" />
+          <img className="app-shot-dark" src={shot.dark} alt="" loading="lazy" />
+          <figcaption>{t(shot.alt)}</figcaption>
+        </figure>
+      ))}
+    </section>
+  );
+}
+
+/** The two chat apps that can also use FieldDeal over its connector (Settings → AI assistants). */
+const AI_CHAT_APPS = new Set(["anthropic", "chatgpt"]);
+
+/** The apps whose Open goes to Marketing. */
+const OPENS_MARKETING = new Set(["marketing", "google_business", "meta"]);
+
+/**
+ * Back from signing in to Google Business Profile: a location to pick next, reviews on their way, or
+ * (installed, and waiting on Google's approval) when they start. The callout below says what to do
+ * about the wait, so this doesn't say it again.
+ */
+export function googleBusinessNext(pending: string | null, app: Pick<AppRow, "google_business">): string {
+  // What the sign-in came back with, while it's still so: a location picked since, or Google letting
+  // FieldDeal in on Check again, moves on to what's next.
+  const now = app.google_business;
+  const still = (problem: string) => !now || now.problem === problem;
+  if (pending === "pick" && (still("pick") || !now?.location)) return t("Now pick your business's location.");
+  if (pending === "approval" && still("approval")) return t("Reviews start coming in once Google approves access.");
+  if (pending === "not_enabled" && still("not_enabled")) return t("Reviews start coming in once the Business Profile APIs are turned on.");
+  return now?.marketing_on === false ? t("Your reviews come in once Marketing is installed again.") : t("Your reviews are on their way to Marketing → Reviews.");
+}
+
+/** Back from signing in to Facebook & Instagram: the Page to pick next, permissions to allow, or the last step, going Live. */
+function metaNext(pending: string | null): string {
+  if (pending === "pick") return t("Now pick your Page below.");
+  if (pending === "permissions") return t("Some permissions weren't allowed. See below for which.");
+  return t("Last step: switch your Meta app to Live, below.");
+}
+
+/**
+ * Back from signing in while something's in the way, so it isn't installed in full yet: for Google
+ * Business Profile, what the page doesn't explain below (a location problem, Google erring, or a
+ * Google account that manages no Business Profile); for Facebook & Instagram, a Facebook account
+ * that manages no Page.
+ */
+const signedInNotReady = (pending: string | null, app: AppRow) =>
+  app.id === "meta" ? pending === "no_pages"
+  : pending === "location" || pending === "error" || (pending === "pick" && app.google_business?.problem_detail === "none");
+
+function signedInWaiting(pending: string | null): string {
+  if (pending === "no_pages") return t("Signed in, but that Facebook account doesn't manage a Page. Sign in again with your Page's admin below.");
+  if (pending === "pick") return t("Signed in, but that Google account doesn't manage a Business Profile. Sign in with the one that does below.");
+  // The location's problem itself is said in the panel below.
+  if (pending === "location") return t("Signed in, but something about the location needs looking at first.");
+  return t("Signed in. Google didn't answer, so FieldDeal tries again soon.");
+}
+
+/** Uninstalling Google Business Profile: its reviews stay (for as long as a copy that isn't syncing is kept), unless this is ticked. */
+function UninstallReviews({ count, onChange }: { count: number; onChange: (remove: boolean) => void }) {
+  const [remove, setRemove] = useState(false);
+  return (
+    <div className="stack-sm">
+      <p style={{ margin: 0 }}>{t("Reviews stop coming in, and replies can't be posted from FieldDeal. Your reviews on Google aren't changed. You can install it again any time.")}</p>
+      {count > 0 && (
+        <label className="checkbox">
+          <input type="checkbox" checked={remove} onChange={(e) => { setRemove(e.target.checked); onChange(e.target.checked); }} />
+          <span>{t.plural(count, { one: "Also remove the {count} review brought in (asks start again for clients they matched)", other: "Also remove the {count} reviews brought in (asks start again for clients they matched)" }, { count: count.toLocaleString(intlLocale()) })}</span>
+        </label>
+      )}
+      {count > 0 && !remove && <p className="muted small" style={{ margin: 0 }}>{t("Kept, they show in Marketing → Reviews for up to 30 days more, and their clients still aren't asked again.")}</p>}
+    </div>
+  );
+}
+
+/** What Uninstall takes away, in the words of each kind of app. */
+function uninstallBody(app: AppRow, counts: { calendars: number; teamPlans?: boolean }): string {
+  const again = t("You can install it again any time.");
+  if (app.id === "google_calendar") {
+    const visits = app.status !== "disconnected" ? t(" The visits calendar FieldDeal made is removed from your Google account.") : "";
+    return `${t("Its calendars come off the schedule.")}${visits} ${t("Your own Google calendars aren't changed.")} ${again}`;
+  }
+  if (app.auth === "link") return `${counts.calendars === 1 ? t("Its calendar comes off the schedule.") : t("Its {count} calendars come off the schedule.", { count: counts.calendars })} ${t("The calendars themselves aren't changed.")} ${again}`;
+  if (app.id === "stripe") return stripeUninstallWords();
+  if (app.category === "Accounting") {
+    const keys = app.app_keys ? ` ${t("Your {company} app's keys stay, so installing it again is one sign-in.", { company: app.id === "quickbooks" ? "Intuit" : "Zoho" })}` : "";
+    return `${t("Syncing stops right away. Nothing already synced is deleted.")}${keys} ${again}`;
+  }
+  if (app.id === "meta") {
+    const n = app.meta?.scheduled_posts ?? 0;
+    const waiting = n ? ` ${t.plural(n, { one: "1 scheduled post won't go to Facebook or Instagram. Use Post again once you've connected again.", other: "{count} scheduled posts won't go to Facebook or Instagram. Use Post again once you've connected again." }, { count: n })}` : "";
+    return `${t("Posts stop going to your Page and Instagram, and FieldDeal's access to them is removed at Meta.")}${waiting} ${t("Posts already made stay, and your app's keys stay, so installing it again is one sign-in.")}`;
+  }
+  if (app.id === "abc_supply") return `${t("Estimates stop getting prices from ABC, and your ABC app's keys are removed from FieldDeal. The materials in your price list and the prices already on estimates stay.")} ${again}`;
+  if (app.id === "lob") return `${t("Postcard campaigns stop, including any being mailed now, and your Lob key is removed from FieldDeal. Cards Lob already made are still mailed.")} ${again}`;
+  if (app.id === "fal") return `${t("Find everything in view stops working, and your fal.ai key is removed from FieldDeal. Shapes it already found stay on your drawings.")} ${again}`;
+  if (app.category === "AI") {
+    const parts = [];
+    if (hasAccount(app)) parts.push(app.id === "ollama" ? t("The Assistant stops offering Ollama's models, and its key, if you gave one, is removed from FieldDeal. Chats already had stay.") : app.id === "openrouter" ? t("Your OpenRouter key is removed, so the Assistant stops offering its models. Chats already had stay.") : t("Your {company} key is removed, so FieldDeal's AI stops using it.", { company: app.id === "chatgpt" ? "OpenAI" : "Anthropic" }));
+    if (app.my_plan) parts.push(t("Your own ChatGPT plan is signed out."));
+    if (counts.teamPlans) parts.push(t("Everyone else's ChatGPT plan is disconnected too."));
+    // The connector is a different thing, and stays.
+    if (AI_CHAT_APPS.has(app.id)) parts.push(t("Assistants connected in Settings → AI assistants keep working."));
+    return `${parts.join(" ")} ${again}`;
+  }
+  if (app.id === "twilio") return twilioUninstallWords(Boolean(app.twilio?.quo));
+  if (app.id === "quo") return quoUninstallWords(Boolean(app.quo?.twilio));
+  if (app.auth === "site") return `${t("Website comes out of the menu. Your website, its editor and everything on it stay as they are.")} ${again}`;
+  return `${t("FieldDeal stops using it right away. Nothing already here is deleted.")} ${again}`;
+}
+
+/** Uninstall's question for Stripe, with the person's password; it's cleared once sent, and a wrong one says so here. */
+function UninstallWithPassword({ app, busy, error, onUninstall, onClose }: { app: AppRow; busy: boolean; error: unknown; onUninstall: (password: string) => void; onClose: () => void }) {
+  const [password, setPassword] = useState("");
+  return (
+    <Dialog open onClose={onClose} title={t("Uninstall {app}?", { app: appName(app) })} size="sm">
+      <form
+        className="stack-sm"
+        onSubmit={(e: FormEvent) => {
+          e.preventDefault();
+          onUninstall(password);
+          setPassword("");
+        }}
+      >
+        <div className="muted" style={{ marginTop: -6 }}>{uninstallBody(app, { calendars: 0 })}</div>
+        <Field label={t("Your FieldDeal password")} hint={t(PASSWORD_HINT)}>
+          <input className="input" type="password" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="current-password" maxLength={200} required autoFocus />
+        </Field>
+        <FormError error={error} />
+        <div className="form-actions">
+          <Button onClick={onClose}>{t("Cancel")}</Button>
+          <Button type="submit" variant="danger-solid" loading={busy}>{t("Uninstall")}</Button>
+        </div>
+      </form>
+    </Dialog>
+  );
+}
+
+/**
+ * Google Calendar with nothing to set up: its secret address brings a calendar onto the schedule,
+ * and the subscribe link puts visits on Google Calendar. Google sign-in (instant, but a Google
+ * Cloud project for whoever runs the server) stays as a footnote.
+ */
+function GoogleBySecretAddress({ app, sources }: { app: AppRow; sources: CalendarSource[] }) {
+  return (
+    <>
+      <Section className={kit.panel} id="google-setup" title={t("1. Show your Google Calendar on the schedule")}>
+        <p className={kit.note}>{t("About a minute, on a computer: Google's phone app doesn't show this address.")}</p>
+        <Steps>
+          <Step>
+            <a className="btn btn-sm" href={GOOGLE_SETTINGS} target="_blank" rel="noreferrer">{t("Open Google Calendar settings")} <Icon name="external" size={12} /></a>
+          </Step>
+          <Step><T text="On the left, under <b>Settings for my calendars</b>, click your calendar." b={(s) => <strong>{s}</strong>} /></Step>
+          <Step><T text="Scroll down to <b>Integrate calendar</b> and copy the <c>Secret address in iCal format</c>." b={(s) => <strong>{s}</strong>} c={(s) => <strong>{s}</strong>} /></Step>
+          <Step>{t("Paste it here. It's added as soon as you paste.")}</Step>
+        </Steps>
+        {sources.length > 0 && <CalendarList sources={sources} />}
+        <span id="google_calendar-add" />
+        <AddCalendarForm app="google_calendar" appName="Google" addOnPaste />
+        <p className={kit.note}><T text="Each calendar has its own address: repeat this for the others you want to see. Have a calendar file instead? <link>Upload it in Settings</link>." link={(s) => <Link to="/settings?tab=calendars">{s}</Link>} /></p>
+      </Section>
+      <CalendarFeedCard title={t("2. Show your visits in Google Calendar")} />
+      <Fold summary={t("Instant updates with Google sign-in")}>
+        <p className={kit.note}>
+          {t("Whoever runs your FieldDeal server can turn on Google sign-in. Then you pick calendars from your account instead of pasting addresses, and visits reach Google within minutes instead of whenever Google next checks. It takes a Google Cloud project, so most businesses don't need it.")}
+        </p>
+        <a href={GOOGLE_SIGNIN_GUIDE} target="_blank" rel="noreferrer">{t("Setup guide")} <Icon name="external" size={12} /></a>
+        {app.redirect_uri && <span className={kit.note}>{t("Redirect address:")} <button type="button" className="link-btn small" onClick={() => copyText(app.redirect_uri!, "Copied")}>{app.redirect_uri}</button></span>}
+      </Fold>
+    </>
+  );
+}
+
+/** The provider account a sign-in app is connected to. */
+function AccountCard({ app, onChanged }: { app: AppRow; onChanged: () => void }) {
+  // QuickBooks and Zoho Books: what couldn't be sent goes again, once it's fixed in the books.
+  const retry = useMutation({
+    mutationFn: () => api.post<{ queued: number }>(`/apps/${app.id}/retry`),
+    onSuccess: (res) => {
+      if (res.queued) toast.success(t.plural(res.queued, { one: "Trying 1 change again", other: "Trying {count} changes again" }, { count: res.queued }));
+      else toast.info(t("Nothing is waiting to be tried again."));
+      onChanged();
+    },
+  });
+  if (app.status === "disconnected") return null;
+  const broken = app.status === "error";
+  return (
+    <Section title={t("Account")}>
+      {app.last_error || broken ? (
+        <div className={`callout ${broken ? "callout-danger" : "callout-warning"}`} role="alert">
+          <Icon name="alert" size={16} />
+          <div className="grow">
+            <div>{broken ? t("{app} needs to be reconnected", { app: appName(app) }) : app.last_error}</div>
+            {broken ? app.last_error : null}
+          </div>
+          {app.last_error && app.status === "connected" && app.category === "Accounting" && (
+            <Button size="sm" icon="refresh" loading={retry.isPending} onClick={() => retry.mutate()}>{t("Try again")}</Button>
+          )}
+        </div>
+      ) : null}
+      <Facts>
+        <Fact label={t("Account")}>{broken ? null : (app.account_label ?? t("Connected"))}</Fact>
+        <Fact label={t("Last synced")}>{app.last_sync_at && !broken ? timeAgo(app.last_sync_at) : null}</Fact>
+      </Facts>
+    </Section>
+  );
+}
+
+function NotAvailable({ app }: { app: AppRow }) {
+  return (
+    <section className="callout callout-info" aria-label={t("Not available yet")}>
+      <Icon name="info" size={16} />
+      <div className="grow">
+        <div>{t("Not available yet")}</div>
+        {t("Ask whoever set up FieldDeal to turn on {app}.", { app: appName(app) })}
+        <Fold summary={t("Setup details")}>
+          <a href={app.docs} target="_blank" rel="noreferrer">{t("Setup guide")} <Icon name="external" size={12} /></a>
+          {app.redirect_uri && <span>{t("Redirect address:")} <button type="button" className="link-btn small" onClick={() => copyText(app.redirect_uri!, "Copied")}>{app.redirect_uri}</button></span>}
+        </Fold>
+      </div>
+    </section>
+  );
+}
+
+/** Apps that use a key (a company's own Anthropic or OpenAI key, for example). The key is never shown again. */
+export function KeyCard({ app, onSaved }: { app: AppRow; onSaved: () => void }) {
+  const [key, setKey] = useState("");
+  const [show, setShow] = useState(false);
+  const stripe = app.id === "stripe";
+  // Stripe decides where clients' payments go: changing its key asks for the person's password too.
+  const [password, setPassword] = useState("");
+  const save = useMutation({
+    meta: { inline: true, success: stripe ? t("Stripe connected") : app.id === "chatgpt" ? t("OpenAI key saved") : t("{app} key saved", { app: appName(app) }) },
+    mutationFn: () => api.put(`/apps/${app.id}/key`, stripe ? { api_key: key.trim(), password } : { api_key: key.trim() }),
+    onSuccess: () => {
+      setKey("");
+      onSaved();
+    },
+    onSettled: () => setPassword(""),
+  });
+  const ready = key.trim().length >= 10 && (!stripe || password.length > 0);
+  const submit = (e: FormEvent) => {
+    e.preventDefault();
+    if (ready) save.mutate();
+  };
+  const saveButton = <Button type="submit" variant="primary" loading={save.isPending} disabled={!ready} style={stripe ? { justifySelf: "start" } : undefined}>{stripe ? t("Connect") : t("Save")}</Button>;
+  // Until the company's own Stripe key is in: how to get one from the form Stripe fills in.
+  const stripeSteps = stripe && !app.stripe?.own;
+  const fal = app.id === "fal";
+  const falSteps = fal && app.status !== "connected";
+  const openai = app.id === "chatgpt";
+  const openaiSteps = openai && app.status !== "connected";
+  // What happens to the key (and, for Stripe, its webhook): above the form, or under Connect while Stripe's setup waits on one.
+  const note = (
+    <p className={kit.note}>
+      {app.id === "anthropic" ? t("FieldDeal's writing help, answers from your guides and receipt reading use this key when you add one. ") : null}
+      {app.id === "openrouter" ? <>{t("The Assistant offers OpenRouter's models once this key is in.")} <T text="<link>Get a key from OpenRouter</link>, and give it a credit limit there if you'd like one." link={(s) => <a href="https://openrouter.ai/keys" target="_blank" rel="noreferrer">{s}</a>} /> </> : null}
+      {openai && !openaiSteps ? <>{t("FieldDeal's writing help, answers from your guides and receipt reading use this key.")} <a href={OPENAI_BILLING} target="_blank" rel="noreferrer">{t("Check your OpenAI credit")}</a>. </> : null}
+      {fal && !falSteps ? <>{t("Find everything in view is in Measure, in the panel beside the map.")} <a href={FAL_BILLING} target="_blank" rel="noreferrer">{t("Check your fal.ai credit")}</a>. </> : null}
+      {stripe ? t("FieldDeal adds the webhook it needs to your Stripe account. ") : null}
+      {app.status === "connected" && app.account_label && (!stripe || app.stripe?.own) ? t("Saved: {account}.", { account: app.account_label }) : t("It's stored encrypted and never shown again.")}
+      {stripe && app.stripe?.own ? <> <T text="To switch keys, <link>get a new one from Stripe</link>." link={(s) => <a href={STRIPE_NEW_KEY} target="_blank" rel="noreferrer">{s}</a>} /></> : null}
+    </p>
+  );
+  return (
+    <Section className={kit.panel}
+      id="app-setup"
+      title={app.id === "anthropic" ? t("Anthropic API key") : openai ? (openaiSteps ? t("Use an OpenAI API key") : t("OpenAI key")) : stripe ? (app.stripe?.own ? t("Stripe key") : app.stripe ? t("Use your own Stripe account") : t("Connect your Stripe account")) : fal ? (falSteps ? t("Connect your fal.ai account") : t("fal.ai key")) : t("{app} key", { app: appName(app) })}
+    >
+      {stripeSteps && (
+        <>
+          {/* The way to Stripe in the step it belongs to, quiet; Connect, which finishes it, is the green button. */}
+          <Steps>
+            <Step>
+              <span>{t("Open Stripe and sign in. The key comes set up for FieldDeal, so leave its settings as they are.")}</span>
+              <a className="btn btn-sm" href={STRIPE_NEW_KEY} target="_blank" rel="noreferrer"><Icon name="external" size={14} />{t("Get a key from Stripe")}</a>
+            </Step>
+            <Step><T text="At the bottom of Stripe's page, click <b>Create key</b> and enter the code Stripe sends." b={(s) => <strong>{s}</strong>} /></Step>
+            <Step>{t("Copy the key and paste it below.")}</Step>
+          </Steps>
+        </>
+      )}
+      {falSteps && (
+        <>
+          <p className={kit.note}>{t("About two minutes. fal.ai bills you directly: Find everything in view costs about half a cent for each thing it looks for, so $5 of credit covers hundreds of lots and lawns.")}</p>
+          <Steps>
+            <Step>
+              <span>{t("Open fal.ai and sign in with Google or GitHub (or make an account).")}</span>
+              <a className="btn btn-sm" href={FAL_KEYS} target="_blank" rel="noreferrer"><Icon name="external" size={14} />{t("Get a key from fal.ai")}</a>
+            </Step>
+            <Step><T text="Click <b>Create Key</b>, name it FieldDeal, keep the <c>API</c> scope, and copy the key. fal.ai only shows it once." b={(s) => <strong>{s}</strong>} c={(s) => <strong>{s}</strong>} /></Step>
+            <Step><T text="Add a few dollars of credit under <link>Billing</link>." link={(s) => <a href={FAL_BILLING} target="_blank" rel="noreferrer">{s}</a>} /></Step>
+            <Step>{t("Paste the key below. FieldDeal checks it with fal.ai before saving, at no cost.")}</Step>
+          </Steps>
+        </>
+      )}
+      {openaiSteps && (
+        <>
+          <p className={kit.note}>{t("For the whole company: everyone's drafts, answers from your guides and receipts use this key, and so does anything FieldDeal drafts by itself. OpenAI bills you directly for what's used.")}</p>
+          <Steps>
+            <Step>
+              <span>{t("Open OpenAI's API platform and sign in (it's separate from a ChatGPT plan).")}</span>
+              <a className="btn btn-sm" href={OPENAI_KEYS} target="_blank" rel="noreferrer"><Icon name="external" size={14} />{t("Get a key from OpenAI")}</a>
+            </Step>
+            <Step><T text="Click <b>Create new secret key</b>, name it FieldDeal, and copy the key. OpenAI only shows it once." b={(s) => <strong>{s}</strong>} /></Step>
+            <Step><T text="Add credit under <link>Billing</link> if the account has none." link={(s) => <a href={OPENAI_BILLING} target="_blank" rel="noreferrer">{s}</a>} /></Step>
+            <Step>{t("Paste the key below. FieldDeal checks it with OpenAI before saving, at no cost.")}</Step>
+          </Steps>
+        </>
+      )}
+      {!stripeSteps && note}
+      <form className="stack-sm" onSubmit={submit}>
+        <div className="row" style={{ gap: 8 }}>
+          <div className="input-group grow">
+            <input className="input" type={show ? "text" : "password"} autoComplete="off" spellCheck={false} placeholder={(stripe ? app.stripe?.own : app.status === "connected") ? t("Paste a new key to replace it") : stripe ? t("Paste the key from Stripe") : t("Paste your key")} value={key} onChange={(e) => { setKey(e.target.value); save.reset(); }} aria-label={stripe ? t("Key from Stripe") : openai ? t("OpenAI API key") : t("{app} API key", { app: appName(app) })} style={{ paddingLeft: 12, paddingRight: 36 }} />
+            <button type="button" className="icon-btn addon-right" style={{ position: "absolute", right: 2, pointerEvents: "auto" }} aria-label={show ? t("Hide key") : t("Show key")} onClick={() => setShow(!show)}><Icon name={show ? "eye" : "lock"} size={14} /></button>
+          </div>
+          {!stripe && saveButton}
+        </div>
+        {stripe && isFullSecretKey(key) && (
+          <span className="muted small"><T text="That's your full secret key, which can do anything in your Stripe account, including payouts. A restricted key can't: <link>get one from Stripe</link>." link={(s) => <a href={STRIPE_NEW_KEY} target="_blank" rel="noreferrer">{s}</a>} /></span>
+        )}
+        {stripe && (
+          <>
+            <Field label={t("Your FieldDeal password")} hint={t(PASSWORD_HINT)}>
+              <input className="input" type="password" value={password} onChange={(e) => { setPassword(e.target.value); save.reset(); }} autoComplete="current-password" maxLength={200} />
+            </Field>
+            {/* Owners hear about Stripe changes by email too, once the company's email or the server's is set up. */}
+            {app.owners_emailed === false && (
+              <span className="muted small"><T text="Owners won't be emailed about Stripe key changes until <link>email is set up</link>. They still see them on the bell." link={(s) => <Link to="/settings?tab=email">{s}</Link>} /></span>
+            )}
+            {saveButton}
+          </>
+        )}
+      </form>
+      {save.error && <span className="field-error">{(save.error as Error).message}</span>}
+      {stripeSteps && note}
+    </Section>
+  );
+}
+
+/**
+ * What uninstalling Stripe does, all of it said before: FieldDeal stops hearing from the account, so
+ * the open invoices it made there are voided and the saved cards let go (leaveAccount in the API's
+ * integrations/stripe.ts), which ends autopay for those clients.
+ */
+export function stripeUninstallWords(): string {
+  return t("FieldDeal's webhook comes out of your Stripe account, and new invoices and payments stop showing up here. The open invoices FieldDeal made in Stripe are voided there, so clients can't pay them online; what they owe here doesn't change. Every card and bank account clients saved is removed, which ends autopay for them until they set it up again. Nothing already recorded is deleted. You can install it again any time.");
+}
+
+/** What uninstalling Twilio does: its texts stop, unless Quo is connected and sends them already; either way its keys leave FieldDeal. */
+export function twilioUninstallWords(quo: boolean): string {
+  return quo
+    ? t("Texts keep going out from your Quo number, and your Twilio account's keys are removed from FieldDeal. Nothing already sent is deleted, and your Twilio account isn't changed. You can install it again any time.")
+    : t("Texts stop going out from your number, and your Twilio account's keys are removed from FieldDeal. Nothing already sent is deleted, and your Twilio account isn't changed. You can install it again any time.");
+}
+
+/** What uninstalling Quo does: its texts stop (Twilio's take over when it's connected), and FieldDeal's key and webhook leave Quo. */
+export function quoUninstallWords(twilio: boolean): string {
+  const texts = twilio ? t("Texts stop going out from your Quo number, and go out through your Twilio account again.") : t("Texts stop going out from your Quo number.");
+  return `${texts} ${t("Your API key is removed from FieldDeal, and the webhook FieldDeal made in Quo is taken out. Nothing already on clients' timelines is deleted, and nothing else in Quo changes. You can install it again any time.")}`;
+}

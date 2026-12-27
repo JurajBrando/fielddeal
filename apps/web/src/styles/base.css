@@ -1,0 +1,666 @@
+/* Reset, app shell and page layout. Components live in components.css, feature screens in features.css. */
+
+*, *::before, *::after { box-sizing: border-box; }
+/*
+ * Hidden means hidden: a component's own display (a check box's inline-grid, a row's flex) would
+ * otherwise beat the browser's [hidden] rule, which has no weight against an author's. The one way
+ * to show a [hidden] element is to drop the attribute. hidden="until-found" keeps the browser's own.
+ */
+[hidden]:not([hidden="until-found"]) { display: none !important; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+html, body { margin: 0; background: var(--page); color: var(--ink); font-family: var(--font); font-size: var(--fs-14); line-height: 1.45; }
+body { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; text-rendering: optimizeLegibility; }
+button, input, select, textarea { font: inherit; color: inherit; }
+/*
+ * A touch screen (a phone, a tablet, a phone turned sideways) or a narrow window: what's typed is 16px
+ * or larger, wherever the field is. Safari zooms the page in on a field whose words are smaller when
+ * it's tapped, and leaves it zoomed. 1em is what the field would inherit, so one in a larger title
+ * keeps its size. Weighted to beat a screen's own smaller size (.input-sm, a table's 15px select); a
+ * field bigger on purpose says so with more (a roofing visit's price) or is left out here (the code
+ * boxes, and a guide's title in its editor, .own-size: far above 16px, and set by its own screen).
+ */
+@media (pointer: coarse), (max-width: 900px) {
+  :root :is(input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="file"], [type="hidden"], [type="button"], [type="submit"], [type="reset"], [type="image"], .code-slot), select, textarea:not(.own-size)) { font-size: max(16px, 1em); }
+}
+/*
+ * iPhone and iPad Safari draw a date or time field's padding and border outside its width whatever
+ * box-sizing says, so a full-width one sticks out of its form by 22px and the dialog scrolls sideways.
+ * Without Safari's own look it measures like any field, looks the same, and still opens the date or
+ * time picker. (-webkit-touch-callout is Safari's on iPhone and iPad only.)
+ */
+@supports (-webkit-touch-callout: none) {
+  input:is([type="date"], [type="time"], [type="datetime-local"], [type="month"], [type="week"]) { -webkit-appearance: none; appearance: none; }
+}
+button { cursor: pointer; }
+a { color: var(--green); text-decoration: none; transition: color var(--dur-fast); }
+a:hover { color: var(--green-dark); }
+/*
+ * A plain text link underlines on hover too. Not a link drawn as something else: one with a class (a button, card or row),
+ * or a bare one in a nav, a tab bar or a list of links (contents, steps). At an element's weight, so a screen's own rule wins.
+ */
+a:where(:not([class], nav a, [role="tablist"] a, .underline-tabs a, li > a):hover) { text-decoration: underline; text-underline-offset: 2px; }
+:focus-visible { outline: 2px solid var(--focus-ring, var(--green)); outline-offset: 2px; }
+/*
+ * Keyboard focus on anything that's pressed (a button, a link, a tab, a menu item, a switch, a tick
+ * box) always shows that outline: no screen's own rule can take it away. Many did, in favour of a
+ * faint glow (--ring: about 1.35:1 on white, where WCAG 1.4.11 asks for 3:1). --green is 5.07:1 on
+ * white and clears 3:1 on every surface of the light and the dark theme (test/focusRing.test.ts).
+ * A screen on a colour of its own sets --focus-ring; one that clips its edges sets outline-offset.
+ */
+:is(button, a, summary, [role="button"], [role="link"], [role="tab"], [role="menuitem"], [role="menuitemradio"], [role="menuitemcheckbox"], [role="option"], [role="switch"], [role="checkbox"], [role="radio"],
+  input:is([type="checkbox"], [type="radio"], [type="button"], [type="submit"], [type="reset"], [type="range"], [type="file"])):focus-visible {
+  outline: 2px solid var(--focus-ring, var(--green)) !important;
+}
+/* A file picker or a choice drawn by its label (the input itself is out of sight): the label shows the focus. */
+label:is(.btn, .hub-choice):has(input:focus-visible) { outline: 2px solid var(--focus-ring, var(--green)); outline-offset: 2px; }
+.sec-action > label:has(> input[type="file"]:focus-visible) { outline: 2px solid var(--focus-ring, var(--green)); outline-offset: 2px; border-radius: var(--radius-sm); }
+/* On a dark panel of the app's own, the outline is the panel's text colour; on a dark one that isn't themed, white. */
+.toast, .restart-banner, .task-island-pill, .task-island-list { --focus-ring: var(--on-solid); }
+.photo-editor, .hub-refer { --focus-ring: #fff; }
+/* Inside something that clips its edges (a menu, a photo's tile), the outline is drawn just inside the control. */
+.menu-item:focus-visible, .imagery-option:focus-visible, .thumb :focus-visible { outline-offset: -2px; }
+h1, h2, h3 { margin: 0; letter-spacing: var(--tracking-tight); }
+img, svg { flex-shrink: 0; }
+::selection { background: var(--green-tint-2); }
+
+/* Movement here is redone as plain fades for Reduce Motion, at the bottom of this file. */
+@keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes fade-out { to { opacity: 0; } }
+@keyframes page-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@keyframes pop-in { from { opacity: 0; transform: translateY(-4px) scale(0.97); } to { opacity: 1; transform: none; } }
+@keyframes slide-up { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes shimmer { from { background-position: 150% 0; } to { background-position: -50% 0; } }
+
+/*
+ * The four stages keep their color wherever their own icon stands for the thing: the current page
+ * in the sidebar, menus, search, the More sheet, a row's round icon. --stage is set on the icon
+ * itself; each of those places opts in with color: var(--stage, its usual color).
+ */
+[data-icon="requests"] { --stage: var(--req); }
+[data-icon="quote"] { --stage: var(--quote); }
+[data-icon="job"] { --stage: var(--job); }
+[data-icon="invoice"] { --stage: var(--invoice); }
+
+/* ---------- App shell ---------- */
+/*
+ * A 232px sidebar on the ground colour, 36px links in the quiet text colour with the current one on a
+ * raised pill (it slides to the page you pick) and its icon in that page's colour, sentence-case group
+ * names, plain counts; a 60px top bar with the business on the left, then search and quiet 38px
+ * buttons on the right, its hairline showing once the page scrolls under it. The sidebar's and top
+ * bar's measures and the 30px logo are the live app's. They're the shell's own and win over tokens.css's.
+ */
+:root { --sidebar-width: 228px; --topbar-height: 60px; --mobile-nav-height: 56px; }
+/* What sits above a page: the top bar, and in the public demo its bar too (--demo-bar-height, which
+   the demo bar sets). Pages as tall as the window (Measure, Team chat, the website builder) take it off. */
+:root { --page-top: calc(var(--topbar-height) + var(--demo-bar-height, 0px)); }
+/* The part of the screen that shows, not 100vh: in an iPhone app on the home screen 100vh takes in the
+   status bar too (59px more), so a screen as tall as the window (Team chat) could still scroll, and
+   iOS scrolled it there to show the box you tapped and left it, header under the status bar. */
+.shell { min-height: 100vh; min-height: 100dvh; display: flex; }
+.sidebar {
+  width: var(--sidebar-width); flex: none; background: var(--ground); border-right: 1px solid var(--ground-border);
+  padding: 16px 12px; display: flex; flex-direction: column; gap: 6px; position: sticky; top: 0; height: 100vh;
+  /* Clear of a phone's notch and home indicator, sideways (a big phone is wider than 900px then). */
+  padding-left: max(12px, env(safe-area-inset-left)); padding-bottom: max(16px, env(safe-area-inset-bottom));
+  overflow-x: clip; transition: width var(--dur-enter) var(--ease-enter);
+}
+.brand { display: flex; align-items: center; gap: 10px; align-self: flex-start; margin: 2px 0 14px 8px; border-radius: 6px; color: var(--brand-ink); font-weight: 800; font-size: 19px; letter-spacing: -0.03em; }
+.brand:hover { color: var(--brand-ink); }
+.brand svg { flex: none; }
+.brand-name { line-height: 1; }
+.nav { display: flex; flex-direction: column; gap: 2px; }
+.nav-link {
+  position: relative; display: flex; align-items: center; gap: 12px; height: 38px; padding: 0 12px; border-radius: 8px;
+  color: var(--text-2); font-size: var(--fs-14); font-weight: 500; white-space: nowrap; transition: background var(--dur-fast), color var(--dur-fast);
+}
+.nav-link svg { color: var(--text-2); transition: color var(--dur); }
+.nav-link:hover { background: var(--ground-hover); color: var(--ink); }
+.nav-link[aria-current="page"], .nav-link.active { background: var(--raised); box-shadow: var(--nav-pill-edge); color: var(--ink); font-weight: 600; }
+.nav-link[aria-current="page"] svg, .nav-link.active svg { color: var(--stage, var(--green)); }
+/*
+ * In the scrolling links one raised pill (AppShell's NavPill) stands behind the current page and
+ * slides to the next one, so the link itself stays clear; until it's placed, the link wears its own.
+ */
+:root { --nav-pill-edge: 0 0 0 1px var(--ground-border), 0 1px 2px rgba(15, 42, 53, 0.06); }
+:root.dark { --nav-pill-edge: 0 0 0 1px var(--sand-6); }
+.nav-pill { position: absolute; left: 4px; right: 12px; top: 0; height: 38px; border-radius: 8px; background: var(--raised); box-shadow: var(--nav-pill-edge); pointer-events: none; }
+.nav-pill:not([data-placed]) { display: none; }
+.nav-pill[data-moving] { transition: transform 260ms var(--ease-out); }
+.nav-scroll:has(.nav-pill[data-placed]) .nav-link.active { background: none; box-shadow: none; }
+.nav-text { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+/*
+ * The links scroll between Create and the foot, so Apps and Settings stay in view however long the
+ * list is; it fades at the bottom edge where there's more below. Room around it for a link's focus
+ * ring, and its scrollbar sits on the sidebar's own edge. It scrolls up and down only, never sideways.
+ */
+.nav-scroll {
+  position: relative; flex: 1 1 auto; min-height: 0; overflow-y: auto; overflow-x: hidden; scrollbar-width: thin; margin: -4px -12px 0 -4px; padding: 4px 12px 28px 4px;
+  -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 32px), transparent); mask-image: linear-gradient(to bottom, #000 calc(100% - 32px), transparent);
+}
+.nav-scroll > * { flex: none; }
+/* A group's name folds its links; its caret points down while open, right while folded. */
+.nav-label { position: relative; display: flex; align-items: center; gap: 4px; padding: 16px 12px 4px; border: 0; border-radius: var(--radius-sm); background: none; font-size: var(--fs-11); font-weight: 600; color: var(--quiet); text-align: left; }
+.nav-label:hover { color: var(--text-2); }
+.nav-label svg { flex: none; }
+.nav-bottom { padding-top: 8px; border-top: 1px solid var(--ground-border); }
+/*
+ * A count is a plain number; new requests sit in a pill of the requests' orange, and a red pill only where
+ * someone's waiting on you (a mention, an invoice past due). Each pops once when its number changes.
+ */
+.nav-count { flex: none; margin-left: auto; font-size: var(--fs-12); font-weight: 500; color: var(--quiet); font-variant-numeric: tabular-nums; animation: count-pop 380ms var(--ease-spring); }
+.nav-count:is(.nav-count-new, .nav-count-alert) { min-width: 20px; height: 20px; padding: 0 6px; border-radius: var(--radius-pill); display: grid; place-items: center; font-weight: 650; }
+.nav-count-new { background: var(--req-tint); color: var(--req-text); }
+.nav-count-alert { background: var(--danger-tint); color: var(--danger); }
+@keyframes count-pop { 40% { transform: scale(1.2); } }
+.nav-dot { flex: none; display: inline-block; width: 7px; height: 7px; margin-left: auto; border-radius: 50%; background: var(--green); }
+/*
+ * Create: a small green circle where the other links have their icon. Pointing at it does nothing;
+ * while its menu is out the + turns into a dark x, and turns back when the menu closes.
+ */
+.create-trigger { width: 100%; border: 0; background: none; text-align: left; font: inherit; font-size: var(--fs-14); font-weight: 500; }
+.create-trigger:hover { background: none; color: var(--text-2); }
+.nav-create-dot { width: 20px; height: 20px; border-radius: var(--radius-pill); background: var(--green-solid); color: #fff; display: grid; place-items: center; flex: none; transition: transform var(--dur-enter) var(--ease-out), background var(--dur-enter) var(--ease-out); }
+.nav-link .nav-create-dot svg { width: 13px; height: 13px; color: #fff; transition: color var(--dur-enter) var(--ease-out); }
+.create-trigger[aria-expanded="true"] .nav-create-dot { transform: rotate(45deg); background: var(--solid); }
+.create-trigger[aria-expanded="true"] .nav-create-dot svg { color: var(--on-solid); }
+.create-trigger[aria-expanded="true"] { background: none; color: var(--ink); }
+.nav-divider { height: 1px; background: var(--ground-border); margin: 8px 12px; }
+/*
+ * Closed (the « in the top bar, or ⌘\), the sidebar narrows to its icons, 68px so they're centered
+ * where they already were. Only its edge moves: the words fade out quickly as it slides in; opening,
+ * it slides out and the words fade back in behind it. A group's name
+ * becomes a short line in the same space, so no icon moves up or down. A count fades with the words
+ * and a dot comes up on its icon instead: amber for new requests, red where someone's waiting on
+ * you, green otherwise.
+ */
+.shell[data-sidebar="closed"] { --sidebar-width: 68px; }
+.shell[data-sidebar="closed"] .sidebar { transition: width 260ms var(--ease-exit) 60ms; }
+.sidebar :is(.nav-text, .brand-name, .nav-count, .nav-dot) { transition: opacity 220ms var(--ease-out) 120ms; }
+.sidebar .nav-label { transition: color 220ms var(--ease-out) 120ms; }
+.nav-label::after { content: ""; position: absolute; left: 12px; top: 60%; width: 20px; height: 1px; background: var(--ground-border); opacity: 0; transition: opacity 120ms linear; }
+.shell[data-sidebar="closed"] .sidebar :is(.nav-text, .brand-name, .nav-count, .nav-dot) { opacity: 0; transition: opacity 80ms linear; }
+/* A faded count stays where it was, at the link's right end, but takes no room: in the row it made the links wider than the closed sidebar, which then scrolled sideways. */
+.shell[data-sidebar="closed"] .sidebar :is(.nav-count, .nav-dot) { position: absolute; right: 12px; }
+.shell[data-sidebar="closed"] .sidebar .nav-label { color: transparent; pointer-events: none; transition: color 80ms linear; }
+.shell[data-sidebar="closed"] .nav-label::after { opacity: 1; transition: opacity 220ms var(--ease-out) 120ms; }
+.shell[data-sidebar="closed"] .sidebar .nav-link:has(.nav-count, .nav-dot)::after {
+  content: ""; position: absolute; top: 6px; left: 28px; width: 8px; height: 8px; border-radius: 50%; background: var(--green);
+  box-shadow: 0 0 0 2px var(--ground); animation: pop-in var(--dur) var(--ease-spring) 120ms both;
+}
+.shell[data-sidebar="closed"] .sidebar .nav-link:has(.nav-count-new)::after { background: var(--req-text); }
+.shell[data-sidebar="closed"] .sidebar .nav-link:has(.nav-count-alert)::after { background: var(--danger); }
+.mobile-only { display: none !important; }
+/* A word that labels a value in a stacked table row on a phone, where the column heads are hidden. */
+.mobile-inline { display: none !important; }
+
+.main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.topbar {
+  position: sticky; top: 0; z-index: 15; display: flex; align-items: center; gap: 6px; min-height: var(--topbar-height);
+  padding: 10px max(24px, env(safe-area-inset-right)) 10px 40px; background: color-mix(in srgb, var(--page) 88%, transparent); backdrop-filter: saturate(1.6) blur(10px);
+  -webkit-backdrop-filter: saturate(1.6) blur(10px); border-bottom: 1px solid transparent; transition: border-color var(--dur);
+}
+/* No line between the top bar and the page until the page scrolls under it, as in the live app. */
+.topbar[data-scrolled] { border-bottom-color: var(--divider); }
+.business { flex: 0 1 auto; min-width: 0; display: flex; align-items: center; gap: 10px; }
+.business-tile { width: 30px; height: 30px; border-radius: 8px; background: var(--avatar); color: #fff; font-size: 10px; font-weight: 700; letter-spacing: 0.02em; display: grid; place-items: center; flex: none; }
+.business-logo { width: auto; min-width: 30px; padding: 2px 5px; background: #fff; border: 1px solid var(--border); }
+/* A dark brand color still has an edge on the dark theme's page. */
+:root.dark .business-tile:not(.business-logo) { box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.1); }
+.business-logo img { display: block; height: 22px; width: auto; max-width: 88px; object-fit: contain; }
+.business-name { font-size: var(--fs-14); font-weight: 650; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+select.business-name { border: 0; background: transparent; font: inherit; font-size: var(--fs-14); font-weight: 650; padding: 4px 2px; border-radius: 6px; max-width: 260px; }
+select.business-name:hover { background: var(--fill-2); }
+.search {
+  flex: 0 1 300px; min-width: 180px; display: flex; align-items: center; gap: 8px; height: 38px; margin: 0 8px 0 16px; padding: 0 8px 0 11px;
+  border: 1px solid var(--border); border-radius: 8px; background: var(--ground); color: var(--quiet); font-size: var(--fs-13); text-align: left;
+  transition: background var(--dur-fast), color var(--dur-fast), border-color var(--dur-fast);
+}
+.search:hover { background: var(--page); border-color: var(--border-strong); color: var(--text-3); }
+.search span { flex: 1; }
+.topbar-gap { flex: 1; }
+/* A key, as the menus and search show one: a hairline box, quiet. */
+.kbd {
+  box-sizing: border-box; display: inline-grid; place-items: center; min-width: 18px; height: 18px; padding: 0 4px; border-radius: 4px; border: 1px solid var(--divider);
+  background: transparent; font: inherit; font-size: var(--fs-11); font-weight: 500; line-height: 1; color: var(--quiet); white-space: nowrap;
+}
+.icon-btn {
+  position: relative; width: var(--control); height: var(--control); display: grid; place-items: center; border: 0; border-radius: var(--radius-control);
+  background: transparent; color: var(--ink); transition: background var(--dur-fast), transform var(--dur-fast);
+}
+.icon-btn:hover { background: var(--fill-2); color: var(--ink); }
+.icon-btn:active { transform: scale(0.94); }
+.icon-btn[aria-expanded="true"] { background: var(--fill-2); }
+/* The top bar's own buttons are quiet: 38px, a 20px icon in the third text colour. */
+.topbar .icon-btn { width: 38px; height: 38px; border-radius: 8px; color: var(--text-3); }
+.topbar .icon-btn svg { width: 20px; height: 20px; }
+.topbar .icon-btn:hover, .topbar .icon-btn[aria-expanded="true"] { background: var(--fill-3); color: var(--ink); }
+/* The sidebar's « at the top bar's start, by the sidebar's edge; it turns to » while the sidebar is closed. */
+.topbar .sidebar-toggle { margin-left: -28px; }
+.topbar .sidebar-toggle[aria-expanded="true"]:not(:hover) { background: none; color: var(--text-3); }
+.sidebar-toggle svg { transition: transform var(--dur-enter) var(--ease-enter); }
+.shell[data-sidebar="closed"] .sidebar-toggle svg { transform: rotate(180deg); transition: transform 260ms var(--ease-exit) 60ms; }
+.notif-dot { position: absolute; top: 7px; right: 7px; width: 7px; height: 7px; border-radius: 50%; background: var(--green); box-shadow: 0 0 0 2px var(--page); animation: pop-in var(--dur) var(--ease-spring); }
+.account-avatar { width: 28px; height: 28px; font-size: 11px; letter-spacing: 0.02em; overflow: hidden; }
+.topbar .account-trigger:hover, .topbar .account-trigger[aria-expanded="true"] { background: none; }
+.topbar .account-trigger:hover .account-avatar, .topbar .account-trigger[aria-expanded="true"] .account-avatar { box-shadow: 0 0 0 2px var(--fill-3); }
+/* Who's signed in, at the top of the account menu. */
+.account-face { width: 24px; height: 24px; font-size: 10px; letter-spacing: 0.02em; overflow: hidden; }
+.menu .menu-item:has(.account-face) { font-weight: 600; }
+.menu[data-sheet] .account-face { width: 40px; height: 40px; font-size: 14px; }
+
+.content { padding: 20px max(48px, env(safe-area-inset-right)) 56px 48px; display: flex; flex-direction: column; gap: 24px; width: 100%; animation: page-in var(--dur-slow) var(--ease-out); }
+/* A screen that fills the space under the top bar itself (team chat). */
+.content.content-flush { padding: 0; gap: 0; max-width: none; animation: none; }
+.mobile-tab-icon { position: relative; display: inline-grid; place-items: center; }
+
+/* Main navigation cross-fades between screens (React Router's viewTransition, see AppShell). */
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: var(--dur); animation-timing-function: ease-out; }
+.content[data-crossfade] { animation: none; }
+
+/*
+ * A computer: the page sits in a rounded panel set in from the window on the sidebar's grey, and the
+ * sidebar loses its line. The window still does the scrolling (AppShell keeps each screen's place by
+ * it, and pages read window.scrollY), so the panel's edge is drawn over the page rather than being a
+ * box of its own that scrolls: a fixed frame of the grey with a rounded opening, the page passing
+ * under it. The top bar takes the frame's width into its own height, so whatever sticks under it (by
+ * --topbar-height) stays clear of it, and the screens as tall as the window (by --page-top) end
+ * where the panel does.
+ */
+@media (min-width: 901px) {
+  :root { --panel-inset: 8px; --topbar-height: 68px; --page-top: calc(var(--topbar-height) + var(--demo-bar-height, 0px) + var(--panel-inset)); }
+  .shell { background: var(--ground); }
+  .sidebar { z-index: 17; border-right: 0; }
+  .main { margin: 0 var(--panel-inset) var(--panel-inset) 0; min-height: calc(100vh - var(--panel-inset)); background: var(--page); }
+  /* Inside the panel the top bar is the page's own color, solid: the page scrolls under it out of sight, with
+     no frosted glass for it to show through and no line under the bar once it has. */
+  .topbar { padding-top: calc(10px + var(--panel-inset)); background: var(--page); backdrop-filter: none; -webkit-backdrop-filter: none; }
+  .topbar[data-scrolled] { border-bottom-color: transparent; }
+  .shell::after {
+    content: ""; position: fixed; z-index: 16; inset: calc(var(--panel-inset) + var(--demo-bar-height, 0px)) var(--panel-inset) var(--panel-inset) var(--sidebar-width);
+    border-radius: 14px; box-shadow: 0 0 0 100vmax var(--ground); pointer-events: none;
+    transition: left var(--dur-enter) var(--ease-enter);
+  }
+  /* The opening follows the sidebar as it closes and opens, on the sidebar's own timing. */
+  .shell[data-sidebar="closed"]::after { transition: left 260ms var(--ease-exit) 60ms; }
+}
+
+/* Thin bar at the top while a screen downloads. */
+.route-progress { position: fixed; inset: 0 0 auto 0; height: 3px; z-index: 100; pointer-events: none; }
+.route-progress::before {
+  content: ""; display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--green), #6cbf3f); border-radius: 0 var(--radius-pill) var(--radius-pill) 0;
+  box-shadow: 0 0 8px rgba(59, 125, 35, 0.5); opacity: 0; transition: width 0.25s var(--ease-out), opacity 0.4s 0.15s;
+}
+.route-progress[data-active]::before { width: 82%; opacity: 1; transition: width 2.5s cubic-bezier(0.1, 0.6, 0.2, 1), opacity 0.1s; }
+
+/* In the top layer (components/ui/topLayer.ts), centered with margins so its entrance can move it. */
+.offline-banner {
+  position: fixed; inset: max(12px, env(safe-area-inset-top)) 0 auto; margin: 0 auto; width: max-content; max-width: calc(100vw - 32px); z-index: 90; display: flex; align-items: center; gap: 8px;
+  padding: 8px 14px; border: 0; border-radius: var(--radius-pill); background: var(--solid); color: var(--on-solid); font-size: var(--fs-13); font-weight: 600; box-shadow: var(--shadow-md); overflow: visible;
+  animation: pop-in var(--dur-enter) var(--ease-enter);
+}
+.offline-banner:not(:popover-open):not([data-fallback]) { display: none; }
+.offline-banner svg { flex: none; }
+@media (max-width: 600px) { .offline-banner { border-radius: var(--radius-card); } }
+
+/* ---------- Page header ---------- */
+.page-header { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+/* Its size and weight are components.css's (.page-title there); here, its place in the row. */
+.page-title { flex: 1 1 360px; min-width: 0; overflow-wrap: anywhere; }
+.page-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.page-meta { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: -12px; }
+.page-subtitle { margin: -14px 0 0; color: var(--text-3); font-size: var(--fs-14); }
+.back-link { position: relative; display: inline-flex; align-items: center; gap: 4px; align-self: flex-start; font-size: var(--fs-13); font-weight: 600; color: var(--text-2); margin-bottom: -12px; }
+/* On a touch screen (and on the crew's screens, see features.css) a 44px target, drawn around the link rather than added to it, so the link sits where it did. */
+.back-link::before { content: ""; position: absolute; inset: calc(50% - 22px) -12px calc(50% - 22px) -8px; display: none; }
+@media (pointer: coarse) { .back-link::before { display: block; } }
+.back-link:hover { color: var(--ink); }
+.back-link svg { transition: transform var(--dur-fast); }
+.back-link:hover svg { transform: translateX(-2px); }
+
+/* ---------- Layout helpers ---------- */
+.grid-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr)); gap: 16px; }
+.two-col { display: flex; flex-wrap: wrap; gap: 32px; align-items: flex-start; }
+.two-col > .wide { flex: 2 1 560px; min-width: 0; }
+.two-col > .narrow { flex: 1 1 320px; min-width: 0; }
+.stack { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; align-content: start; }
+.stack-sm { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; align-content: start; }
+.stack-lg { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; align-content: start; }
+.row { display: flex; align-items: center; gap: 8px; }
+.row-between { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.wrap { flex-wrap: wrap; }
+.order-last { order: 1; }
+.grow { flex: 1; min-width: 0; }
+.truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.muted { color: var(--text-3); }
+.small { font-size: var(--fs-12); }
+.text-sm { font-size: var(--fs-13); }
+.strong { font-weight: 700; }
+.nowrap { white-space: nowrap; }
+.ellipsis { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.tabular { font-variant-numeric: tabular-nums; }
+.text-danger { color: var(--danger); }
+.text-good { color: var(--green-dark); }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+.prose { line-height: 1.6; overflow-wrap: anywhere; }
+.prose img { max-width: 100%; height: auto; border-radius: var(--radius-control); }
+.prose iframe { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; margin: 0; border: 0; border-radius: var(--radius-control); background: #000; }
+.prose > iframe { margin: 0 0 0.8em; }
+.prose table { width: 100%; border-collapse: collapse; display: block; overflow-x: auto; }
+.prose td, .prose th { border: 1px solid var(--border); padding: 6px 8px; }
+.pre-wrap { white-space: pre-wrap; overflow-wrap: anywhere; }
+
+/* ---------- The shell's popovers: search, notifications, help (Menus.dc.html) ---------- */
+/*
+ * components.css gives them the menus' surface; here is what's the shell's own. Search: a 48px field
+ * with Esc, rows with their quiet second words on the same line and their keys on the right, and the
+ * keys at the foot. Notifications: a head with For you and Activity, rows on hairlines with a dot on
+ * what's new, a tone on the icon, the time on the right. Help: a question for an assistant, then
+ * links in a menu's rows.
+ */
+.palette-field { flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; }
+.palette .palette-esc { cursor: pointer; }
+.palette .palette-esc:hover { color: var(--ink); border-color: var(--border); }
+.palette-cancel { display: none; }
+.palette .palette-group { padding: 8px 8px 4px; }
+.palette .palette-item { min-height: 34px; padding: 0 8px; }
+.palette .p-text { flex: 1 1 auto; min-width: 0; display: flex; align-items: baseline; gap: 8px; overflow: hidden; white-space: nowrap; }
+.palette .p-title { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; font-weight: 500; }
+.palette .p-sub { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; font-size: var(--fs-13); font-weight: 400; color: var(--quiet); }
+/* The typed letters bold in ink; each group's count and a row's keys ("G then I") quiet. */
+.palette .p-title b { font-weight: 700; color: var(--ink); }
+.palette .p-sub b { font-weight: 600; color: var(--ink); }
+.palette .p-count { margin-left: 6px; font-weight: 500; }
+.palette .p-keys { flex: none; margin-left: auto; padding-left: 6px; font-size: var(--fs-12); color: var(--quiet); white-space: nowrap; }
+.palette-empty { padding: 22px 12px; text-align: center; font-size: var(--fs-13); color: var(--text-3); }
+.palette .palette-foot { gap: 6px; }
+.palette .palette-foot span + .kbd { margin-left: 8px; }
+
+.notif-head { flex: none; display: flex; align-items: center; gap: 8px; min-height: 42px; padding: 0 8px 0 14px; border-bottom: 1px solid var(--divider); }
+.notif-head h2 { flex: 1; min-width: 0; font-size: var(--fs-13); font-weight: 600; letter-spacing: normal; }
+.notif-back, .notif-mark-top, .notif-day, .sheet-grab, .sheet-title { display: none; }
+.notif-seg { padding: 2px; border-radius: 8px; }
+.notif-seg button { height: 24px; padding: 0 8px; border-radius: 6px; font-size: var(--fs-12); gap: 5px; }
+.notif-seg .badge { font-size: var(--fs-12); }
+.notif-panel .notice { display: grid; grid-template-columns: 28px minmax(0, 1fr) auto; align-items: start; gap: 10px; padding: 10px 12px 10px 18px; border-top: 0; border-bottom: 1px solid var(--row-divider); }
+.notif-item:last-child .notice { border-bottom: 0; }
+.notif-panel .notice .n-good { color: var(--green); }
+.notif-panel .notice .n-bad { color: var(--danger); }
+.notif-panel .notice .n-warn { color: var(--warning); }
+.n-main { display: grid; gap: 1px; min-width: 0; }
+.notif-panel .notice :is(.n-title, .n-body) { display: block; margin: 0; }
+.notif-panel .notice .n-summary { color: var(--ink); }
+.notif-panel .notice .n-time { margin: 1px 0 0; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.notif-mark { border: 0; background: none; padding: 0; font: inherit; font-weight: 600; color: var(--green); cursor: pointer; }
+.notif-mark:hover { color: var(--green-dark); text-decoration: underline; text-underline-offset: 2px; }
+.notif-mark-foot { flex: none; width: 100%; padding: 9px 14px; border-top: 1px solid var(--divider); font-size: var(--fs-12); text-align: left; }
+
+.panel.help-panel { width: min(300px, calc(100vw - 24px)); }
+.help-ask { display: grid; gap: 8px; padding: 12px; }
+.help-ask .input { height: 34px; font-size: var(--fs-13); }
+.help-ask-buttons { display: flex; gap: 6px; }
+.help-ask-buttons .btn { height: 26px; padding: 0 9px; border-radius: 6px; font-size: var(--fs-12); }
+.help-note { font-size: var(--fs-11); line-height: 1.35; color: var(--quiet); }
+.help-list { padding: 4px; border-top: 1px solid var(--divider); }
+.help-row {
+  display: flex; align-items: center; gap: 10px; min-height: 32px; padding: 6px 6px 6px 8px; border-radius: 6px; color: var(--ink);
+  font-size: var(--fs-13); font-weight: 500; line-height: 1.3; text-decoration: none;
+}
+.help-row:hover { background: var(--menu-hi); color: var(--ink); text-decoration: none; }
+.help-row > svg { width: 15px; height: 15px; color: var(--text-3); flex: none; }
+.help-row-text { flex: 1; min-width: 0; }
+.help-row-desc { display: block; margin-top: 1px; font-size: var(--fs-12); font-weight: 400; color: var(--text-3); }
+.help-row:has(.help-row-desc) { align-items: flex-start; }
+.help-row:has(.help-row-desc) > svg { margin-top: 1px; }
+.help-row-out { display: inline-flex; flex: none; align-self: center; color: var(--quiet); }
+.help-row-out svg { width: 14px; height: 14px; }
+.help-foot { margin: 0; padding: 9px 12px; border-top: 1px solid var(--divider); font-size: var(--fs-12); color: var(--text-3); }
+
+/* ---------- Mobile navigation (phones and small tablets) ---------- */
+.mobile-nav { display: none; }
+
+@media (max-width: 900px) {
+  :root { --topbar-height: 56px; }
+  .sidebar { display: none; }
+  .mobile-only { display: grid !important; }
+  .mobile-inline { display: inline !important; }
+  .hide-mobile { display: none !important; }
+  /* The phone kit's head: the business on the left, round 40px buttons on the right, a hairline once scrolled. */
+  .topbar {
+    gap: 8px; padding: 6px max(12px, env(safe-area-inset-right)) 6px max(16px, env(safe-area-inset-left)); border-bottom-color: transparent;
+    background: color-mix(in srgb, var(--page) 92%, transparent); transition: border-color var(--dur);
+  }
+  .topbar[data-scrolled] { border-bottom-color: var(--divider); }
+  /* An open chat conversation is a screen of its own with its own head and back button (Mobile-Team.dc.html): no business bar over it. Chat's height counts on this. */
+  .main:has(> .content-flush [data-view="channel"]) > .topbar { display: none; }
+  /* The same for a conversation open in Messages: its thread head has the back button. */
+  .main:has(> .content .messages-page[data-open]) > .topbar { display: none; }
+  .business { gap: 10px; }
+  .business-tile { font-size: var(--fs-11); } /* not a fixed width: that squeezed a wide logo onto the name */
+  .business-logo img { height: 22px; }
+  .business-name, select.business-name { font-size: var(--fs-16); font-weight: 700; letter-spacing: -0.01em; }
+  .search { display: none; }
+  .topbar .icon-btn { width: 40px; height: 40px; border-radius: var(--radius-pill); background: var(--fill-2); color: var(--ink); }
+  .topbar .icon-btn svg { width: 20px; height: 20px; }
+  .topbar .icon-btn:hover, .topbar .icon-btn[aria-expanded="true"] { background: var(--fill-3); }
+  .notif-dot { top: 7px; right: 8px; width: 8px; height: 8px; background: var(--danger-solid); box-shadow: 0 0 0 2px var(--fill-2); }
+  .topbar .account-trigger, .topbar .account-trigger:hover { background: none; }
+  .account-avatar { width: 36px; height: 36px; font-size: var(--fs-13); }
+  /* Clear of the bottom bar, the home indicator under it, and a notch when the phone is sideways. */
+  .content {
+    padding: 8px max(16px, env(safe-area-inset-right)) calc(var(--mobile-nav-height) + 28px + env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+    gap: 20px;
+  }
+  .page-title { flex-basis: 100%; }
+  .page-meta { margin-top: -10px; }
+  .page-subtitle { margin-top: -12px; }
+  .back-link { margin-bottom: -10px; }
+  /* Mtab.dc.html: five tabs, 24px icons over 10px words, the current one green, over the home indicator. */
+  .mobile-nav {
+    display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); position: fixed; inset: auto 0 0 0; height: calc(var(--mobile-nav-height) + env(safe-area-inset-bottom));
+    padding: 0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); background: color-mix(in srgb, var(--page) 94%, transparent); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+    border-top: 1px solid var(--divider); z-index: 20;
+  }
+  .mobile-nav a, .mobile-nav button {
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-width: 0; min-height: 44px; padding: 0 2px;
+    font-size: 10px; font-weight: 600; line-height: 1.2; white-space: nowrap; color: var(--quiet); border: 0; background: none; -webkit-tap-highlight-color: transparent; transition: color var(--dur-fast);
+  }
+  .mobile-nav svg { width: 24px; height: 24px; transition: transform var(--dur-fast); }
+  .mobile-nav a:active svg, .mobile-nav button:active svg { transform: scale(0.88); }
+  .mobile-nav a:hover, .mobile-nav button:hover { color: var(--text-2); }
+  .mobile-nav [aria-current="page"], .mobile-nav .active, .mobile-nav .active:hover { color: var(--green); }
+  /* Out of the way while the keyboard is up (AppShell's useTyping). */
+  .mobile-nav[data-typing] { display: none; }
+
+  /* Search fills the screen: a rounded field with Cancel beside it, then rows with a round icon. */
+  .palette .palette-input { gap: 12px; padding: max(10px, env(safe-area-inset-top)) 16px 10px; border-bottom: 0; }
+  .palette .palette-field { height: 40px; padding: 0 12px; border-radius: 12px; background: var(--fill-2); gap: 8px; }
+  .palette .palette-field svg { width: 17px; height: 17px; }
+  .palette .palette-input input { height: 40px; font-size: var(--fs-16); }
+  .palette .palette-esc { display: none; }
+  .palette-cancel { display: block; flex: none; border: 0; background: none; padding: 8px 2px; font: inherit; font-size: var(--fs-16); font-weight: 500; color: var(--green); }
+  .palette .palette-list { padding: 0 0 max(16px, env(safe-area-inset-bottom)); }
+  .palette .palette-group { padding: 18px 20px 6px; font-size: var(--fs-13); font-weight: 600; color: var(--text-3); }
+  .palette .palette-item { position: relative; min-height: 64px; padding: 12px 20px; gap: 12px; border-radius: 0; }
+  .palette .palette-item::after { content: ""; position: absolute; left: 72px; right: 0; bottom: 0; height: 1px; background: var(--row-divider); }
+  .palette .palette-item[aria-selected="true"] { background: none; }
+  .palette .palette-item:active { background: var(--fill-2); }
+  .palette .palette-item .p-icon, .palette .palette-item[aria-selected="true"] .p-icon { width: 40px; height: 40px; border-radius: var(--radius-pill); background: var(--fill-3); color: var(--text-2); }
+  .palette .palette-item .p-icon svg { width: 20px; height: 20px; }
+  .palette .p-text { display: grid; gap: 1px; white-space: nowrap; }
+  .palette .p-title { font-size: var(--fs-16); font-weight: 600; }
+  .palette .p-sub { font-size: 15px; color: var(--text-2); }
+  .palette .p-keys { display: none; }
+
+  /* Notifications is a screen of its own, over the page and under nothing but the tab bar. */
+  .topbar .notif-panel {
+    inset: 0 0 calc(var(--mobile-nav-height) + env(safe-area-inset-bottom)) 0; width: 100%; height: auto; max-width: none; max-height: none;
+    border: 0; border-radius: 0; background: var(--page); box-shadow: none; transform: translateX(24px);
+  }
+  .topbar .notif-panel:popover-open { transform: none; }
+  @starting-style { .topbar .notif-panel:popover-open { opacity: 0; transform: translateX(24px); } }
+  .notif-head {
+    display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; grid-template-areas: "back . mark" "title title title" "seg seg seg"; align-items: center; gap: 0;
+    padding: max(8px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) 6px max(16px, env(safe-area-inset-left)); border-bottom: 0;
+  }
+  .notif-back { grid-area: back; display: grid; place-items: center; width: 40px; height: 40px; padding: 0; border: 0; border-radius: var(--radius-pill); background: var(--fill-2); color: var(--ink); }
+  .notif-back svg { width: 20px; height: 20px; }
+  .notif-head h2 { grid-area: title; margin-top: 6px; font-size: var(--fs-30); font-weight: 700; letter-spacing: -0.025em; line-height: 1.15; }
+  .notif-mark-top { grid-area: mark; display: block; padding: 10px 0; font-size: 15px; }
+  .notif-mark-foot { display: none; }
+  .notif-seg { grid-area: seg; display: flex; margin-top: 12px; padding: 3px; border-radius: 11px; }
+  .notif-seg button { flex: 1; height: 34px; border-radius: 8px; font-size: var(--fs-14); }
+  .notif-day { display: block; padding: 18px 20px 6px; font-size: var(--fs-13); font-weight: 600; color: var(--text-3); }
+  .notif-panel .notice { position: relative; grid-template-columns: 40px minmax(0, 1fr) auto; gap: 12px; padding: 12px 20px; border-bottom: 0; }
+  .notif-panel .notice::after { content: ""; position: absolute; left: 72px; right: 0; bottom: 0; height: 1px; background: var(--row-divider); }
+  .notif-panel .notice[data-unread]::before { left: 6px; top: 26px; width: 8px; height: 8px; }
+  .notif-panel .notice .n-icon { width: 40px; height: 40px; }
+  .notif-panel .notice .n-icon svg { width: 18px; height: 18px; }
+  .notif-panel .notice .n-title { font-size: var(--fs-16); }
+  .notif-panel .notice .n-body { font-size: 15px; color: var(--text-2); }
+  .notif-panel .notice .n-summary { color: var(--ink); }
+  .notif-panel .notice .n-time { padding-top: 2px; font-size: var(--fs-13); color: var(--text-3); }
+
+  /* Help is a sheet up from the bottom, like a menu's. */
+  .topbar .help-panel {
+    inset: auto 0 0 0; width: 100%; max-width: none; max-height: min(88dvh, calc(100dvh - 40px)); padding-bottom: calc(10px + env(safe-area-inset-bottom));
+    border: 0; border-radius: 24px 24px 0 0; background: var(--m-sheet); box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.25); overflow-y: auto; opacity: 1; transform: translateY(100%);
+    transition-duration: var(--dur-exit);
+  }
+  .topbar .help-panel:popover-open { transform: none; transition-duration: var(--dur-enter); }
+  @starting-style { .topbar .help-panel:popover-open { opacity: 1; transform: translateY(100%); } }
+  .topbar .help-panel::backdrop {
+    background: var(--scrim); opacity: 0;
+    transition-property: opacity, overlay, display; transition-duration: var(--dur-exit); transition-timing-function: var(--ease-exit); transition-behavior: allow-discrete;
+  }
+  .topbar .help-panel:popover-open::backdrop { opacity: 1; transition-duration: var(--dur-enter); transition-timing-function: var(--ease-enter); }
+  @starting-style { .topbar .help-panel:popover-open::backdrop { opacity: 0; } }
+  .help-panel .sheet-grab { display: block; }
+  .help-panel .sheet-title { display: block; padding: 0 20px 4px; font-size: 17px; font-weight: 600; letter-spacing: normal; }
+  .help-ask { padding: 8px 16px 16px; gap: 10px; }
+  .help-ask .input { height: 44px; font-size: var(--fs-16); }
+  .help-ask-buttons .btn { height: 44px; border-radius: 12px; font-size: var(--fs-14); }
+  .help-note { font-size: var(--fs-13); }
+  .help-list { padding: 6px 0; }
+  .help-row { min-height: 52px; padding: 6px 20px; gap: 14px; border-radius: 0; font-size: var(--fs-16); }
+  .help-row:hover { background: none; }
+  .help-row:active { background: var(--fill-2); }
+  .help-row > svg { width: 21px; height: 21px; }
+  .help-row-desc { font-size: var(--fs-13); }
+  .help-row-out svg { width: 17px; height: 17px; }
+  .help-foot { padding: 12px 20px; font-size: var(--fs-14); }
+}
+
+/* A count over a tab's icon: red for mentions, green for offers waiting; a dot for something new. */
+.tab-count {
+  position: absolute; top: -4px; left: calc(50% + 6px); display: grid; place-items: center; min-width: 17px; height: 17px; padding: 0 4px; border-radius: var(--radius-pill);
+  background: var(--danger-solid); color: #fff; font-size: 10px; font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; box-shadow: 0 0 0 2px var(--page);
+}
+.tab-count-green { background: var(--green-solid); }
+.tab-dot { position: absolute; top: -1px; left: calc(50% + 7px); width: 8px; height: 8px; border-radius: 50%; background: var(--green); box-shadow: 0 0 0 2px var(--page); }
+
+/*
+ * The phone's More tab (Mobile-Sheets.dc.html): a bottom sheet with a handle, the things to start
+ * three to a row, then every section under its group's name, with quiet counts and chevrons. A modal
+ * dialog that slides up and back down; dragging the handle follows the finger.
+ */
+.more-sheet {
+  position: fixed; inset: auto 0 0 0; margin: 0; width: 100%; max-width: none; max-height: min(88dvh, calc(100dvh - 40px)); padding: 0 0 calc(12px + env(safe-area-inset-bottom));
+  border: 0; border-radius: 24px 24px 0 0; background: var(--m-sheet); color: var(--ink); box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.25); overflow-y: auto; overscroll-behavior: contain;
+  transform: translateY(100%); transition-property: transform, overlay, display; transition-duration: var(--dur-exit); transition-timing-function: var(--ease-exit); transition-behavior: allow-discrete;
+}
+.more-sheet[open] { transform: none; transition-duration: var(--dur-enter); transition-timing-function: var(--ease-enter); }
+@starting-style { .more-sheet[open] { transform: translateY(100%); } }
+.more-sheet[data-dragging] { transition: none; }
+.more-sheet:focus { outline: none; }
+.more-sheet::backdrop {
+  background: var(--scrim); opacity: 0;
+  transition-property: opacity, overlay, display; transition-duration: var(--dur-exit); transition-timing-function: var(--ease-exit); transition-behavior: allow-discrete;
+}
+.more-sheet[open]::backdrop { opacity: 1; transition-duration: var(--dur-enter); transition-timing-function: var(--ease-enter); }
+@starting-style { .more-sheet[open]::backdrop { opacity: 0; } }
+.sheet-grab { position: sticky; top: 0; z-index: 1; padding: 8px 0 10px; background: var(--m-sheet); touch-action: none; cursor: grab; }
+.sheet-grab::before { content: ""; display: block; width: 38px; height: 5px; margin: 0 auto; border-radius: var(--radius-pill); background: var(--border-strong); }
+.more-sheet .sheet-grab { display: block; }
+.more-label { margin: 0; padding: 6px 20px 4px; font-size: var(--fs-13); font-weight: 600; letter-spacing: normal; color: var(--text-3); }
+.more-tiles { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; padding: 2px 16px 0; }
+/* Three to a row; a last row of one or two tiles shares the width instead of leaving a gap. */
+.more-tiles > .more-tile { grid-column: span 2; }
+.more-tiles > .more-tile:nth-last-child(2):nth-child(3n + 1), .more-tiles > .more-tile:last-child:nth-child(3n + 2) { grid-column: span 3; }
+.more-tiles > .more-tile:last-child:nth-child(3n + 1) { grid-column: span 6; flex-direction: row; gap: 10px; height: 56px; }
+.more-tile {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; height: 76px; padding: 0 6px; border: 0; border-radius: 14px;
+  background: var(--fill-2); color: var(--ink); font: inherit; font-size: var(--fs-12); font-weight: 600; line-height: 1.2; text-align: center; -webkit-tap-highlight-color: transparent; transition: background var(--dur-fast), transform var(--dur-fast);
+}
+.more-tile svg { width: 21px; height: 21px; color: var(--stage, var(--green)); }
+.more-tile:active { background: var(--fill-3); transform: scale(0.97); }
+.more-group { margin-top: 6px; }
+section + .more-group { margin-top: 14px; }
+.more-item {
+  display: flex; align-items: center; gap: 14px; width: 100%; min-height: 52px; padding: 0 20px; border: 0; background: none; color: var(--ink);
+  font: inherit; font-size: var(--fs-16); font-weight: 500; text-align: left; text-decoration: none; -webkit-tap-highlight-color: transparent;
+}
+.more-item:hover { color: var(--ink); text-decoration: none; }
+.more-item:active { background: var(--fill-2); }
+.more-item > svg:first-child { width: 21px; height: 21px; color: var(--text-3); }
+.more-item.active > svg:first-child { color: var(--green); }
+.more-item.active .more-text { font-weight: 600; }
+.more-text { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.more-end { display: flex; align-items: center; gap: 6px; margin-left: auto; font-size: var(--fs-14); color: var(--quiet); }
+.more-end svg { width: 17px; height: 17px; color: var(--quiet); }
+.more-end .nav-count { font-size: var(--fs-14); font-weight: 400; }
+.more-end .nav-count-alert { font-weight: 600; }
+.more-end .nav-dot { margin: 0 2px; }
+.more-foot::before { content: ""; display: block; height: 1px; margin: 6px 20px; background: var(--divider); }
+
+@media print {
+  .sidebar, .topbar, .mobile-nav, .more-sheet, .no-print, .route-progress, .toaster { display: none !important; }
+  .content { padding: 0; max-width: none; animation: none; }
+  .shell::after { display: none; }
+  .shell, .main { margin: 0; background: none; }
+  .card { box-shadow: none !important; break-inside: avoid; }
+  body { background: #fff; }
+}
+
+/*
+ * Reduce Motion calms things rather than freezing them, as on Apple's devices: fades stay, movement
+ * goes. What slid or popped in fades in place (dialogs, menus, panels and the palette say so in
+ * components.css), the selection highlight jumps instead of sliding, spinners turn slowly, and
+ * skeletons hold still. The !important is for the stylesheets that load after this one.
+ */
+@media (prefers-reduced-motion: reduce) {
+  @keyframes page-in { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes pop-in { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes slide-up { from { opacity: 0; } to { opacity: 1; } }
+  * { scroll-behavior: auto !important; }
+  /* Nothing shrinks as it's pressed or lifts as it's hovered. */
+  :is(button, a, label, summary, [role="button"], [role="tab"]):active, .mobile-nav :active svg, .app-tile:active .app-icon, .more-tile:active,
+  .card-link:hover, .stat-button:hover, .thumb:hover img, .back-link:hover svg, .crumb:hover > svg,
+  .deal:hover, .category-card:hover, .guide-card:hover, .hub-actions button:hover { transform: none !important; }
+  /* Create's x and the current page's pill change at once; a count doesn't pop. */
+  .nav-create-dot, .nav-create-dot svg, .nav-pill[data-moving] { transition: none; }
+  /* The sidebar opens and closes at once. */
+  .sidebar, .sidebar :is(.nav-text, .brand-name, .nav-label, .nav-count, .nav-dot), .nav-label::after, .sidebar-toggle svg { transition: none !important; }
+  @keyframes count-pop { to { transform: none; } }
+  .switch::after { transition-duration: 1ms; }
+  /* The sheets fade in and out where they are. */
+  .more-sheet, .more-sheet[open], .topbar .help-panel, .topbar .notif-panel { transform: none !important; }
+  .more-sheet { opacity: 0; transition-property: opacity, overlay, display; }
+  .more-sheet[open] { opacity: 1; }
+  @starting-style { .more-sheet[open] { opacity: 0; } }
+  .topbar .help-panel { opacity: 0; }
+  .topbar .help-panel:popover-open { opacity: 1; }
+  @starting-style { .topbar .help-panel:popover-open { opacity: 0; } }
+  .spinner { animation-duration: 1.6s !important; }
+  .skeleton { animation: none !important; background: var(--fill-2) !important; }
+  /* Screens and the theme still cross-fade, briefly; nothing moves or resizes on the way. */
+  ::view-transition-group(*) { animation: none !important; }
+  ::view-transition-old(*), ::view-transition-new(*) { animation-duration: 150ms !important; }
+}
+
+/* Reduce Transparency: solid bars, and nothing blurred behind a dialog. */
+@media (prefers-reduced-transparency: reduce) {
+  .topbar, .mobile-nav { background: var(--page); backdrop-filter: none; -webkit-backdrop-filter: none; }
+  /* :root to outrank components.css, which loads after this file. */
+  :root .dialog::backdrop, :root .dialog-ghost-backdrop { backdrop-filter: none; }
+}

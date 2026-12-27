@@ -1,0 +1,98 @@
+/* The classes the free tools bring with them, in FieldDeal's colours so they follow its light and dark mode. */
+.suite-tool { container-type: inline-size; min-width: 0; color: var(--color-text-strong-950); }
+.suite-tool :is(h2, h3) { text-wrap: balance; }
+.suite-tool .sticky:is(aside) { top: 1rem; }
+.ea-library-hero h1 { margin-bottom: 4px; font-size: 1rem; font-weight: 600; }
+.ea-library-hero p { color: var(--color-text-sub-600); font-size: .875rem; }
+.ea-tool-layout { display: grid; gap: 16px; }
+.ea-tool-layout-pair { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
+.ea-tool-panel { display: grid; gap: 12px; min-width: 0; padding: 20px; border: 1px solid var(--color-stroke-soft-200); border-radius: 12px; background: var(--color-bg-white-0); }
+.ea-panel-title { font-size: 1rem; font-weight: 600; line-height: 1.3; }
+.ea-action, .ea-primary, .ea-secondary { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 40px; padding: 8px 14px; border: 1px solid var(--color-stroke-soft-200); border-radius: 10px; font-size: .875rem; font-weight: 500; text-decoration: none; cursor: pointer; transition: background .2s, border-color .2s; }
+.ea-action-primary, .ea-primary, .suite-tool :is(button[type="submit"], button:not([type])) { background: var(--color-primary-base); border-color: var(--color-primary-base); color: var(--color-static-white); }
+.ea-action-primary:hover, .ea-primary:hover, .suite-tool :is(button[type="submit"], button:not([type])):hover { background: var(--color-primary-darker); }
+.ea-action-secondary, .ea-secondary { background: var(--color-bg-white-0); color: var(--color-text-strong-950); }
+.ea-action-secondary:hover, .ea-secondary:hover { background: var(--color-bg-weak-50); }
+.suite-tool button:disabled { opacity: .5; cursor: not-allowed; }
+.suite-tool :is(a, button, input, select, textarea, summary):focus-visible { outline: 2px solid var(--color-primary-base); outline-offset: 2px; }
+.ea-field, .suite-tool :is(input[type="number"], input[type="file"]) { width: 100%; min-height: 40px; padding: 8px 12px; border: 1px solid var(--color-stroke-soft-200); border-radius: 10px; background: var(--color-bg-white-0); color: var(--color-text-strong-950); font-size: .875rem; }
+@media (max-width: 700px) { .ea-tool-layout-pair { grid-template-columns: minmax(0, 1fr); } }
+
+.ea-report-actions, .ea-report-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.ea-report-preview {
+  width: min(94vw, 860px); max-width: none; max-height: 90dvh; overflow: auto;
+  padding: 0; border: 1px solid #dce3db; border-radius: 14px; background: white; color: #172c25;
+}
+.ea-report-preview::backdrop { background: rgb(17 37 29 / .58); }
+.ea-report-controls { position: sticky; top: 0; padding: 12px 18px; border-bottom: 1px solid #dce3db; background: #f8f9f4; }
+.ea-report-document { padding: clamp(16px, 4vw, 34px); overflow-wrap: anywhere; }
+.ea-report-document header { margin-bottom: 17px; }
+.ea-report-document header p { margin: 5px 0; }
+.ea-report-document .ea-report-brand { color: #315645; font-size: .79rem; font-weight: 700; }
+.ea-report-document h1 { margin: 0; font-size: clamp(1.35rem, 4vw, 1.95rem); font-weight: 760; line-height: 1.18; }
+.ea-report-summary { font-weight: 700; }
+.ea-report-document table { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: .88rem; }
+.ea-report-document th, .ea-report-document td { text-align: left; vertical-align: top; padding: 6px 8px; border-bottom: 1px solid #dce3db; white-space: pre-wrap; }
+.ea-report-document th { background: #edf1e8; font-weight: 700; }
+.ea-report-records { list-style: decimal; padding-left: 1.55rem; margin-block: 0; }
+.ea-report-records > li { padding: 9px 0; border-bottom: 1px solid #dce3db; }
+.ea-report-records dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(150px,100%),1fr)); gap: 6px 12px; }
+.ea-report-records dt { font-weight: 700; font-size: .78rem; }
+.ea-report-records dd { white-space: pre-wrap; font-size: .85rem; }
+.ea-report-note { margin-top: 12px; color: #405447; font-size: .85rem; }
+.ea-report-compact > table th:first-child { width: 30%; }
+.ea-report-compact > table th:nth-child(2) { width: 28%; }
+.ea-report-appendix { margin-top: 24px; }
+.ea-report-appendix h2 { font-size: 1.3rem; font-weight: 700; }
+.ea-report-appendix table { margin-top: 10px; }
+@media print {
+  .ea-report-appendix { break-before: page; margin-top: 0; }
+  html:has(.ea-report-preview[open]), body:has(> .ea-report-preview[open]) { background: white !important; }
+  body:has(> .ea-report-preview[open]) > :not(.ea-report-preview[open]) { display: none !important; }
+  .ea-report-preview[open] {
+    position: static; inset: auto; margin: 0; width: auto; max-width: none; height: auto; max-height: none;
+    overflow: visible; border: 0; border-radius: 0; background: #fff; color: #192b23;
+  }
+  .ea-report-preview::backdrop, .ea-report-controls { display: none !important; }
+  .ea-report-document { padding: 0; font-size: 10pt; }
+  .ea-report-document h1 { font-size: 20pt; }
+  .ea-report-document table { font-size: 9pt; }
+  .ea-report-document thead { display: table-header-group; }
+  .ea-report-document tr, .ea-report-records > li { break-inside: avoid; }
+}
+
+@media print {
+  body:has(.tool-print-report):not(:has(.ea-report-preview[open])) {
+    background: white;
+  }
+
+  body:has(.tool-print-report):not(:has(.ea-report-preview[open])) *:not(:has(.tool-print-report)):not(.tool-print-report):not(.tool-print-report *) {
+    display: none !important;
+  }
+
+  .tool-print-report {
+    border: 0;
+    margin: 0;
+    padding: 0;
+  }
+
+  .tool-print-report .overflow-x-auto {
+    overflow: visible;
+  }
+
+  .tool-print-report td, .tool-print-report th {
+    overflow-wrap: anywhere;
+  }
+
+  .tool-print-report tr {
+    break-inside: avoid;
+  }
+}
+
+/* The website report: the same page, without the big banner it has on its own site. */
+.suite-report .site-check h1 { max-width: none; margin: 0 0 8px; font-size: 1.5rem; line-height: 1.25; font-weight: 600; letter-spacing: -.01em; }
+.suite-report .audit-intro { padding: 24px; border-radius: 16px; }
+.suite-report .audit-intro form button { color: var(--color-static-white); }
+.suite-report .audit-modes button { min-height: 0; padding: 4px 8px; background: none; color: var(--color-primary-base); }
+.suite-report .audit-modes button:hover { background: none; text-decoration: underline; }
+.suite-report .site-check .audit-summary h2 { font-size: 1.375rem; }

@@ -1,0 +1,127 @@
+/*
+ * "Add items" on the iPad (VisitPicks), as the Trade-Roofing-iPad-Visit board draws it: a line of how
+ * the tiles work, a filled search, the kinds of work as chips (solid ink on the one chosen), and
+ * small tiles three across, each a drawing of the item in a rounded well, its name and price. A tile
+ * added or changed since the range is ringed in ink with a dark count; one already on says "In" on
+ * a light chip. Every tile is one button, sized for a finger. The drawings (pictures.ts) take their
+ * colors from the --pk tokens here, which dark mode changes.
+ */
+.picks { display: grid; gap: 12px; align-content: start; }
+.note { margin: 0; font-size: var(--fs-14); line-height: 1.45; color: var(--text-3); }
+.caption { margin: 2px 4px 0; font-size: var(--fs-13); font-weight: 600; color: var(--text-3); }
+
+.search { position: relative; }
+.searchIcon { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); display: grid; color: var(--quiet); pointer-events: none; }
+/* 16px and up keeps iPad Safari from zooming in when it's tapped. */
+.picks .searchInput {
+  width: 100%; height: 46px; padding: 0 14px 0 40px; border: 0; border-radius: 12px; background: var(--m-card); box-shadow: none; font-size: var(--fs-16);
+}
+.picks .searchInput:focus { box-shadow: inset 0 0 0 2px var(--brand-text, var(--green)); }
+
+.groups { display: flex; flex-wrap: nowrap; gap: 8px; overflow-x: auto; scrollbar-width: none; margin: 0 -20px; padding: 2px 20px 4px; }
+.groups::-webkit-scrollbar { display: none; }
+.group {
+  position: relative; flex: none; height: 38px; padding: 0 15px; display: inline-flex; align-items: center; gap: 7px;
+  border: 0; border-radius: var(--radius-pill); background: var(--m-card);
+  font: inherit; font-size: var(--fs-15); font-weight: 600; color: var(--text-2); white-space: nowrap; cursor: pointer; touch-action: manipulation;
+  transition: background var(--dur-fast), color var(--dur-fast);
+}
+.group::after { content: ""; position: absolute; inset: -3px 0; }
+.group:hover { color: var(--ink); }
+.group[aria-pressed="true"] { background: var(--solid); color: var(--on-solid); }
+.groupCount { font-size: var(--fs-13); font-weight: 600; color: var(--brand-text, var(--green)); font-variant-numeric: tabular-nums; }
+.group[aria-pressed="true"] .groupCount { color: inherit; opacity: 0.7; }
+
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(124px, 1fr)); gap: 8px; }
+.hint { margin: 0; font-size: var(--fs-14); line-height: 1.45; color: var(--text-3); }
+
+/* ---------- A tile: one button ---------- */
+.tile {
+  display: grid; grid-template-rows: auto auto 1fr; align-content: start; gap: 2px; min-width: 0; padding: 6px 6px 10px;
+  border: 1px solid var(--border); border-radius: 12px; background: var(--m-card);
+  font: inherit; color: var(--ink); text-align: left; cursor: pointer; touch-action: manipulation;
+  -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
+  transition: border-color var(--dur-fast), box-shadow var(--dur-fast), transform var(--dur-fast);
+}
+.tile:hover:not(:disabled) { border-color: var(--border-strong); }
+.tile:active:not(:disabled) { transform: scale(0.97); }
+.tile:disabled { cursor: progress; }
+.tile[data-state="new"] { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
+.pic {
+  position: relative; display: block; width: 100%; aspect-ratio: 16 / 10; overflow: hidden; margin-bottom: 6px;
+  border-radius: 8px; background: var(--pk-bg);
+}
+/* The business's own picture of it, cropped to fill the well. */
+.photo { display: block; width: 100%; height: 100%; object-fit: cover; -webkit-user-drag: none; }
+.badge {
+  position: absolute; top: 5px; right: 5px; min-width: 24px; height: 24px; padding: 0 7px;
+  display: grid; place-items: center; border-radius: var(--radius-pill);
+  font-size: var(--fs-12); font-weight: 700; font-variant-numeric: tabular-nums;
+}
+.badge[data-state="new"] { background: var(--solid); color: var(--on-solid); box-shadow: 0 0 0 2px var(--m-card); }
+.badge[data-state="in"] { background: color-mix(in srgb, var(--m-card) 70%, var(--track)); color: var(--text-2); font-weight: 600; }
+.name { padding: 0 4px; font-size: var(--fs-14); font-weight: 600; line-height: 1.25; text-wrap: balance; overflow-wrap: anywhere; }
+.price { padding: 0 4px; font-size: var(--fs-13); color: var(--text-3); font-variant-numeric: tabular-nums; }
+
+/* ---------- The drawings ---------- */
+.picture {
+  --pk-line: #24414c; --pk-text: #24414c; --pk-ground: #b9b6ad;
+  --pk-roof: #6f7d83; --pk-roof-2: #98a4a9; --pk-roof-3: #4c5a60; --pk-roof-line: #56646a;
+  --pk-metal: #cfd7da; --pk-metal-2: #eef1f2; --pk-dark: #34444b; --pk-dark-2: #4b5c63; --pk-white: #fbfbf9;
+  --pk-wood: #dcbb88; --pk-grain: #b48f58; --pk-rot: #6b4a2a; --pk-glass: #a9d0e6;
+  --pk-brick: #b45a3c; --pk-brick-2: #8f4630; --pk-brick-3: #c9765a; --pk-mortar: #e3c2b1;
+  --pk-hi: #d98a3a; --pk-wall: #ebe7dd; --pk-siding: #d3cec1; --pk-solar: #2f5d8a; --pk-solar-line: #8fb4d6;
+  --pk-dump: #47708f; --pk-dump-2: #375a75; --pk-spark: #e3a21a;
+  display: block; width: 100%; height: 100%; transition: transform var(--dur-fast);
+}
+.pic { --pk-bg: #edf1f2; }
+:global(.dark) .pic { --pk-bg: var(--fill-3); }
+:global(.dark) .picture {
+  --pk-line: #141c20; --pk-text: var(--text-2); --pk-ground: var(--border-strong);
+  --pk-white: #dfe2df; --pk-wall: #c9c4b8; --pk-metal: #b9c3c7; --pk-metal-2: #d3d9db; --pk-siding: #aba699;
+}
+.picture :global(.o) { stroke: var(--pk-line); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.picture :global(.rf) { fill: var(--pk-roof); }
+.picture :global(.rf2) { fill: var(--pk-roof-2); }
+.picture :global(.rf3) { fill: var(--pk-roof-3); }
+.picture :global(.rl) { fill: none; stroke: var(--pk-roof-line); stroke-width: 1.6; stroke-linecap: round; }
+.picture :global(.mt) { fill: var(--pk-metal); }
+.picture :global(.mt2) { fill: var(--pk-metal-2); }
+.picture :global(.dk) { fill: var(--pk-dark); }
+.picture :global(.dk2) { fill: var(--pk-dark-2); }
+.picture :global(.wh) { fill: var(--pk-white); }
+.picture :global(.wd) { fill: var(--pk-wood); }
+.picture :global(.wg) { fill: none; stroke: var(--pk-grain); stroke-width: 1.5; stroke-linecap: round; }
+.picture :global(.rot) { fill: var(--pk-rot); }
+.picture :global(.crack) { fill: none; stroke: #3a2614; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.picture :global(.gl) { fill: var(--pk-glass); }
+.picture :global(.glare) { fill: none; stroke: #fff; stroke-opacity: 0.75; stroke-width: 3; stroke-linecap: round; }
+.picture :global(.faint) { stroke-opacity: 0.35; }
+.picture :global(.br) { fill: var(--pk-brick); }
+.picture :global(.br2) { fill: var(--pk-brick-2); }
+.picture :global(.br3) { fill: var(--pk-brick-3); }
+.picture :global(.mo) { fill: none; stroke: var(--pk-mortar); stroke-width: 1.3; }
+.picture :global(.hi) { fill: var(--pk-hi); }
+.picture :global(.wall) { fill: var(--pk-wall); }
+.picture :global(.sl) { fill: none; stroke: var(--pk-siding); stroke-width: 1.5; }
+.picture :global(.sol) { fill: var(--pk-solar); }
+.picture :global(.soll) { fill: none; stroke: var(--pk-solar-line); stroke-width: 1.4; }
+.picture :global(.dump) { fill: var(--pk-dump); }
+.picture :global(.dump2) { fill: var(--pk-dump-2); }
+.picture :global(.ln) { fill: none; stroke: var(--pk-line); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.picture :global(.dl) { fill: none; stroke: var(--pk-line); stroke-width: 1.5; stroke-linecap: round; opacity: 0.5; }
+.picture :global(.ml) { fill: none; stroke: var(--pk-metal); stroke-width: 1.4; opacity: 0.55; }
+.picture :global(.slot) { fill: none; stroke: var(--pk-metal); stroke-width: 2; stroke-linecap: round; }
+.picture :global(.mesh) { fill: none; stroke: var(--pk-line); stroke-width: 1; opacity: 0.45; }
+.picture :global(.arw) { fill: none; stroke: var(--green); stroke-width: 3.2; stroke-linecap: round; stroke-linejoin: round; }
+.picture :global(.lad) { fill: none; stroke: var(--pk-hi); stroke-width: 2.6; stroke-linecap: round; }
+.picture :global(.handle) { fill: none; stroke: var(--pk-grain); stroke-width: 4.5; stroke-linecap: round; }
+.picture :global(.spark) { fill: var(--pk-spark); }
+.picture :global(.gnd) { fill: none; stroke: var(--pk-ground); stroke-width: 2; }
+.picture :global(.stamp) { fill: none; stroke: var(--green); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.picture text { font: 800 10px var(--font); fill: var(--pk-text); }
+
+@media (prefers-reduced-motion: reduce) {
+  .picture, .photo, .tile, .group { transition: none; }
+  .tile:active:not(:disabled) { transform: none; }
+}

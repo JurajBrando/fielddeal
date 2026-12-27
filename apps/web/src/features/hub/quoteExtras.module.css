@@ -1,0 +1,18 @@
+/* A quote's extras in the Client Hub (QuoteExtras.tsx): picking a time, the finished picture, paying over time. */
+.card { display: grid; gap: 14px; padding: 22px; border-radius: 18px; background: var(--m-card, #fff); }
+.title { display: flex; align-items: center; gap: 8px; margin: 0; font-size: var(--fs-18); font-weight: 700; letter-spacing: -0.01em; line-height: 1.3; }
+.title svg { flex: none; color: var(--brand-text, var(--brand)); }
+.when { margin: 0; font-size: var(--fs-22); font-weight: 700; letter-spacing: -0.02em; line-height: 1.25; }
+.text, .note, .terms { margin: 0; }
+.text { font-size: var(--fs-15); color: var(--text-2); }
+.note { font-size: var(--fs-13); color: var(--text-3); }
+.terms { white-space: pre-wrap; padding: 12px 14px; border-radius: 12px; background: var(--fill-2); font-size: var(--fs-14); color: var(--text-2); }
+.compare { position: relative; overflow: hidden; border-radius: 14px; background: var(--fill-2); }
+.compare img { display: block; width: 100%; height: auto; }
+.compare .before { position: absolute; inset: 0; height: 100%; object-fit: cover; clip-path: inset(0 calc(100% - var(--at)) 0 0); }
+.compare::after { content: ""; position: absolute; inset: 0 auto 0 var(--at); width: 3px; margin-left: -1.5px; background: #fff; box-shadow: 0 0 6px rgb(0 0 0 / 0.4); pointer-events: none; }
+.compare input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: ew-resize; }
+.compare:focus-within { outline: 3px solid var(--brand); outline-offset: 2px; }
+.tagLeft, .tagRight { position: absolute; top: 10px; padding: 4px 10px; border-radius: 999px; background: rgb(0 0 0 / 0.62); color: #fff; font-size: var(--fs-12); font-weight: 600; }
+.tagLeft { left: 10px; }
+.tagRight { right: 10px; }

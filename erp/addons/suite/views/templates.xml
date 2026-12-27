@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="layout" inherit_id="web.layout">
+        <xpath expr="//head/title" position="attributes"><attribute name="t-esc">title if title and title != 'Odoo' else request.env['ir.config_parameter'].sudo().get_param('web.web_app_name', 'ERP')</attribute></xpath>
+        <xpath expr="//head/link[@rel='shortcut icon']" position="attributes"><attribute name="t-att-href">'/suite/static/img/favicon.png'</attribute><attribute name="type">image/png</attribute></xpath>
+    </template>
+    <template id="webclient" inherit_id="web.webclient_bootstrap">
+        <xpath expr="//link[@rel='apple-touch-icon']" position="attributes"><attribute name="href">/suite/static/img/icon.png</attribute></xpath>
+    </template>
+    <template id="login_layout" inherit_id="web.login_layout">
+        <xpath expr="//div[hasclass('card-body')]//img" position="attributes"><attribute name="t-attf-src">/suite/static/img/icon.png</attribute><attribute name="style">height:64px;border-radius:12px</attribute></xpath>
+        <xpath expr="//div[hasclass('border-top')]/a[last()]" position="replace"><span class="text-muted"><t t-esc="request.env['ir.config_parameter'].sudo().get_param('web.web_app_name', 'ERP')"/>, based on Odoo Community</span></xpath>
+    </template>
+    <template id="brand_promotion" inherit_id="web.brand_promotion">
+        <xpath expr="//div[hasclass('o_brand_promotion')]" position="replace"><div class="o_brand_promotion"><t t-esc="request.env['ir.config_parameter'].sudo().get_param('web.web_app_name', 'ERP')"/>, based on Odoo Community</div></xpath>
+    </template>
+    <template id="portal_sidebar" inherit_id="portal.portal_record_sidebar">
+        <xpath expr="//div[hasclass('text-muted')]" position="replace"/>
+    </template>
+    <template id="login" inherit_id="web.login">
+        <xpath expr="//form" position="before">
+            <p t-if="request.params.get('suite') == 'expired'" class="alert alert-warning" role="status">That sign-in link has run out. Go back and click ERP again, or sign in here.</p>
+        </xpath>
+    </template>
+</odoo>

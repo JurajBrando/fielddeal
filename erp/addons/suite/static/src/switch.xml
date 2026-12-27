@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="suite.Switch">
+        <nav class="o_suite_switch" aria-label="Switch between apps">
+            <a t-if="management" t-att-href="management">Management</a>
+            <a t-att-href="url">Field service</a>
+            <span aria-current="true">ERP</span>
+            <a t-if="b2b" t-att-href="b2b">B2B</a>
+        </nav>
+    </t>
+</templates>

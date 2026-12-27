@@ -1,0 +1,29 @@
+import { defineConfig, globalIgnores } from "eslint/config";
+import nextVitals from "eslint-config-next/core-web-vitals";
+import nextTs from "eslint-config-next/typescript";
+
+const eslintConfig = defineConfig([
+  ...nextVitals,
+  ...nextTs,
+  // Override default ignores of eslint-config-next.
+  globalIgnores([
+    // Default ignores of eslint-config-next:
+    ".next/**",
+    // Other build folders (NEXT_DIST_DIR), e.g. a local demo's.
+    ".next-*/**",
+    "out/**",
+    "build/**",
+    "next-env.d.ts",
+    // Made by tools-port/port.mjs from the free tools.
+    "src/tools/**",
+  ]),
+  {
+    // scripts/*.js are the historical CommonJS migrations, run with plain
+    // `node`. They are the record of how the schema was built and are not
+    // rewritten; new scripts are TypeScript (see CLAUDE.md).
+    files: ["scripts/**/*.js"],
+    rules: { "@typescript-eslint/no-require-imports": "off" },
+  },
+]);
+
+export default eslintConfig;

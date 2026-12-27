@@ -1,0 +1,8 @@
+.o_suite_switch {
+    display: inline-flex; align-self: center; flex: none; gap: 2px; margin: 0 .75rem; padding: 2px;
+    border-radius: 8px; background: rgba(127, 127, 127, .18); font-size: 13px; font-weight: 500; line-height: 20px; white-space: nowrap;
+    > * { padding: 3px 10px; border-radius: 6px; color: #fff !important; }
+    > a { opacity: .85; &:hover { background: rgba(127, 127, 127, .25); } }
+    > span { background: #fff; color: $o-brand-primary !important; }
+    @media (max-width: 767px) { > span { display: none; } }
+}

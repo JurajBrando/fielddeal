@@ -1,0 +1,481 @@
+/**
+ * Roofing → Catalog (/roofing/catalog): ABC Supply's catalog at the business's branch, at its own
+ * prices, once ABC Supply is connected. Start from what the account usually buys (ABC's record of
+ * its invoices), a roofing category or a search; open an item for its colors, sizes and specs, and
+ * put it in a service in the price list from there (CatalogItemDialog). Your materials lists every
+ * ABC item the price list uses, checks them all with ABC at once, and replaces one ABC doesn't
+ * carry any more everywhere it's used (YourMaterials).
+ *
+ * ABC's search finds items by the words that describe them, not by category, so a category is a
+ * search (CATALOG_CATEGORIES), narrowed by ABC's own product types and brands on what comes back.
+ * Prices are ABC's answer when the page asks; nothing here keeps them (ABC's terms).
+ *
+ * ABC takes a second or two for each answer, so cards show as soon as the items are known, and
+ * their prices (useCardPrices) and, for the usual items, their pictures (useCardLooks) fill in
+ * after. A picture downloads once its card is near the screen (AbcPicture).
+ */
+import { useQuery } from "@tanstack/react-query";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { Link, useSearchParams } from "react-router-dom";
+import { Icon, type IconName } from "@/components/ui/Icon";
+import { Menu, type MenuEntry } from "@/components/ui/Menu";
+import { PageHeader } from "@/components/ui/PageHeader";
+import { Section } from "@/components/ui/Section";
+import { Loading, Skeleton } from "@/components/ui/Skeleton";
+import { EmptyState, ErrorState, NoAccess } from "@/components/ui/States";
+import { SearchField } from "@/components/ui/Toolbar";
+import { api } from "@/lib/api";
+import { errorMessage } from "@/lib/errors";
+import { formatMoneyCents, formatNumber } from "@/lib/format";
+import { useListAnimation } from "@/lib/motion";
+import { can, hasRole, useSession } from "@/lib/session";
+import { AbcPicture } from "../../materials/AbcPicture";
+import { CATALOG_CATEGORIES, materialNoteText, priceKey, supplierUnitName, uomWord, useAllMaterials, useCardLooks, useCardPrices, useSupplier, type CardPrice, type CatalogCategory, type CatalogItem, type ServiceMaterial, type Supplier, type UsualItem } from "../../materials/data";
+import { canSeePackages, usePriceList, useRoofPackages } from "../packages";
+import { isRoofingCompany } from "../data";
+import { RoofingNotInstalled } from "../RoofingPage";
+import { RoofingTabs } from "../RoofingTabs";
+import { CatalogItemDialog } from "./CatalogItemDialog";
+import styles from "./catalog.module.css";
+import { YourMaterials } from "./YourMaterials";
+import { translateError } from "@crewtavo/core/i18n/patterns";
+import { getLocale, t } from "@/lib/i18n";
+
+export function RoofCatalogPage() {
+  const session = useSession();
+  const supplier = useSupplier();
+  const canOpenApps = hasRole(session, "admin") && can(session, "apps");
+  const header = (
+    <>
+      <PageHeader
+        title={t("Roofing")}
+        documentTitle={t("Catalog")}
+        lede={<span className="hide-mobile">{t("ABC Supply's catalog at your branch, at your prices. Find what you buy, see its colors and sizes, and put it in your price list.")}</span>}
+      />
+      <RoofingTabs />
+    </>
+  );
+  if (!isRoofingCompany(session.company)) return <RoofingNotInstalled />;
+  if (!canSeePackages(session)) return <NoAccess title={t("Roofing")} />;
+  if (supplier.isPending) {
+    return (
+      <>
+        {header}
+        <Loading className={styles.layout} label={t("Loading the catalog")}>
+          <div className={styles.nav}>
+            {Array.from({ length: 8 }, (_, i) => <Skeleton key={i} height={12} width={`${60 + ((i * 17) % 30)}%`} style={{ margin: "10px 8px" }} />)}
+          </div>
+          <div className={styles.main}>
+            <Skeleton height={32} width="50%" radius={8} />
+            <CardsSkeleton />
+          </div>
+        </Loading>
+      </>
+    );
+  }
+  if (supplier.error) return <>{header}<ErrorState error={supplier.error} onRetry={() => supplier.refetch()} /></>;
+  if (!supplier.data) {
+    return (
+      <>
+        {header}
+        <EmptyState icon="truck" title={t("Connect ABC Supply to see its catalog")} action={canOpenApps && <Link className="btn btn-primary" to="/apps/abc_supply">{t("Set up ABC Supply")}</Link>}>
+          {canOpenApps
+            ? t("Once your ABC Supply account is connected, its catalog shows here at your branch's prices, with what you buy most up front.")
+            : t("An owner or admin can connect your ABC Supply account in Apps. Its catalog then shows here at your branch's prices.")}
+        </EmptyState>
+      </>
+    );
+  }
+  return (
+    <>
+      {header}
+      <Catalog supplier={supplier.data} />
+    </>
+  );
+}
+
+/** Where the catalog's items are, in words: "ABC Supply - Madison, WI". Branch names mostly say ABC already. */
+const branchLabel = (supplier: Supplier) => (/abc/i.test(supplier.branch_name) ? supplier.branch_name : t("ABC Supply, {branch}", { branch: supplier.branch_name }));
+
+function Catalog({ supplier }: { supplier: Supplier }) {
+  const session = useSession();
+  const canEdit = hasRole(session, "admin", "office", "estimator") && can(session, "settings");
+  const [params, setParams] = useSearchParams();
+  const view = params.get("view") ?? "usual";
+  const query = params.get("q")?.trim() ?? "";
+  const opened = params.get("item");
+  const category = CATALOG_CATEGORIES.find((c) => c.key === view) ?? null;
+  // What a card showed, so an item opens with it while ABC's full answer comes.
+  const [seed, setSeed] = useState<Partial<CatalogItem> | null>(null);
+
+  const materials = useAllMaterials();
+  const services = usePriceList();
+  const packages = useRoofPackages();
+  const usedIn = useMemo(() => {
+    const map = new Map<string, ServiceMaterial[]>();
+    for (const m of materials.data ?? []) map.set(m.item_number, [...(map.get(m.item_number) ?? []), m]);
+    return map;
+  }, [materials.data]);
+  const flagged = new Set((materials.data ?? []).filter((m) => m.price_note).map((m) => m.item_number)).size;
+
+  const go = (next: Record<string, string>) => setParams(next);
+  const open = (itemNumber: string, from?: Partial<CatalogItem>) => {
+    setSeed(from ?? null);
+    setParams((p) => {
+      const next = new URLSearchParams(p);
+      next.set("item", itemNumber);
+      return next;
+    });
+  };
+  const close = () =>
+    setParams((p) => {
+      const next = new URLSearchParams(p);
+      next.delete("item");
+      return next;
+    }, { replace: true });
+  // On a phone the list is a row of chips: the one picked scrolls into sight (sideways only).
+  const navRef = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const nav = navRef.current;
+    const on = nav?.querySelector<HTMLElement>('[aria-current="true"]');
+    if (!nav || !on || nav.scrollWidth <= nav.clientWidth) return;
+    const [chip, row] = [on.getBoundingClientRect(), nav.getBoundingClientRect()];
+    if (chip.left < row.left || chip.right > row.right) nav.scrollLeft += chip.left - row.left - 16;
+  }, [view]);
+
+  return (
+    <div className={styles.layout}>
+      <nav ref={navRef} className={styles.nav} aria-label={t("Catalog")}>
+        <NavItem current={view === "usual"} icon="star" onClick={() => go({ view: "usual" })}>{t("What you usually buy")}</NavItem>
+        <NavItem current={view === "yours"} icon="list" badge={flagged} onClick={() => go({ view: "yours" })}>{t("Your materials")}</NavItem>
+        <span className={styles.navTitle}>{t("Categories")}</span>
+        {CATALOG_CATEGORIES.map((c) => (
+          <NavItem key={c.key} current={view === c.key} icon={c.icon} onClick={() => go({ view: c.key })}>{t(c.name)}</NavItem>
+        ))}
+      </nav>
+
+      <div className={styles.main}>
+        <div className={styles.bar}>
+          <SearchBox query={view === "search" ? query : ""} onSearch={(text) => (text ? setParams({ view: "search", q: text }, { replace: view === "search" }) : view === "search" && go({ view: "usual" }))} />
+          <span className={styles.where}>
+            <Icon name="truck" size={14} />
+            {supplier.environment === "sandbox" ? t("Your prices at {branch} (ABC's sandbox test prices)", { branch: branchLabel(supplier) }) : t("Your prices at {branch}", { branch: branchLabel(supplier) })}
+          </span>
+        </div>
+        {supplier.status === "error" && (
+          <div className={`callout callout-danger ${styles.barError}`} role="alert">
+            <Icon name="alert" size={16} />
+            <div className="grow">{supplier.last_error ? translateError(getLocale(), supplier.last_error) : t("ABC Supply needs attention.")} {t("The catalog may not answer until it's fixed in Apps.")}</div>
+          </div>
+        )}
+
+        {view === "yours" ? (
+          <YourMaterials materials={materials} services={services.data ?? []} packages={packages.data ?? []} canEdit={canEdit} onOpen={open} />
+        ) : view === "search" && query.length >= 2 ? (
+          <Results key={`q:${query}`} query={query} title={`“${query}”`} usedIn={usedIn} onOpen={open} />
+        ) : category ? (
+          <Results key={category.key} query={category.search} title={t(category.name)} icon={category.icon} usedIn={usedIn} onOpen={open} />
+        ) : (
+          <Usual usedIn={usedIn} onOpen={open} onCategory={(c) => go({ view: c.key })} />
+        )}
+      </div>
+
+      {opened && (
+        <CatalogItemDialog
+          key={opened}
+          itemNumber={opened}
+          seed={seed?.item_number === opened ? seed : null}
+          supplier={supplier}
+          uses={usedIn.get(opened) ?? []}
+          services={services.data ?? []}
+          packages={packages.data ?? []}
+          canEdit={canEdit}
+          onOpen={open}
+          onClose={close}
+        />
+      )}
+    </div>
+  );
+}
+
+function NavItem({ current, icon, badge, onClick, children }: { current: boolean; icon: IconName; badge?: number; onClick: () => void; children: ReactNode }) {
+  return (
+    <button type="button" className={styles.navItem} aria-current={current ? "true" : undefined} onClick={onClick}>
+      <Icon name={icon} size={16} />
+      <span>{children}</span>
+      {badge ? <span className={styles.navBadge} aria-label={t.plural(badge, { one: "{count} needs a look", other: "{count} need a look" }, { count: badge })}>{badge}</span> : null}
+    </button>
+  );
+}
+
+/** Searching the whole catalog, once typing stops. */
+function SearchBox({ query, onSearch }: { query: string; onSearch: (text: string) => void }) {
+  const [text, setText] = useState(query);
+  const search = useRef(onSearch);
+  search.current = onSearch;
+  // Another place picked (a category) clears it.
+  useEffect(() => setText(query), [query]);
+  useEffect(() => {
+    const typed = text.trim();
+    if (typed === query || (typed.length > 0 && typed.length < 2)) return;
+    const wait = setTimeout(() => search.current(typed), 450);
+    return () => clearTimeout(wait);
+  }, [text, query]);
+  return (
+    <SearchField value={text} onChange={setText} placeholder={t("Search brand, product, color or item #")} label={t("Search ABC Supply's catalog")} />
+  );
+}
+
+/**
+ * A card's price from the prices asked for after the cards showed: undefined while they're coming,
+ * then the price, or ABC's reason there's none.
+ */
+function priceOf(prices: { data?: Record<string, CardPrice>; isError: boolean; isFetching: boolean }, item: { item_number: string; uom: string }): { price: number | null | undefined; note: string | null } {
+  if (prices.isError && !prices.isFetching) return { price: null, note: t("Couldn't get today's price.") };
+  if (!prices.data) return { price: undefined, note: null };
+  const found = prices.data[priceKey(item)];
+  return { price: found?.unit_price ?? null, note: materialNoteText(found?.note) ?? null };
+}
+
+/** True once `waiting` has lasted `ms`. */
+function useWaitedLong(waiting: boolean, ms: number): boolean {
+  const [long, setLong] = useState(false);
+  useEffect(() => {
+    setLong(false);
+    if (!waiting) return;
+    const timer = setTimeout(() => setLong(true), ms);
+    return () => clearTimeout(timer);
+  }, [waiting, ms]);
+  return waiting && long;
+}
+
+/**
+ * Above the cards while their prices are slow to come, or when they didn't: ABC usually prices in a
+ * second or two, but now and then takes far longer (the server asks it twice before giving up).
+ */
+function PricesNote({ prices }: { prices: ReturnType<typeof useCardPrices> }) {
+  const slow = useWaitedLong(prices.isFetching, 8_000);
+  if (prices.isError && !prices.isFetching) {
+    return (
+      <div className="callout callout-warning" role="alert">
+        <Icon name="alert" size={16} />
+        <div className="grow">{t("Today's prices didn't come.")} {errorMessage(prices.error)}</div>
+        <button type="button" className="btn btn-sm" onClick={() => prices.refetch()}><Icon name="refresh" size={14} />{t("Try again")}</button>
+      </div>
+    );
+  }
+  if (!slow) return null;
+  return (
+    <div className="callout" role="status">
+      <Icon name="clock" size={16} />
+      <div className="grow">{t("ABC Supply is slow to send prices right now. Still asking…")}</div>
+    </div>
+  );
+}
+
+/** One item as a card: its picture, who makes it, its name and color, and the price for one (undefined while it's coming). */
+function Card({ item, eyebrow, price, unit, note, used, icon, onOpen }: {
+  item: { item_number: string; name: string; color?: string | null; image?: string | null };
+  eyebrow?: string | null;
+  price: number | null | undefined;
+  unit: string;
+  note: string | null;
+  used: boolean;
+  icon?: IconName;
+  onOpen: () => void;
+}) {
+  return (
+    <button type="button" className={styles.card} onClick={onOpen}>
+      <AbcPicture item={item} icon={icon} className={styles.cardPicture} />
+      <span className={styles.cardBody}>
+        {eyebrow && <span className={styles.eyebrow}>{eyebrow}</span>}
+        <strong className={styles.cardName}>{item.name}</strong>
+        <span className={styles.cardMeta}>{[item.item_number, item.color].filter(Boolean).join(" · ")}</span>
+      </span>
+      <span className={styles.cardFoot}>
+        {price === undefined ? (
+          <Skeleton width={84} height={14} />
+        ) : price !== null ? (
+          <span className={styles.price}>{formatMoneyCents(price)} <small>/ {unit.toLowerCase()}</small></span>
+        ) : (
+          <span className={styles.noPrice}>{note ?? t("No price")}</span>
+        )}
+        {used && <span className={styles.used}><Icon name="check" size={12} bold />{t("In your price list")}</span>}
+      </span>
+    </button>
+  );
+}
+
+/** The cards' shape while ABC answers. */
+const CardsSkeleton = () => (
+  <div className={styles.grid} aria-hidden="true">
+    {Array.from({ length: 8 }, (_, i) => (
+      <div key={i} className={styles.cardBody} style={{ gap: 8 }}><Skeleton height={130} radius={10} /><Skeleton width="80%" /><Skeleton width="50%" /></div>
+    ))}
+  </div>
+);
+const CardsLoading = () => (
+  <Loading label={t("Asking ABC Supply")}>
+    <CardsSkeleton />
+  </Loading>
+);
+
+/**
+ * Narrowing by one of ABC's product types or brands: a quiet button saying which, opening a menu of
+ * them with how many of each, the one picked checked.
+ */
+function PickMenu({ label, all, icon, options, value, onChange }: { label: string; all: string; icon: IconName; options: Array<[string, number]>; value: string | null; onChange: (value: string | null) => void }) {
+  const items: MenuEntry[] = [
+    { label: all, checked: !value, onSelect: () => onChange(null) },
+    { separator: true },
+    ...options.map(([name, n]): MenuEntry => ({ label: name, end: String(n), checked: value === name, onSelect: () => onChange(value === name ? null : name) })),
+  ];
+  return (
+    <Menu
+      items={items}
+      label={t("{label}: {value}", { label, value: value ?? all })}
+      title={label}
+      align="end"
+      triggerClassName={`btn ${styles.pick}`}
+      trigger={<><Icon name={icon} size={14} /><span className={styles.pickText}>{value ?? all}</span><Icon name="chevronDown" size={12} /></>}
+    />
+  );
+}
+
+/** How many of each value there are, most first: ABC's product types or brands on a page of items. */
+function countsOf(values: Array<string | null | undefined>): Array<[string, number]> {
+  const counts = new Map<string, number>();
+  for (const v of values) if (v) counts.set(v, (counts.get(v) ?? 0) + 1);
+  return [...counts.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+}
+
+/** A category or a search: what ABC has at the branch, narrowed by its product types and brands. */
+function Results({ query, title, icon, usedIn, onOpen }: { query: string; title: string; icon?: IconName; usedIn: Map<string, ServiceMaterial[]>; onOpen: (itemNumber: string, from?: Partial<CatalogItem>) => void }) {
+  const { company } = useSession();
+  const results = useQuery({
+    queryKey: ["material-search", company.id, query, 60, "unpriced"],
+    queryFn: () => api.get<{ branch_name: string; items: CatalogItem[] }>(`/materials/search?${new URLSearchParams({ q: query, limit: "60", prices: "0" })}`),
+    staleTime: 5 * 60_000,
+    retry: false,
+  });
+  const [kind, setKind] = useState<string | null>(null);
+  const [brand, setBrand] = useState<string | null>(null);
+  const items = results.data?.items ?? [];
+  const kinds = countsOf(items.map((i) => i.kind)).slice(0, 8);
+  const brands = countsOf(items.filter((i) => !kind || i.kind === kind).map((i) => i.brand)).slice(0, 8);
+  const shown = items.filter((i) => (!kind || i.kind === kind) && (!brand || i.brand === brand));
+  // Items cut to length can't be priced until a length is picked.
+  const prices = useCardPrices(items.filter((i) => !i.dimensional));
+  // Cards slide into place as a type or brand narrows them.
+  const gridRef = useListAnimation<HTMLDivElement>();
+
+  return (
+    <Section
+      title={title}
+      icon={icon}
+      count={results.data ? shown.length : undefined}
+      action={
+        kinds.length > 1 || brands.length > 1 ? (
+          <>
+            {kinds.length > 1 && <PickMenu label={t("Type")} all={t("All types")} icon="filter" options={kinds} value={kind} onChange={(k) => { setKind(k); setBrand(null); }} />}
+            {brands.length > 1 && <PickMenu label={t("Brand")} all={t("All brands")} icon="tag" options={brands} value={brand} onChange={setBrand} />}
+          </>
+        ) : undefined
+      }
+    >
+      <p className={styles.lede}>{results.data ? t.plural(shown.length, { one: "{count} item at {branch}", other: "{count} items at {branch}" }, { count: shown.length, branch: results.data.branch_name }) : t("Asking ABC Supply…")}</p>
+      <div className={styles.stack}>
+        {shown.length > 0 && <PricesNote prices={prices} />}
+        {results.isPending ? (
+          <CardsLoading />
+        ) : results.error ? (
+          <ErrorState error={results.error} onRetry={() => results.refetch()} />
+        ) : !shown.length ? (
+          <EmptyState inline title={t("Nothing at your branch matches")}>{t("Try fewer words, the brand's name, or an ABC item number.")}</EmptyState>
+        ) : (
+          <div ref={gridRef} className={styles.grid}>
+            {shown.map((item) => {
+              const { price, note } = item.dimensional ? { price: null, note: t("Pick a length to see its price.") } : priceOf(prices, item);
+              return (
+                <Card
+                  key={item.item_number}
+                  item={item}
+                  eyebrow={[item.brand, item.kind].filter(Boolean).join(" · ") || null}
+                  price={price}
+                  unit={supplierUnitName(item.uoms.find((u) => u.code === item.uom)?.name ?? uomWord(item.uom))}
+                  note={note}
+                  used={usedIn.has(item.item_number)}
+                  icon={icon}
+                  onOpen={() => onOpen(item.item_number, item)}
+                />
+              );
+            })}
+          </div>
+        )}
+      </div>
+    </Section>
+  );
+}
+
+/** What the account buys again and again, from ABC's record of its invoices; the categories when there's none. */
+function Usual({ usedIn, onOpen, onCategory }: { usedIn: Map<string, ServiceMaterial[]>; onOpen: (itemNumber: string, from?: Partial<CatalogItem>) => void; onCategory: (c: CatalogCategory) => void }) {
+  const { company } = useSession();
+  const usual = useQuery({
+    queryKey: ["material-usual", company.id],
+    queryFn: () => api.get<{ branch_name: string; items: UsualItem[]; note?: string }>("/materials/usual"),
+    staleTime: 10 * 60_000,
+    retry: false,
+  });
+  const items = usual.data?.items ?? [];
+  const prices = useCardPrices(items);
+  const looks = useCardLooks(items.map((i) => i.item_number));
+  return (
+    <Section title={t("What you usually buy")} count={usual.data && items.length ? items.length : undefined}>
+      <p className={styles.lede}>{t("From ABC's record of your account's invoices, most often first, at today's prices.")}</p>
+      <div className={styles.stack}>
+        {items.length > 0 && <PricesNote prices={prices} />}
+        {usual.isPending ? (
+          <CardsLoading />
+        ) : usual.error ? (
+          <ErrorState error={usual.error} onRetry={() => usual.refetch()} />
+        ) : items.length ? (
+          <div className={styles.grid}>
+            {items.map((item) => {
+              const look = looks[item.item_number];
+              const { price, note } = priceOf(prices, item);
+              return (
+                <Card
+                  key={item.item_number}
+                  item={{ ...item, image: look?.image, color: look?.color }}
+                  eyebrow={item.at_branch === false ? t("Not at your branch") : item.count ? t.plural(item.count, { one: "On {count} invoice lately", other: "On {count} invoices lately" }, { count: formatNumber(item.count) }) : null}
+                  price={price}
+                  unit={supplierUnitName(item.uom_name ?? uomWord(item.uom))}
+                  note={note}
+                  used={usedIn.has(item.item_number)}
+                  onOpen={() => onOpen(item.item_number, { item_number: item.item_number, name: item.name, image: look?.image, color: look?.color, brand: look?.brand })}
+                />
+              );
+            })}
+          </div>
+        ) : (
+          <>
+            <div className="callout" role="note">
+              <Icon name="info" size={16} />
+              <div className="grow">{usual.data?.note ? translateError(getLocale(), usual.data.note) : t("Nothing yet.")}</div>
+            </div>
+            <Section title={t("Start from a category")} level={3}>
+              <div className={styles.tiles}>
+                {CATALOG_CATEGORIES.map((c) => (
+                  <button key={c.key} type="button" className={styles.tile} onClick={() => onCategory(c)}>
+                    <Icon name={c.icon} size={18} />
+                    {t(c.name)}
+                  </button>
+                ))}
+              </div>
+            </Section>
+          </>
+        )}
+      </div>
+    </Section>
+  );
+}

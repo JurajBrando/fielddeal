@@ -1,0 +1,192 @@
+/**
+ * The Trash: every file deleted in FieldDeal in the last 30 days, from Drive and from everywhere else
+ * (a visit photo, a receipt, a sub's paperwork), newest first. Each shows what this person can do
+ * with it (drive_trash's restore): put it back, have a copy put in Company files when where it was
+ * is gone, or download it (a sub's paperwork, an applicant's files or a receipt whose record is
+ * gone: those never go where more people would see them). Only the owner can delete things for good
+ * before the nightly purge does, one at a time or with Empty Trash, which goes on past the 500 the list
+ * shows (public.drive_trash, drive_restore; POST /api/drive/trash/delete-forever; trash.ts).
+ */
+import { TRASH_DAYS } from "@crewtavo/core/drive";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useNavigate } from "react-router-dom";
+import { Button } from "@/components/ui/Button";
+import { confirm, TYPE_EMPTY } from "@/components/ui/Confirm";
+import { Icon } from "@/components/ui/Icon";
+import { InboxGroup, InboxList, ListFoot, MetaLine } from "@/components/ui/InboxList";
+import { Menu } from "@/components/ui/Menu";
+import { InboxSkeleton } from "@/components/ui/Skeleton";
+import { EmptyState, ErrorState } from "@/components/ui/States";
+import { downloadLink } from "@/features/files/files";
+import { fileSize, planLink } from "@/features/plans/plans";
+import { supabase } from "@/lib/api";
+import { errorMessage } from "@/lib/errors";
+import { formatDate, timeAgo } from "@/lib/format";
+import { useSession } from "@/lib/session";
+import { toast } from "@/lib/toast";
+import { companyFilesNote, groupByDay, ICON_FOR, iconKind, refreshFiles, seesDrive, SLOTS, useDriveTrash, type TrashItem } from "./data";
+import styles from "./drive.module.css";
+import { deletedForeverToast, deleteForever, emptyTrash, restoreTrash, TRASH_LIST_MAX, type DeletedForever, type Restored } from "./trash";
+import { t } from "@/lib/i18n";
+
+const kindIcon = (item: TrashItem) => (item.kind === "folder" ? "folder" : ICON_FOR[iconKind({ content_type: item.content_type, file_name: item.name })]);
+const kindData = (item: TrashItem) => (item.kind === "folder" ? "folder" : iconKind({ content_type: item.content_type, file_name: item.name }));
+
+/**
+ * Whether a restore landed in Company files, which only Drive shows: a folder always does, a copy
+ * always does, and a file or version does when it's on no client's record any more.
+ */
+async function inCompanyFiles(item: TrashItem, done: Restored): Promise<boolean> {
+  if (item.kind === "folder" || done.result === "copied") return true;
+  if (!done.fileId) return false;
+  const { data, error } = await supabase().from("plan_files").select("property_id, request_id, quote_id, job_id").eq("id", done.fileId).maybeSingle();
+  if (error) throw error;
+  // Not readable once it's back: it's in a folder that's the office's.
+  return !data || !SLOTS.some((slot) => data[slot]);
+}
+
+export function TrashList() {
+  const session = useSession();
+  const navigate = useNavigate();
+  const queryClient = useQueryClient();
+  const trash = useDriveTrash(session.company.id);
+  const owner = session.role === "owner";
+  const office = seesDrive(session);
+  const items = trash.data ?? [];
+
+  const restore = useMutation({
+    mutationFn: async (item: TrashItem) => {
+      // A copy in Company files is the office's to make (and the server's to refuse for restricted
+      // papers); anyone else whose file can't go back is told to download it instead.
+      const done = await restoreTrash(item.kind, item.id, { copy: office });
+      return { item, done, inDrive: await inCompanyFiles(item, done).catch(() => done.result === "copied") };
+    },
+    onSuccess: ({ item, done, inDrive }) => {
+      // A restored file can be anything, anywhere: a visit photo, a receipt, a plan on a job.
+      queryClient.invalidateQueries();
+      const open = inDrive && office && done.fileId ? { label: t("Open"), onClick: () => navigate(`/drive?file=${done.fileId}`) } : undefined;
+      toast.success(t("{name} restored", { name: item.name }), inDrive ? { description: companyFilesNote(session, done.result === "copied"), action: open, duration: open ? 8000 : 6000 } : undefined);
+    },
+    // Where it was went since the list loaded: the list says what can be done now.
+    onError: () => queryClient.invalidateQueries({ queryKey: ["drive", session.company.id, "trash"] }),
+  });
+  // What the server says it deleted: anything short of what was asked for had already left the
+  // Trash (put back, or deleted meanwhile), so the toast says that rather than to try again.
+  const said = (r: DeletedForever) => {
+    const t = deletedForeverToast(r);
+    toast[t.kind](t.title, t.description ? { description: t.description } : undefined);
+  };
+  // Deleted for good frees its space at once, so how much storage is used is read again with the Trash.
+  const remove = useMutation({
+    mutationFn: (item: TrashItem) => deleteForever([item]),
+    onSuccess: said,
+    onSettled: () => refreshFiles(queryClient),
+  });
+  // Everything up to the newest thing shown, however many there are (the list shows 500 at most).
+  const empty = useMutation({
+    mutationFn: (upTo: string) => emptyTrash(session.company.id, upTo),
+    onSuccess: said,
+    onSettled: () => refreshFiles(queryClient),
+  });
+  const download = async (item: TrashItem) => {
+    try {
+      if (!item.path) throw new Error(t("This one has no file to download."));
+      window.location.href = downloadLink(await planLink(item.path), item.name);
+    } catch (error) {
+      toast.error(t("Couldn't download it"), { description: errorMessage(error) });
+    }
+  };
+
+  const askDelete = async (item: TrashItem) => {
+    const date = formatDate(item.purge_at);
+    const body =
+      item.kind === "folder"
+        ? t("This folder and everything that was in it are deleted right away instead of on {date}. This can't be undone.", { date })
+        : item.kind === "file" && (item.versions ?? 1) > 1
+          ? t("All {count} versions are deleted right away instead of on {date}. This can't be undone.", { count: item.versions, date })
+          : t("It's deleted right away instead of on {date}. This can't be undone.", { date });
+    if (await confirm({ title: t("Delete {name} forever?", { name: item.name }), body, confirmLabel: t("Delete forever"), danger: true })) remove.mutate(item);
+  };
+  const askEmpty = async () => {
+    // The newest thing on the list: what goes to the Trash after this was never shown, so it stays.
+    const upTo = items.reduce((max, t) => (new Date(t.deleted_at).getTime() > new Date(max).getTime() ? t.deleted_at : max), items[0]!.deleted_at);
+    const capped = items.length >= TRASH_LIST_MAX;
+    const ok = await confirm({
+      title: t("Empty the Trash?"),
+      body: capped
+        ? t("Everything in the Trash is deleted forever right away: the {max} most recent shown here and every older one. This can't be undone.", { max: TRASH_LIST_MAX })
+        : items.length === 1
+          ? t("The one item in the Trash is deleted forever right away. This can't be undone.")
+          : t("All {count} items in the Trash are deleted forever right away. This can't be undone.", { count: items.length }),
+      confirmLabel: t("Empty Trash"),
+      danger: true,
+      typeToConfirm: TYPE_EMPTY,
+    });
+    if (ok) empty.mutate(upTo);
+  };
+
+  // The newest first, by when each was deleted: Today, This week, Earlier (the company's time zone).
+  const groups = groupByDay(items.map((item) => ({ ...item, created_at: item.deleted_at })), session.company.timezone);
+  // Within three days of going for good: said in amber.
+  const soon = (item: TrashItem) => new Date(item.purge_at).getTime() - Date.now() < 3 * 86_400_000;
+
+  return (
+    <section className={styles.trash} aria-labelledby="drive-trash">
+      <div className={styles.trashHead}>
+        <h2 id="drive-trash" className="sr-only">{t("Trash")}</h2>
+        <p>{t("Files you delete stay here for {days} days, then they're deleted for good.", { days: TRASH_DAYS })}</p>
+        {owner && items.length > 0 && <Button variant="danger" size="sm" icon="trash" loading={empty.isPending} onClick={() => void askEmpty()}>{t("Empty Trash")}</Button>}
+      </div>
+      {trash.isPending ? (
+        <InboxSkeleton rows={4} />
+      ) : trash.error && !trash.data ? (
+        <ErrorState error={trash.error} onRetry={() => trash.refetch()} />
+      ) : items.length === 0 ? (
+        <EmptyState icon="trash" title={t("The Trash is empty")}>{t("Files deleted in FieldDeal, from a plan to a visit photo or a receipt, wait here for {days} days in case you need them back.", { days: TRASH_DAYS })}</EmptyState>
+      ) : (
+        <InboxList
+          label={t("In the Trash")}
+          stale={trash.isFetching && !trash.isPending}
+          foot={items.length >= TRASH_LIST_MAX ? <ListFoot>{t("Showing the {max} most recent. Older ones are still here, and show as these are restored or deleted.", { max: TRASH_LIST_MAX })}</ListFoot> : undefined}
+        >
+          {groups.map((g) => (
+            <InboxGroup key={g.key} label={g.label} count={g.files.length}>
+              {g.files.map((item) => (
+                <li key={`${item.kind}-${item.id}`} className={`${styles.row} ${styles.trashRow}`}>
+                  <span className={styles.icon} data-kind={kindData(item)} aria-hidden="true"><Icon name={kindIcon(item)} size={17} /></span>
+                  <div className={styles.rowBody}>
+                    <span className={styles.titleText} title={item.name}>{item.name}</span>
+                    <MetaLine
+                      className="il-meta"
+                      parts={[item.kind === "folder" ? t("Folder") : item.kind === "version" ? t("One version") : (item.versions ?? 1) > 1 ? t.plural(item.versions!, { one: "{count} version", other: "{count} versions" }, { count: item.versions! }) : null, item.detail, fileSize(item.size_bytes)]}
+                    />
+                  </div>
+                  <span className={styles.deleted}>
+                    <span title={formatDate(item.deleted_at)}>{item.deleted_by_name ? t("Deleted {ago} by {name}", { ago: timeAgo(item.deleted_at), name: item.deleted_by_name }) : t("Deleted {ago}", { ago: timeAgo(item.deleted_at) })}</span>
+                    <span data-tone={soon(item) ? "warning" : undefined}>{t("Deletes on {date}", { date: formatDate(item.purge_at) })}</span>
+                  </span>
+                  <span className={styles.trashButtons}>
+                    {item.restore === "download" ? (
+                      <Button size="sm" icon="download" onClick={() => void download(item)} aria-label={t("Download {name}", { name: item.name })} title={t("Where it was is gone, so it's downloaded rather than restored")}><span className={styles.btnText}>{t("Download")}</span></Button>
+                    ) : item.restore !== "none" ? (
+                      <Button size="sm" icon="restore" loading={restore.isPending && restore.variables?.id === item.id} onClick={() => restore.mutate(item)} aria-label={t("Restore {name}", { name: item.name })}><span className={styles.btnText}>{t("Restore")}</span></Button>
+                    ) : null}
+                    {owner && (
+                      <Menu
+                        triggerClassName="btn btn-sm btn-ghost btn-icon"
+                        label={t("More for {name}", { name: item.name })}
+                        title={item.name}
+                        align="end"
+                        items={[{ label: t("Delete forever"), icon: "trash", danger: true, onSelect: () => void askDelete(item) }]}
+                      />
+                    )}
+                  </span>
+                </li>
+              ))}
+            </InboxGroup>
+          ))}
+        </InboxList>
+      )}
+    </section>
+  );
+}

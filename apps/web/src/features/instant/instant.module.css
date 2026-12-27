@@ -1,0 +1,45 @@
+/* The instant quote page: the map beside the price on a computer, over it on a phone. */
+.cols { display: grid; grid-template-columns: minmax(0, 1fr) 400px; gap: 16px; align-items: start; }
+.stack { display: grid; gap: 16px; min-width: 0; }
+.side { position: sticky; top: 16px; }
+.wide { max-width: 1180px !important; }
+
+.items { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px; }
+.item { display: grid; gap: 4px; align-content: start; padding: 14px 16px; border: 0; border-radius: 14px; background: var(--m-card); box-shadow: inset 0 0 0 1.5px var(--border); color: var(--ink); font: inherit; text-align: left; cursor: pointer; transition: box-shadow var(--dur-fast), background-color var(--dur-fast); }
+.item:hover { box-shadow: inset 0 0 0 1.5px var(--border-strong); }
+.item[aria-pressed="true"] { background: var(--brand-tint); box-shadow: inset 0 0 0 2px var(--brand); }
+.item strong { font-size: var(--fs-15); font-weight: 600; line-height: 1.3; }
+.item span { font-size: var(--fs-13); color: var(--text-3); }
+
+.map { position: relative; height: 460px; border-radius: 16px; overflow: hidden; background: var(--fill-2); }
+/* Ahead of MapLibre's own position on its box. */
+.map .canvas { position: absolute; inset: 0; }
+.map[data-draw] :global(.maplibregl-canvas-container.maplibregl-interactive) { cursor: crosshair; }
+.corner { width: 16px; height: 16px; border: 3px solid var(--brand); border-radius: 50%; background: #fff; box-shadow: 0 1px 4px rgb(0 0 0 / 0.35); cursor: grab; }
+.corner::after { content: ""; position: absolute; inset: -12px; }
+.layer { position: absolute; top: 12px; right: 12px; display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 12px; border: 0; border-radius: 10px; background: #fff; color: #1a1a1a; box-shadow: 0 1px 4px rgb(0 0 0 / 0.25); font: inherit; font-size: var(--fs-13); font-weight: 600; cursor: pointer; }
+.noMap { margin: 0; padding: 24px; border-radius: 16px; background: var(--fill-2); color: var(--text-2); }
+.search { display: flex; gap: 8px; }
+.search > :global(.input) { flex: 1; min-width: 0; }
+.tools { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; min-height: 44px; }
+.tools > p { flex: 1 1 200px; }
+.sizes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+
+.extras { display: grid; margin: 0; padding: 0; list-style: none; }
+.extras li { display: flex; align-items: center; gap: 12px; min-height: 60px; padding: 8px 0; border-bottom: 1px solid var(--divider); }
+.extras li:last-child { border-bottom: 0; }
+.extras li > span:first-child { flex: 1; min-width: 0; display: grid; }
+.extras small { font-size: var(--fs-13); color: var(--text-3); }
+.stepper { display: inline-flex; align-items: center; gap: 6px; }
+.stepper output { min-width: 26px; text-align: center; font-weight: 700; font-variant-numeric: tabular-nums; }
+
+.range { margin: 0; font-size: 30px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.15; font-variant-numeric: tabular-nums; }
+.range[data-empty] { font-size: var(--fs-18); font-weight: 600; color: var(--text-3); letter-spacing: 0; }
+.lines { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; font-size: var(--fs-14); color: var(--text-2); }
+.lines li { display: flex; justify-content: space-between; gap: 12px; }
+
+@media (max-width: 960px) {
+  .cols { grid-template-columns: minmax(0, 1fr); }
+  .side { position: static; }
+  .map { height: 58vh; min-height: 320px; }
+}

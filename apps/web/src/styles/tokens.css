@@ -1,0 +1,307 @@
+/* Design tokens from the FieldDeal design canvas. Change brand colors here, not in components. */
+
+/* Radix Colors dark scales (they define --sand-1 … --sand-12 and so on under .dark). */
+@import "@radix-ui/colors/sand-dark.css";
+@import "@radix-ui/colors/grass-dark.css";
+@import "@radix-ui/colors/amber-dark.css";
+@import "@radix-ui/colors/orange-dark.css";
+@import "@radix-ui/colors/violet-dark.css";
+@import "@radix-ui/colors/teal-dark.css";
+@import "@radix-ui/colors/crimson-dark.css";
+@import "@radix-ui/colors/blue-dark.css";
+@import "@radix-ui/colors/red-dark.css";
+@import "@radix-ui/colors/yellow-dark.css";
+
+:root {
+  color-scheme: light;
+  --font: "Figtree Variable", "Figtree", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+
+  --ink: #0f2a35;
+  --text-2: #4e6169;
+  --text-3: #5f6f76;
+  --text-4: #8b979c;
+
+  --ground: #f6f5f1;        /* sidebar */
+  --ground-hover: #ecebe6;
+  --ground-border: #e8e7e2;
+  --page: #ffffff;          /* main background */
+  --surface: #ffffff;       /* cards, menus, dialogs, inputs */
+  --raised: #ffffff;        /* the selected control on a filled track (segmented, active nav) */
+  --fill: #fafaf8;
+  --fill-2: #f2f1ed;
+  --fill-3: #e9e8e3;
+  --border: #e3e2dd;
+  --border-strong: #c9c8c1;
+  --divider: #ecebe6;
+  --row-divider: #f1f0ec;
+  --button-border: #d9d8d2;
+  --check-edge: #878680;    /* a check box's edge: 3:1 on whatever it sits on (WCAG 1.4.11), where a hairline is 1.6:1 */
+  --shine: #f8f7f4;         /* skeleton shimmer highlight */
+  --overlay: rgba(15, 42, 53, 0.4);
+  /*
+   * The quietest grey that still reads: counts, column heads, menu labels, kbd hints. 4.5:1 or better
+   * on everything it sits on (5.5 on white, 5.1 on the sidebar, 4.9 on a track, 4.6 on a hovered row).
+   */
+  --quiet: #5c6b72;
+
+  /* Menus and popovers: their own surface, so a menu over a card or the sidebar still lifts off it. */
+  --menu: #ffffff;
+  --menu-border: #e3e2dd;
+  --menu-hi: #f2f1ed;       /* the item under the pointer or the keyboard */
+  --menu-shadow: 0 12px 32px -8px rgba(15, 42, 53, 0.18), 0 2px 6px -2px rgba(15, 42, 53, 0.08);
+  /* The chosen item of a segmented control, raised off its track. */
+  --seg-shadow: 0 1px 2px rgba(15, 42, 53, 0.08), 0 0 0 1px rgba(15, 42, 53, 0.05);
+  /* Phones: a grouped screen's ground, the inset cards on it, and a bottom sheet. */
+  --m-group: #f2f1ed;
+  --m-card: #ffffff;
+  --m-sheet: #ffffff;
+  --scrim: rgba(0, 0, 0, 0.42); /* behind a bottom sheet */
+  --seg-track: #f2f1ed;     /* a segmented control's track, under its raised choice */
+  --seg-track-inset: #f2f1ed; /* the track inside a dialog, a menu or a panel: white there, so the same warm grey */
+
+  /* A solid ink fill (selected tabs, dark buttons, toasts) and the text on it. Inverts in dark mode. */
+  --solid: #0f2a35;
+  --solid-hover: #1b3d4a;
+  --on-solid: #ffffff;
+  /* Fallback behind white initials (avatars, business tile): stays dark in both modes. */
+  --avatar: #0f2a35;
+  --brand-ink: #182430;
+
+  --green: #3a7b22;         /* green words: 4.5:1 or better on the phone's ground (#f2f1ed), a shade under the fill */
+  --green-dark: #2c611a;
+  --green-tint: #ebf4e5;
+  --green-tint-2: #d9ebcf;
+  --green-solid: #3b7d23;   /* behind white text */
+  --green-solid-hover: #2c611a;
+
+  /* Each stage's own color (Vivid): orange requests, violet quotes, teal jobs, pink invoices. The
+     -text shade reads at 4.5:1 or better on white and on its own tint. */
+  --req: #ec7a2d;       --req-text: #b04f0c;     --req-tint: #fdf0e5;
+  --quote: #8061e8;     --quote-text: #5d3fcc;   --quote-tint: #f1edfd;
+  --job: #10a38c;       --job-text: #0a7262;     --job-tint: #e1f5f0;
+  --invoice: #d94f8e;   --invoice-text: #b02c69; --invoice-tint: #fcebf3;
+  /* A status's dot (StatusPill): green when done, blue on its way, amber waiting. They keep these
+     colors whatever the stages wear, so a pink "Sent" dot can't read as a warning. */
+  --dot-good: #5ba331;  --dot-info: #3474d4;     --dot-pending: #c9852a;
+
+  /* Marketing's channels, the same in each of its charts: campaign emails violet (lighter for opened,
+     lightest for clicked), referrals teal, review asks amber, campaign texts blue, the website pink. Then where new clients
+     came from: Google, Facebook and Instagram in their own colors, a call orange, the website pink, a bid
+     slate, a mailer gold, a sign green; anything else one of three more, and the rest gray. */
+  --mk-email: #8061e8;  --mk-email-2: #b3a1f2;  --mk-email-3: #d9d0f9;  --mk-email-tint: #f1edfd;  --mk-email-text: #5d3fcc;
+  --mk-referral: #10a38c; --mk-referral-tint: #e1f5f0; --mk-referral-text: #0b7a68;
+  --mk-review: #e5a422; --mk-review-tint: #fdf4df; --mk-review-text: #8a5a00;
+  --mk-web: #d94f8e;    --mk-web-2: #eda3c5;      --mk-web-tint: #fbe9f1;    --mk-web-text: #a8306a;
+  --mk-texts: #3474d4;  --mk-texts-tint: #e8f0fb;
+  --src-google: #4285f4; --src-facebook: #0866ff; --src-instagram: #e1306c;
+  --src-phone: #ec7a2d; --src-web: #d94f8e; --src-bid: #5f7d8c; --src-mail: #c9a227; --src-sign: #5ba331;
+  --src-x1: #8c5e3c; --src-x2: #6b7fd7; --src-x3: #2f9fb8; --src-other: #c9c8c1;
+
+  /* Team chat: the name color a role picks (Chat settings), and its tint behind badges and @mentions. */
+  --chat-amber: #94580e;   --chat-amber-tint: #fbf1e2;
+  --chat-orange: #a8471b;  --chat-orange-tint: #fcebe1;
+  --chat-ruby: #a72940;    --chat-ruby-tint: #fbe9ec;
+  --chat-purple: #6b3fa0;  --chat-purple-tint: #f1eafa;
+  --chat-blue: #2357a8;    --chat-blue-tint: #e8f0fb;
+  --chat-teal: #1d6b66;    --chat-teal-tint: #e3f3f1;
+  --chat-green: #3c7a1f;   --chat-green-tint: #ebf4e5;
+  --chat-default: var(--ink); --chat-default-tint: var(--fill-2);
+  --chat-mentioned: #fbf1e2;
+
+  --danger: #b42318;    --danger-dark: #912018;  --danger-tint: #fdecea;
+  --danger-solid: #b42318;
+  --danger-solid-hover: #912018;
+  --warning: #8a4a00;   --warning-tint: #fbf1e2;
+  --info: #2357a8;      --info-tint: #e8f0fb;
+  --note: #fff8e6;      --note-border: #f1e2b8;
+
+  /*
+   * Type scale: every font size in the app is one of these eleven. 400 for text, 500 for quiet labels,
+   * 600 for labels and actions, 650 for a section's heading, 700 for headings; 15 is a section's
+   * heading (and a phone list's second line), 22 a figure in a stats strip, 30 a phone's page title.
+   */
+  --fs-11: 11px;
+  --fs-12: 12px;
+  --fs-13: 13px;
+  --fs-14: 14px;
+  --fs-15: 15px;
+  --fs-16: 16px;
+  --fs-18: 18px;
+  --fs-20: 20px;
+  --fs-22: 22px;
+  --fs-24: 24px;
+  --fs-30: 30px;
+  --fs-32: 32px;
+  --tracking-tight: -0.01em;    /* headings from 16px up */
+  --tracking-display: -0.025em; /* the page title and big figures */
+  --tracking-caps: 0.04em;      /* small uppercase labels */
+
+  /* Corners: 4 for chips and tags, 8 for controls, 12 for cards and dialogs, plus pill and circle. */
+  --radius-sm: 4px;
+  --radius-card: 12px;
+  --radius-control: 8px;
+  --radius-pill: 999px;
+
+  /* Control heights: small, default, and crew screens (thumbs and gloves). A phone's default is a 44px target (below). */
+  --control-sm: 32px;
+  --control: 36px;
+  --control-lg: 48px;
+
+  --shadow-xs: 0 1px 2px rgba(15, 42, 53, 0.05);
+  --shadow-sm: 0 1px 3px rgba(15, 42, 53, 0.07), 0 1px 2px rgba(15, 42, 53, 0.04);
+  --shadow-md: 0 8px 20px -6px rgba(15, 42, 53, 0.14), 0 2px 6px -2px rgba(15, 42, 53, 0.06);
+  --shadow-lg: 0 28px 56px -16px rgba(15, 42, 53, 0.3), 0 10px 20px -10px rgba(15, 42, 53, 0.12);
+  --ring: 0 0 0 3px rgba(59, 125, 35, 0.22);
+  --ring-danger: 0 0 0 3px rgba(180, 35, 24, 0.18);
+
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --ease-spring: cubic-bezier(0.34, 1.4, 0.64, 1);
+  --dur-fast: 120ms;
+  --dur: 200ms;
+  --dur-slow: 320ms;
+  /* Things that open and close (dialogs, sheets, menus, panels): in a little slower than they leave. */
+  --ease-enter: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-exit: cubic-bezier(0.32, 0.72, 0, 1);
+  --dur-enter: 300ms;
+  --dur-exit: 180ms;
+  /* A highlight sliding to the new choice (segmented controls, filter pills, tabs): a slight overshoot. */
+  --ease-slide: cubic-bezier(0.3, 1.25, 0.5, 1);
+  --dur-slide: 380ms;
+
+  --sidebar-width: 228px;
+  --topbar-height: 60px;
+  --mobile-nav-height: 64px;
+}
+
+/* A phone: buttons and fields are a thumb's 44px, the small ones too, so a row of them still lines up. */
+@media (max-width: 900px) {
+  :root { --control: 44px; --control-sm: 44px; }
+}
+
+/*
+ * A computer: every size up to 16 reads a pixel larger than its name, so lists, menus and labels sit
+ * near the sizes the app had before. The names are a phone's sizes, which follow iPhone's and stay.
+ */
+@media (min-width: 901px) {
+  :root { --fs-11: 12px; --fs-12: 13px; --fs-13: 14px; --fs-14: 15px; --fs-15: 16px; --fs-16: 17px; }
+}
+
+/*
+ * Dark mode: the same tokens mapped onto Radix scales, following Radix's step guide (1–2 app and
+ * subtle backgrounds, 3–5 component fills, 6–8 borders, 9–10 solid colors, 11–12 text). The class is
+ * set on <html> from the person's choice in Settings → Profile (lib/theme.ts).
+ */
+:root.dark {
+  color-scheme: dark;
+
+  --ink: var(--sand-12);
+  --text-2: color-mix(in oklab, var(--sand-12) 35%, var(--sand-11));
+  --text-3: var(--sand-11);
+  --text-4: var(--sand-10);
+
+  --ground: var(--sand-2);
+  --ground-hover: var(--sand-4);
+  --ground-border: var(--sand-5);
+  --page: var(--sand-1);
+  --surface: var(--sand-2);
+  --raised: var(--sand-5);
+  --fill: var(--sand-3);
+  --fill-2: var(--sand-4);
+  --fill-3: var(--sand-5);
+  --border: var(--sand-6);
+  --border-strong: var(--sand-8);
+  --divider: var(--sand-5);
+  --row-divider: var(--sand-4);
+  --button-border: var(--sand-7);
+  --check-edge: var(--sand-10);
+  --shine: var(--sand-5);
+  --overlay: rgba(0, 0, 0, 0.6);
+  --quiet: #9a9891;         /* between sand-10 and sand-11: 4.5:1 or better up to a highlighted menu row (sand-5) */
+
+  --menu: var(--sand-3);
+  --menu-border: var(--sand-6);
+  --menu-hi: var(--sand-5);
+  --menu-shadow: 0 16px 40px -8px rgba(0, 0, 0, 0.7), 0 2px 6px rgba(0, 0, 0, 0.4);
+  --seg-shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --m-group: #0c0c0b;
+  --m-card: #1b1b1a;
+  --m-sheet: #1f1f1d;
+  --scrim: rgba(0, 0, 0, 0.6);
+  --seg-track: var(--sand-3);
+  --seg-track-inset: var(--sand-1); /* a dialog, a menu and a panel are sand-3 themselves: a darker well */
+
+  --solid: var(--sand-12);
+  --solid-hover: var(--sand-11);
+  --on-solid: var(--sand-1);
+  --avatar: var(--sand-8);
+  --brand-ink: var(--sand-12);
+
+  --green: var(--grass-10);
+  --green-dark: var(--grass-11);
+  --green-tint: var(--grass-3);
+  --green-tint-2: var(--grass-5);
+  --green-solid: var(--grass-8);
+  --green-solid-hover: var(--grass-7);
+
+  --req: var(--orange-9);    --req-text: var(--orange-11);   --req-tint: var(--orange-3);
+  --quote: var(--violet-10); --quote-text: var(--violet-11); --quote-tint: var(--violet-3);
+  --job: var(--teal-9);      --job-text: var(--teal-11);     --job-tint: var(--teal-3);
+  --invoice: var(--crimson-9); --invoice-text: var(--crimson-11); --invoice-tint: var(--crimson-3);
+  --dot-good: var(--grass-9); --dot-info: var(--blue-9);   --dot-pending: var(--amber-9);
+  --mk-email: var(--violet-10); --mk-email-2: var(--violet-8); --mk-email-3: var(--violet-6); --mk-email-tint: var(--violet-3); --mk-email-text: var(--violet-11);
+  --mk-referral: var(--teal-9); --mk-referral-tint: var(--teal-3); --mk-referral-text: var(--teal-11);
+  --mk-review: var(--amber-9); --mk-review-tint: var(--amber-3); --mk-review-text: var(--amber-11);
+  --mk-web: var(--crimson-9); --mk-web-2: var(--crimson-7); --mk-web-tint: var(--crimson-3); --mk-web-text: var(--crimson-11);
+  --mk-texts: var(--blue-9);  --mk-texts-tint: var(--blue-3);
+  --src-bid: #7f9aa8; --src-mail: #d8b23a; --src-sign: var(--grass-9);
+  --src-x1: #b07d58; --src-x2: #8898e6; --src-x3: #3fb5cf; --src-other: var(--sand-8);
+
+  --chat-amber: #ffca16;   --chat-amber-tint: rgba(255, 202, 22, 0.13);
+  --chat-orange: #ffa057;  --chat-orange-tint: rgba(255, 160, 87, 0.14);
+  --chat-ruby: #ff949d;    --chat-ruby-tint: rgba(255, 148, 157, 0.14);
+  --chat-purple: #d19dff;  --chat-purple-tint: rgba(209, 157, 255, 0.14);
+  --chat-blue: #70b8ff;    --chat-blue-tint: rgba(112, 184, 255, 0.14);
+  --chat-teal: #0bd8b6;    --chat-teal-tint: rgba(11, 216, 182, 0.13);
+  --chat-green: #71d083;   --chat-green-tint: rgba(113, 208, 131, 0.14);
+  --chat-mentioned: rgba(255, 197, 61, 0.09);
+
+  /* Red words read on every dark fill up to a highlighted menu row (red-10 was 3.9:1 there); solid buttons use --danger-solid. */
+  --danger: var(--red-11);  --danger-dark: var(--red-12);  --danger-tint: var(--red-3);
+  --danger-solid: var(--red-8);
+  --danger-solid-hover: var(--red-7);
+  --warning: var(--amber-11); --warning-tint: var(--amber-3);
+  --info: var(--blue-11);   --info-tint: var(--blue-3);
+  --note: var(--yellow-3);  --note-border: var(--yellow-6);
+
+  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.3);
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.4), 0 1px 2px rgba(0, 0, 0, 0.3);
+  --shadow-md: 0 8px 20px -6px rgba(0, 0, 0, 0.55), 0 2px 6px -2px rgba(0, 0, 0, 0.4);
+  --shadow-lg: 0 28px 56px -16px rgba(0, 0, 0, 0.75), 0 10px 20px -10px rgba(0, 0, 0, 0.5);
+  --ring: 0 0 0 3px rgba(70, 167, 88, 0.35);
+  --ring-danger: 0 0 0 3px rgba(229, 72, 77, 0.3);
+}
+
+/* FieldDeal's colours (whitelabel/make.mjs). */
+:root {
+  --green: #0d5c4b;
+  --green-dark: #0a4a3c;
+  --green-tint: #e7efed;
+  --green-tint-2: #cfdedb;
+  --green-solid: #0d5c4b;
+  --green-solid-hover: #0a4a3c;
+  --ring: 0 0 0 3px #0d5c4b38;
+  --ink: #17211e;
+  --solid: #17211e;
+  --solid-hover: #333c39;
+  --avatar: #17211e;
+}
+:root.dark {
+  --green: #6e9d93;
+  --green-dark: #92b6ae;
+  --green-tint: #172521;
+  --green-tint-2: #152d27;
+  --green-solid: #0d5c4b;
+  --green-solid-hover: #256c5d;
+  --ring: 0 0 0 3px #6e9d9359;
+}

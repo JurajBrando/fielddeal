@@ -1,0 +1,347 @@
+/**
+ * Estimate templates (document_templates): how a business's estimates, proposals and invoices look
+ * on paper. The settings are free-form jsonb, so everything that reads them goes through
+ * templateSettings(), which fills in the defaults and drops anything out of shape.
+ *
+ * A template prints FieldDeal's letterhead (the header style, logo and business details) or the
+ * business's own: the top and bottom of its stationery, cut from a PDF or picture of it in the
+ * template builder and kept as PNGs in the files bucket (<company>/letterhead/<uuid>.png).
+ *
+ * It also lists the contract sections from the business's library (contract_sections) that print
+ * on every estimate and every invoice; contracts.ts puts them together with a package's and a
+ * quote's own.
+ */
+import { msg } from "./i18n";
+
+export type HeaderStyle = "classic" | "centered" | "banner";
+export type Lettering = "modern" | "classic";
+/** FieldDeal's letterhead, or the business's own, uploaded. */
+export type LetterheadKind = "built_in" | "custom";
+
+/** A picture cut from the business's own letterhead: where it's kept, and its size in pixels. A type, not an interface, so a template still goes into jsonb as it is. */
+export type LetterheadPicture = {
+  path: string;
+  width: number;
+  height: number;
+  /**
+   * Cut across the page's whole width, from its very edge (every one uploaded since letterheads
+   * print edge to edge): it fills the sheet, where it sits on the stationery. One without lost the
+   * blank paper along its edges and prints inside the page's 0.4 in margin, as it always has.
+   */
+  full_sheet?: true;
+};
+
+export interface TemplateSettings {
+  /** FieldDeal's letterhead (header style, logo and details), or the business's own pictures below. */
+  letterhead: LetterheadKind;
+  /** The top of the business's own letterhead, printed in place of FieldDeal's on the first page. Kept when switching back. */
+  letterhead_header: LetterheadPicture | null;
+  /** The bottom of it, printed in place of the footer's words; null keeps the words. Kept when switching back. */
+  letterhead_footer: LetterheadPicture | null;
+  /** Logo and name on the left with the details on the right, all centered, or a band of color. */
+  header: HeaderStyle;
+  /** The document's color; null uses the business's brand color (Settings → Business). */
+  color: string | null;
+  /** Modern is the app's sans serif; classic is a serif. */
+  font: Lettering;
+  /** The line under the business's name, like "Roofing · Siding · Gutters". */
+  tagline: string;
+  license: string;
+  insurer: string;
+  show_license: boolean;
+  show_insurer: boolean;
+  /** Printed above the signatures. Line breaks are kept. */
+  terms: string;
+  /** Contract sections (contract_sections ids) on every estimate, in order, after the terms. */
+  sections: string[];
+  /** Contract sections on every invoice, in order. */
+  invoice_sections: string[];
+  customer_signs: boolean;
+  customer_label: string;
+  company_signs: boolean;
+  /** Under the company's signature line; empty means "<business> representative". */
+  company_label: string;
+  sign_dates: boolean;
+  footer: string;
+  page_numbers: boolean;
+}
+
+export const TEMPLATE_LIMITS = { name: 80, tagline: 120, license: 60, insurer: 120, terms: 4000, label: 80, footer: 200, sections: 50 } as const;
+
+export const DEFAULT_TERMS =
+  "Payment: a deposit to get on the schedule, and the rest when the work is done.\n" +
+  "Changes: anything not listed here is extra, and only with your OK.\n" +
+  "Warranty: we stand behind our workmanship, plus the manufacturer's warranty on materials.";
+
+/**
+ * The starter terms printed above the signatures, by trade. DEFAULT_TERMS is paving's, roofing's and
+ * landscaping's (unchanged). A lawn company bills after each visit, often to the card on file, and has no
+ * deposits or materials warranty to speak of. The migration that brought these in
+ * (20261101000100_autopay.sql) moved lawn templates still on the old starter to the lawn one.
+ */
+const GENERAL_TERMS =
+  "Payment: due when the work is done, unless we agreed otherwise.\n" +
+  "Changes: anything not listed here is extra, and only with your OK.\n" +
+  "Warranty: we stand behind our workmanship.";
+
+export const TRADE_TERMS: Record<string, string> = {
+  lawn_exterior:
+    "Payment: due after each visit, or charged to your card on file if you're on autopay.\n" +
+    "Skipped visits: if we can't do a visit, we'll tell you, and you won't be charged for it.\n" +
+    "Our work: if something isn't right, tell us within two days and we'll come back or refund the visit.",
+  general: GENERAL_TERMS,
+  paving: DEFAULT_TERMS,
+  roofing_exteriors: DEFAULT_TERMS,
+  landscaping: DEFAULT_TERMS,
+  // Repair trades bill when the work is done, like general.
+  plumbing: GENERAL_TERMS,
+  hvac: GENERAL_TERMS,
+  electrical: GENERAL_TERMS,
+  handyman: GENERAL_TERMS,
+  // Recurring visits and plans bill like lawn.
+  cleaning:
+    "Payment: due after each cleaning, or charged to your card on file if you're on autopay.\n" +
+    "Skipping a cleaning: tell us at least a day ahead.\n" +
+    "Our work: if we missed something, tell us within a day and we'll come back for it.",
+  pool_service:
+    "Payment: your plan is billed each month, or charged to your card on file if you're on autopay.\n" +
+    "Repairs and parts: anything outside your plan is extra, and only with your OK.\n" +
+    "Our work: if something isn't right, tell us and we'll come back.",
+  pest_control:
+    "Payment: due after each treatment, or charged to your card on file if you're on autopay.\n" +
+    "Changes: anything outside your plan is extra, and only with your OK.\n" +
+    "Safety: we'll tell you what we applied and when it's safe to go back in.",
+};
+
+/** The starter terms for a trade; DEFAULT_TERMS when the trade isn't known (or isn't given). */
+export const defaultTerms = (trade?: string | null) => (trade && TRADE_TERMS[trade]) || DEFAULT_TERMS;
+
+/**
+ * The starter terms in Spanish (usted, as a client reads them), line for line the same as the
+ * English ones. Only ever printed in place of terms that are exactly a starter: words the business
+ * typed or changed are its own and never translated. Kept here, beside the English, so the two
+ * can't drift apart without it being seen.
+ *
+ * TODO before Spanish is turned on: have a native Spanish speaker read these (and the legal tone of
+ * "anticipo", "garantía" and "mano de obra") the way a client would.
+ */
+export const DEFAULT_TERMS_ES =
+  "Pago: un anticipo para apartar su lugar en la agenda, y el resto cuando termine el trabajo.\n" +
+  "Cambios: cualquier cosa que no esté en esta lista es extra, y solo con su aprobación.\n" +
+  "Garantía: respaldamos nuestra mano de obra, además de la garantía del fabricante en los materiales.";
+
+const GENERAL_TERMS_ES =
+  "Pago: se paga cuando termine el trabajo, a menos que hayamos acordado otra cosa.\n" +
+  "Cambios: cualquier cosa que no esté en esta lista es extra, y solo con su aprobación.\n" +
+  "Garantía: respaldamos nuestra mano de obra.";
+
+/** The Spanish of each trade's starter terms, in the same shape as TRADE_TERMS. */
+export const TRADE_TERMS_ES: Record<string, string> = {
+  lawn_exterior:
+    "Pago: se paga después de cada visita o se cobra a su tarjeta registrada si tiene pago automático.\n" +
+    "Visitas que no se hacen: si no podemos hacer una visita, se lo avisaremos y no se le cobrará.\n" +
+    "Nuestro trabajo: si algo no está bien, díganos dentro de dos días y volveremos o le reembolsaremos la visita.",
+  general: GENERAL_TERMS_ES,
+  paving: DEFAULT_TERMS_ES,
+  roofing_exteriors: DEFAULT_TERMS_ES,
+  landscaping: DEFAULT_TERMS_ES,
+  plumbing: GENERAL_TERMS_ES,
+  hvac: GENERAL_TERMS_ES,
+  electrical: GENERAL_TERMS_ES,
+  handyman: GENERAL_TERMS_ES,
+  cleaning:
+    "Pago: se paga después de cada limpieza o se cobra a su tarjeta registrada si tiene pago automático.\n" +
+    "Para saltarse una limpieza: avísenos con al menos un día de anticipación.\n" +
+    "Nuestro trabajo: si nos faltó algo, díganos dentro de un día y volveremos a hacerlo.",
+  pool_service:
+    "Pago: su plan se factura cada mes o se cobra a su tarjeta registrada si tiene pago automático.\n" +
+    "Reparaciones y partes: cualquier cosa fuera de su plan es extra y solo con su aprobación.\n" +
+    "Nuestro trabajo: si algo no está bien, díganos y volveremos.",
+  pest_control:
+    "Pago: se paga después de cada tratamiento o se cobra a su tarjeta registrada si tiene pago automático.\n" +
+    "Cambios: cualquier cosa fuera de su plan es extra y solo con su aprobación.\n" +
+    "Seguridad: le diremos qué aplicamos y cuándo es seguro volver a entrar.",
+};
+
+/**
+ * The Spanish starter terms matching these, when they are exactly one of the English starters
+ * (unchanged, fill-ins or not: the starters have none). Compared trimmed, as the documents print
+ * them. Null for the business's own words, which print as typed whatever the document's language.
+ */
+export function spanishStarterTerms(terms: string): string | null {
+  const own = terms.trim();
+  for (const trade of Object.keys(TRADE_TERMS)) {
+    if (own === TRADE_TERMS[trade]) return TRADE_TERMS_ES[trade] ?? DEFAULT_TERMS_ES;
+  }
+  return null;
+}
+
+export const DEFAULT_TEMPLATE: TemplateSettings = {
+  letterhead: "built_in",
+  letterhead_header: null,
+  letterhead_footer: null,
+  header: "classic",
+  color: null,
+  font: "modern",
+  tagline: "",
+  license: "",
+  insurer: "",
+  show_license: true,
+  show_insurer: true,
+  terms: DEFAULT_TERMS,
+  sections: [],
+  invoice_sections: [],
+  customer_signs: true,
+  customer_label: "Customer",
+  company_signs: true,
+  company_label: "",
+  sign_dates: true,
+  footer: "",
+  page_numbers: true,
+};
+
+export const HEADER_STYLES: Array<{ id: HeaderStyle; label: string }> = [
+  { id: "classic", label: msg("Classic") },
+  { id: "centered", label: msg("Centered") },
+  { id: "banner", label: msg("Banner") },
+];
+
+/** The colors offered on the template, besides the business's own. */
+export const TEMPLATE_COLORS: Array<{ name: string; hex: string }> = [
+  { name: msg("Navy"), hex: "#1f4e79" },
+  { name: msg("Forest"), hex: "#2f6b3a" },
+  { name: msg("Brick"), hex: "#a33a2b" },
+  { name: msg("Copper"), hex: "#9a5418" },
+  { name: msg("Teal"), hex: "#1d6b66" },
+  { name: msg("Charcoal"), hex: "#2b2f33" },
+];
+
+const HEX = /^#[0-9a-f]{6}$/i;
+
+/** The most pixels either way a letterhead picture can have: a letter page at 300 dpi. */
+export const LETTERHEAD_MAX_PIXELS = 3300;
+
+const LETTERHEAD_PATH = /^[0-9a-f-]{36}\/letterhead\/[0-9a-f-]{36}\.png$/;
+
+/** A letterhead picture's path in the files bucket (<company>/letterhead/<uuid>.png). */
+export const isLetterheadPath = (path: string) => LETTERHEAD_PATH.test(path);
+
+/** Where a letterhead picture loads from (`base` is the app's address, or "" on its own pages). */
+export const letterheadSrc = (path: string, base = "") => `${base}/api/public/letterhead/${path.replace("/letterhead/", "/")}`;
+
+const text = (value: unknown, max: number, fallback: string) => (typeof value === "string" ? value.slice(0, max) : fallback);
+const flag = (value: unknown, fallback: boolean) => (typeof value === "boolean" ? value : fallback);
+const pixels = (value: unknown) => typeof value === "number" && Number.isInteger(value) && value > 0 && value <= LETTERHEAD_MAX_PIXELS;
+
+function picture(value: unknown): LetterheadPicture | null {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return null;
+  const p = value as Record<string, unknown>;
+  return typeof p.path === "string" && isLetterheadPath(p.path) && pixels(p.width) && pixels(p.height)
+    ? { path: p.path, width: p.width as number, height: p.height as number, ...(p.full_sheet === true && { full_sheet: true as const }) }
+    : null;
+}
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/** A list of ids: uuids only, each once, in order, up to the limit. */
+function ids(value: unknown): string[] {
+  if (!Array.isArray(value)) return [];
+  const seen = new Set<string>();
+  for (const id of value) if (typeof id === "string" && UUID.test(id) && seen.size < TEMPLATE_LIMITS.sections) seen.add(id.toLowerCase());
+  return [...seen];
+}
+
+/**
+ * A template's settings with the defaults filled in. Anything of the wrong type or too long is
+ * dropped or cut. Terms that were never saved are the trade's starter (defaultTerms); saved terms win.
+ */
+export function templateSettings(raw: unknown, trade?: string | null): TemplateSettings {
+  const s = raw && typeof raw === "object" && !Array.isArray(raw) ? (raw as Record<string, unknown>) : {};
+  const d = DEFAULT_TEMPLATE;
+  return {
+    letterhead: s.letterhead === "custom" ? "custom" : d.letterhead,
+    letterhead_header: picture(s.letterhead_header),
+    letterhead_footer: picture(s.letterhead_footer),
+    header: s.header === "centered" || s.header === "banner" || s.header === "classic" ? s.header : d.header,
+    color: typeof s.color === "string" && HEX.test(s.color) ? s.color.toLowerCase() : null,
+    font: s.font === "classic" || s.font === "modern" ? s.font : d.font,
+    tagline: text(s.tagline, TEMPLATE_LIMITS.tagline, d.tagline),
+    license: text(s.license, TEMPLATE_LIMITS.license, d.license),
+    insurer: text(s.insurer, TEMPLATE_LIMITS.insurer, d.insurer),
+    show_license: flag(s.show_license, d.show_license),
+    show_insurer: flag(s.show_insurer, d.show_insurer),
+    terms: text(s.terms, TEMPLATE_LIMITS.terms, defaultTerms(trade)),
+    sections: ids(s.sections),
+    invoice_sections: ids(s.invoice_sections),
+    customer_signs: flag(s.customer_signs, d.customer_signs),
+    customer_label: text(s.customer_label, TEMPLATE_LIMITS.label, d.customer_label),
+    company_signs: flag(s.company_signs, d.company_signs),
+    company_label: text(s.company_label, TEMPLATE_LIMITS.label, d.company_label),
+    sign_dates: flag(s.sign_dates, d.sign_dates),
+    footer: text(s.footer, TEMPLATE_LIMITS.footer, d.footer),
+    page_numbers: flag(s.page_numbers, d.page_numbers),
+  };
+}
+
+/** The paper quotes and invoices are drawn and printed on. */
+export type PaperSize = "letter" | "a4";
+
+/**
+ * Where US Letter is the paper: the US, its territories, and Canada; and Mexico, the Philippines and
+ * the countries of Central and South America that use it too.
+ */
+const LETTER_COUNTRIES = new Set(["US", "PR", "GU", "VI", "AS", "MP", "UM", "CA", "MX", "PH", "CL", "CO", "VE", "CR", "GT", "DO", "PA", "SV", "HN", "NI"]);
+
+/**
+ * The paper a business's quotes and invoices are on, by the country it works in (core countries.ts
+ * businessCountry): US Letter (8.5 × 11 in) in the US, Canada and the other LETTER_COUNTRIES, A4 (210 × 297 mm)
+ * everywhere else.
+ * Letter when the country isn't known, as every document was before.
+ */
+export const paperSize = (country: string | null | undefined): PaperSize => (!country || LETTER_COUNTRIES.has(country) ? "letter" : "a4");
+
+/** The color a document prints in: the template's, else the business's brand color, else navy. */
+export function documentColor(template: Pick<TemplateSettings, "color">, companySettings: unknown): string {
+  if (template.color) return template.color;
+  const branding = companySettings && typeof companySettings === "object" ? (companySettings as { branding?: { color?: unknown } }).branding : null;
+  const brand = branding && typeof branding.color === "string" && HEX.test(branding.color) ? branding.color : null;
+  return brand ?? "#1f4e79";
+}
+
+/**
+ * The pictures of the business's own letterhead a document prints: none with FieldDeal's letterhead.
+ * With its own, the header picture takes the place of FieldDeal's (which still prints without one, so
+ * the top of the page is never blank) and the footer picture takes the place of the footer's words.
+ */
+export function ownLetterhead(template: Pick<TemplateSettings, "letterhead" | "letterhead_header" | "letterhead_footer">): { header: LetterheadPicture | null; footer: LetterheadPicture | null } {
+  if (template.letterhead !== "custom") return { header: null, footer: null };
+  return { header: template.letterhead_header, footer: template.letterhead_footer };
+}
+
+/**
+ * Whether a document prints on the whole sheet, edge to edge: with the business's own letterhead,
+ * when every picture of it was cut full width (full_sheet). A letterhead cut before keeps the margin.
+ */
+export function printsFullSheet(own: { header: LetterheadPicture | null; footer: LetterheadPicture | null }): boolean {
+  const pictures = [own.header, own.footer].filter((p): p is LetterheadPicture => p !== null);
+  return pictures.length > 0 && pictures.every((p) => p.full_sheet === true);
+}
+
+/** The words under the company's signature line. */
+export const companySignatureLabel = (template: Pick<TemplateSettings, "company_label">, companyName: string) =>
+  template.company_label.trim() || `${companyName} representative`;
+
+/**
+ * Which template a document uses: the one it names, else the business's default, else the built-in
+ * defaults (a business that never opened the template builder still gets a clean document, with its
+ * trade's starter terms). The office's printout, the Client Hub and the signed copy all pass the
+ * company's trade, so they print the same terms.
+ */
+export function pickTemplate<T extends { id: string; is_default: boolean; settings: unknown }>(
+  templates: readonly T[],
+  id?: string | null,
+  trade?: string | null,
+): TemplateSettings {
+  const chosen = (id ? templates.find((t) => t.id === id) : undefined) ?? templates.find((t) => t.is_default) ?? templates[0];
+  return templateSettings(chosen?.settings, trade);
+}

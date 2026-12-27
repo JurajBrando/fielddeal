@@ -1,0 +1,4 @@
+.o_database_list {
+    .btn-primary { background-color: $o-brand-primary; border-color: $o-brand-primary; color: #fff; &:hover, &:focus { background-color: lighten($o-brand-primary, 8%); border-color: lighten($o-brand-primary, 8%); } }
+    .btn-link, a { color: $o-brand-primary; }
+}

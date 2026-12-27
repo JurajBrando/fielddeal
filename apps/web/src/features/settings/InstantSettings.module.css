@@ -1,0 +1,9 @@
+.items { display: grid; margin: 0 0 8px; padding: 0; list-style: none; border: 1px solid var(--border); border-radius: 12px; }
+.items li { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 10px 12px; border-bottom: 1px solid var(--divider); }
+.items li:last-child { border-bottom: 0; }
+.items li > span:first-child { flex: 1 1 220px; min-width: 0; display: grid; }
+.items strong { font-weight: 600; }
+.items small { color: var(--text-3); font-size: var(--fs-13); }
+.items :global(.select) { width: auto; max-width: 230px; }
+.items :global(.input) { width: 76px; }
+.part { display: grid; gap: 16px; }

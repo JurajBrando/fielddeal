@@ -1,0 +1,465 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* l10n_sk_hr_payroll_annual_tax_report
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 19.0-20261102\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-11-07 20:43+0000\n"
+"PO-Revision-Date: 2026-11-07 20:43+0000\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"Language: sk\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: nplurals=3; plural=(n==1 ? 0 : n>=2 && n<=4 ? 1 : 2);\n"
+
+#. module: l10n_sk_hr_payroll_annual_tax_report
+#: model:ir.model.fields,field_description:l10n_sk_hr_payroll_annual_tax_report.field_l10n_sk_hlasenie__message_needaction
+msgid "Action Needed"
+msgstr "Potrebná akcia"
+
+#. module: l10n_sk_hr_payroll_annual_tax_report
+#: model:ir.model.fields,field_description:l10n_sk_hr_payroll_annual_tax_report.field_l10n_sk_hlasenie__activity_ids
+msgid "Activities"
+msgstr "Aktivity"
+
+#. module: l10n_sk_hr_payroll_annual_tax_report
+#: model:ir.model.fields,field_description:l10n_sk_hr_payroll_annual_tax_report.field_l10n_sk_hlasenie__activity_exception_decoration
+msgid "Activity Exception Decoration"
+msgstr "Označenie aktivity výnimky"
+
+#. module: l10n_sk_hr_payroll_annual_tax_report
+#: model:ir.model.fields,field_description:l10n_sk_hr_payroll_annual_tax_report.field_l10n_sk_hlasenie__activity_state
+msgid "Activity State"
+msgstr "Stav aktivity"
+
+#. module: l10n_sk_hr_payroll_annual_tax_report
+#: model:ir.model.fields,field_description:l10n_sk_hr_payroll_annual_tax_report.field_l10n_sk_hlasenie__activity_type_icon
+msgid "Activity Type Icon"
+msgstr "Ikona typu aktivity"
+
+#. module: l10n_sk_hr_payroll_annual_tax_report
+#. odoo-python
+#: code:addons/l10n_sk_hr_payroll_annual_tax_report/models/l10n_sk_hlasenie.py:0
+msgid ""
+"An annual settlement exists. Install its reviewed Hlásenie Part V bridge "
+"before exporting."
+msgstr ""
+"Existuje ročné zúčtovanie. Pred exportom nainštalujte jeho overený most pre "
+"časť V Hlásenia."
+
+#. module: l10n_sk_hr_payroll_annual_tax_report
+#: model:ir.actions.act_window,name:l10n_sk_hr_payroll_annual_tax_report.action_l10n_sk_hlasenie
+msgid "Annual tax reconciliation statement"
+msgstr "Hlásenie o vyúčtovaní dane"
+
+#. module: l10n_sk_hr_payroll_annual_tax_report
+#: model:ir.model.fields,field_description:l10n_sk_hr_payroll_annual_tax_report.field_l10n_sk_hlasenie__message_attachment_count
+msgid "Attachment Count"
+msgstr "Počet príloh"
+
+#. module: l10n_sk_hr_payroll_annual_tax_report
+#. odoo-python
+#: code:addons/l10n_sk_hr_payroll_annual_tax_report/models/l10n_sk_hlasenie.py:0
+msgid ""
+"Child bonus requires reviewed child identities and entitlement months in the"
+" annual annex."
+msgstr ""
+"Daňový bonus vyžaduje v ročnej prílohe overenú identitu detí a mesiace "
+"nároku."
+
+#. module: l10n_sk_hr_payroll_annual_tax_report
+#: model:ir.model.fields,field_description:l10n_sk_hr_payroll_annual_tax_report.field_l10n_sk_hlasenie__company_id
+msgid "Company"
+msgstr "Spoločnosť"
+
+#. module: l10n_sk_hr_payroll_annual_tax_report
+#. odoo-python
+#: code:addons/l10n_sk_hr_payroll_annual_tax_report/models/l10n_sk_hlasenie.py:0
+msgid ""
+"Company '%(company)s' needs a 10-digit DIČ (tax identification number) for "
+"the annual tax reconciliation statement <dic> element. Set 'DIČ' on the "
+"company."
+msgstr ""
+"Spoločnosť '%(company)s' potrebuje 10-miestne DIČ (daňové identifikačné "
+"číslo) pre element <dic> hlásenia o vyúčtovaní dane. Nastavte 'DIČ' na "
+"spoločnosti."
+
+#. module: l10n_sk_hr_payroll_annual_tax_report
+#: model:ir.model.fields,field_description:l10n_sk_hr_payroll_annual_tax_report.field_l10n_sk_hlasenie__correction_reference
+msgid "Correction Reference"
+msgstr "Referencia opravy"
+
+#. module: l10n_sk_hr_payroll_annual_tax_report
+#: model:ir.model.fields,field_description:l10n_sk_hr_payroll_annual_tax_report.field_l10n_sk_hlasenie__country_id
+msgid "Country"
+msgstr "Krajina"
+
+#. module: l10n_sk_hr_payroll_annual_tax_report
+#: model:ir.model.fields,field_description:l10n_sk_hr_payroll_annual_tax_report.field_l10n_sk_hlasenie__create_uid
+msgid "Created by"
+msgstr "Vytvoril(a)"
+
+#. module: l10n_sk_hr_payroll_annual_tax_report
+#: model:ir.model.fields,field_description:l10n_sk_hr_payroll_annual_tax_report.field_l10n_sk_hlasenie__create_date
+msgid "Created on"
+msgstr "Vytvorené dňa"
+
+#. module: l10n_sk_hr_payroll_annual_tax_report
+#: model:ir.model.fields,field_description:l10n_sk_hr_payroll_annual_tax_report.field_l10n_sk_hlasenie__currency_id
+msgid "Currency"
+msgstr "Mena"
+
+#. module: l10n_sk_hr_payroll_annual_tax_report
+#: model:ir.model.fields,field_description:l10n_sk_hr_payroll_annual_tax_report.field_l10n_sk_hlasenie__active_submission_id
+msgid "Current submission"
+msgstr "Aktuálne doručenie"
+
+#. module: l10n_sk_hr_payroll_annual_tax_report
+#: model:ir.model.fields,field_description:l10n_sk_hr_payroll_annual_tax_report.field_l10n_sk_hlasenie__date_from
+msgid "Date From"
+msgstr "Dátum od"
+
+#. module: l10n_sk_hr_payroll_annual_tax_report
+#: model:ir.model.fields,field_description:l10n_sk_hr_payroll_annual_tax_report.field_l10n_sk_hlasenie__date_to
+msgid "Date To"
+msgstr "Dátum do"
+
+#. module: l10n_sk_hr_payroll_annual_tax_report
+#: model:ir.model.fields,field_description:l10n_sk_hr_payroll_annual_tax_report.field_l10n_sk_hlasenie__submission_state
+msgid "Delivery"
+msgstr "Doručenie"
+
+#. module: l10n_sk_hr_payroll_annual_tax_report
+#: model:ir.model.fields,field_description:l10n_sk_hr_payroll_annual_tax_report.field_l10n_sk_hlasenie__display_name
+msgid "Display Name"
+msgstr "Zobrazovaný názov"
+
+#. module: l10n_sk_hr_payroll_annual_tax_report
+#. odoo-python
+#: code:addons/l10n_sk_hr_payroll_annual_tax_report/models/l10n_sk_hlasenie.py:0
+msgid ""
+"Employee '%(name)s' needs a 9-10 digit Slovak birth number for the annual "
+"tax annex."
+msgstr ""
+"Zamestnanec '%(name)s' potrebuje pre ročnú daňovú prílohu slovenské rodné "
+"číslo s 9 až 10 číslicami."
+
+#. module: l10n_sk_hr_payroll_annual_tax_report
+#: model:ir.model.fields,field_description:l10n_sk_hr_payroll_annual_tax_report.field_l10n_sk_hlasenie__correction_type
+msgid "Druh hlásenia"
+msgstr "Druh hlásenia"
+
+#. module: l10n_sk_hr_payroll_annual_tax_report
+#: model:ir.model.fields,field_description:l10n_sk_hr_payroll_annual_tax_report.field_l10n_sk_hlasenie__line_ids
+msgid "Employee declarations"
+msgstr "Hlásenia zamestnancov"
+
+#. module: l10n_sk_hr_payroll_annual_tax_report
+#: model:ir.model.fields,field_description:l10n_sk_hr_payroll_annual_tax_report.field_l10n_sk_hlasenie__lines_count
+msgid "Employees"
+msgstr "Zamestnanci"
+
+#. module: l10n_sk_hr_payroll_annual_tax_report
+#: model:ir.model.fields,field_description:l10n_sk_hr_payroll_annual_tax_report.field_l10n_sk_hlasenie__submitted_attachment_id
+msgid "Filed XML"
+msgstr "Podané XML"
+
+#. module: l10n_sk_hr_payroll_annual_tax_report
+#: model:ir.model.fields,field_description:l10n_sk_hr_payroll_annual_tax_report.field_l10n_sk_hlasenie__filed_history_ids
+msgid "Filed history"
+msgstr "História podaní"
+
+#. module: l10n_sk_hr_payroll_annual_tax_report
+#: model:ir.model.fields,field_description:l10n_sk_hr_payroll_annual_tax_report.field_l10n_sk_hlasenie__message_follower_ids
+msgid "Followers"
+msgstr "Odberatelia"
+
+#. module: l10n_sk_hr_payroll_annual_tax_report
+#: model:ir.model.fields,field_description:l10n_sk_hr_payroll_annual_tax_report.field_l10n_sk_hlasenie__message_partner_ids
+msgid "Followers (Partners)"
+msgstr "Odberatelia (partneri)"
+
+#. module: l10n_sk_hr_payroll_annual_tax_report
+#: model:ir.model.fields,help:l10n_sk_hr_payroll_annual_tax_report.field_l10n_sk_hlasenie__activity_type_icon
+msgid "Font awesome icon e.g. fa-tasks"
+msgstr "Ikona písma font awesome, napr. fa-tasks"
+
+#. module: l10n_sk_hr_payroll_annual_tax_report
+#: model_terms:ir.ui.view,arch_db:l10n_sk_hr_payroll_annual_tax_report.view_l10n_sk_hlasenie_form
+msgid "Generate"
+msgstr "Generovať"
+
+#. module: l10n_sk_hr_payroll_annual_tax_report
+#: model:ir.model.fields,field_description:l10n_sk_hr_payroll_annual_tax_report.field_l10n_sk_hlasenie__has_message
+msgid "Has Message"
+msgstr "Má správu"
+
+#. module: l10n_sk_hr_payroll_annual_tax_report
+#: model:ir.model.fields,field_description:l10n_sk_hr_payroll_annual_tax_report.field_l10n_sk_hlasenie__id
+msgid "ID"
+msgstr "ID"
+
+#. module: l10n_sk_hr_payroll_annual_tax_report
+#: model:ir.model.fields,field_description:l10n_sk_hr_payroll_annual_tax_report.field_l10n_sk_hlasenie__activity_exception_icon
+msgid "Icon"
+msgstr "Ikona"
+
+#. module: l10n_sk_hr_payroll_annual_tax_report
+#: model:ir.model.fields,help:l10n_sk_hr_payroll_annual_tax_report.field_l10n_sk_hlasenie__activity_exception_icon
+msgid "Icon to indicate an exception activity."
+msgstr "Ikona indikujúca výnimočnú aktivitu."
+
+#. module: l10n_sk_hr_payroll_annual_tax_report
+#: model:ir.model.fields,help:l10n_sk_hr_payroll_annual_tax_report.field_l10n_sk_hlasenie__message_needaction
+msgid "If checked, new messages require your attention."
+msgstr "Ak označené, potom nové správy vyžadujú vašu pozornosť."
+
+#. module: l10n_sk_hr_payroll_annual_tax_report
+#: model:ir.model.fields,help:l10n_sk_hr_payroll_annual_tax_report.field_l10n_sk_hlasenie__message_has_error
+#: model:ir.model.fields,help:l10n_sk_hr_payroll_annual_tax_report.field_l10n_sk_hlasenie__message_has_sms_error
+msgid "If checked, some messages have a delivery error."
+msgstr "Ak je začiarknuté, niektoré správy majú chybu doručenia."
+
+#. module: l10n_sk_hr_payroll_annual_tax_report
+#: model:ir.model.fields,field_description:l10n_sk_hr_payroll_annual_tax_report.field_l10n_sk_hlasenie__is_correction
+msgid "Is Correction"
+msgstr "Je oprava"
+
+#. module: l10n_sk_hr_payroll_annual_tax_report
+#: model:ir.model.fields,field_description:l10n_sk_hr_payroll_annual_tax_report.field_l10n_sk_hlasenie__message_is_follower
+msgid "Is Follower"
+msgstr "Je odberateľ"
+
+#. module: l10n_sk_hr_payroll_annual_tax_report
+#: model:ir.model.fields,field_description:l10n_sk_hr_payroll_annual_tax_report.field_l10n_sk_hlasenie__write_uid
+msgid "Last Updated by"
+msgstr "Naposledy upravil(a)"
+
+#. module: l10n_sk_hr_payroll_annual_tax_report
+#: model:ir.model.fields,field_description:l10n_sk_hr_payroll_annual_tax_report.field_l10n_sk_hlasenie__write_date
+msgid "Last Updated on"
+msgstr "Naposledy upravené dňa"
+
+#. module: l10n_sk_hr_payroll_annual_tax_report
+#: model_terms:ir.ui.view,arch_db:l10n_sk_hr_payroll_annual_tax_report.view_l10n_sk_hlasenie_form
+msgid "Mark Submitted"
+msgstr "Označiť ako odoslané"
+
+#. module: l10n_sk_hr_payroll_annual_tax_report
+#: model:ir.model.fields,field_description:l10n_sk_hr_payroll_annual_tax_report.field_l10n_sk_hlasenie__message_has_error
+msgid "Message Delivery error"
+msgstr "Chyba doručenia správy"
+
+#. module: l10n_sk_hr_payroll_annual_tax_report
+#: model:ir.model.fields,field_description:l10n_sk_hr_payroll_annual_tax_report.field_l10n_sk_hlasenie__message_ids
+msgid "Messages"
+msgstr "Správy"
+
+#. module: l10n_sk_hr_payroll_annual_tax_report
+#: model:ir.model.fields,field_description:l10n_sk_hr_payroll_annual_tax_report.field_l10n_sk_hlasenie__month
+msgid "Month"
+msgstr "Mesiac"
+
+#. module: l10n_sk_hr_payroll_annual_tax_report
+#: model:ir.model.fields,field_description:l10n_sk_hr_payroll_annual_tax_report.field_l10n_sk_hlasenie__my_activity_date_deadline
+msgid "My Activity Deadline"
+msgstr "Termín mojej aktivity"
+
+#. module: l10n_sk_hr_payroll_annual_tax_report
+#: model:ir.model.fields,field_description:l10n_sk_hr_payroll_annual_tax_report.field_l10n_sk_hlasenie__name
+msgid "Name"
+msgstr "Názov"
+
+#. module: l10n_sk_hr_payroll_annual_tax_report
+#: model:ir.model.fields,field_description:l10n_sk_hr_payroll_annual_tax_report.field_l10n_sk_hlasenie__activity_calendar_event_id
+msgid "Next Activity Calendar Event"
+msgstr "Kalendár ďalších aktivít eventu"
+
+#. module: l10n_sk_hr_payroll_annual_tax_report
+#: model:ir.model.fields,field_description:l10n_sk_hr_payroll_annual_tax_report.field_l10n_sk_hlasenie__activity_date_deadline
+msgid "Next Activity Deadline"
+msgstr "Termín ďalšej aktivity"
+
+#. module: l10n_sk_hr_payroll_annual_tax_report
+#: model:ir.model.fields,field_description:l10n_sk_hr_payroll_annual_tax_report.field_l10n_sk_hlasenie__activity_summary
+msgid "Next Activity Summary"
+msgstr "Zhrnutie ďalšej aktivity"
+
+#. module: l10n_sk_hr_payroll_annual_tax_report
+#: model:ir.model.fields,field_description:l10n_sk_hr_payroll_annual_tax_report.field_l10n_sk_hlasenie__activity_type_id
+msgid "Next Activity Type"
+msgstr "Typ ďalšej aktivity"
+
+#. module: l10n_sk_hr_payroll_annual_tax_report
+#: model:ir.model.fields,field_description:l10n_sk_hr_payroll_annual_tax_report.field_l10n_sk_hlasenie__message_needaction_counter
+msgid "Number of Actions"
+msgstr "Počet akcií"
+
+#. module: l10n_sk_hr_payroll_annual_tax_report
+#: model:ir.model.fields,field_description:l10n_sk_hr_payroll_annual_tax_report.field_l10n_sk_hlasenie__message_has_error_counter
+msgid "Number of errors"
+msgstr "Počet chýb"
+
+#. module: l10n_sk_hr_payroll_annual_tax_report
+#: model:ir.model.fields,help:l10n_sk_hr_payroll_annual_tax_report.field_l10n_sk_hlasenie__message_needaction_counter
+msgid "Number of messages requiring action"
+msgstr "Počet správ vyžadujúcich akciu"
+
+#. module: l10n_sk_hr_payroll_annual_tax_report
+#: model:ir.model.fields,help:l10n_sk_hr_payroll_annual_tax_report.field_l10n_sk_hlasenie__message_has_error_counter
+msgid "Number of messages with delivery error"
+msgstr "Počet správ s chybou doručenia"
+
+#. module: l10n_sk_hr_payroll_annual_tax_report
+#: model:ir.model.fields,help:l10n_sk_hr_payroll_annual_tax_report.field_l10n_sk_hlasenie__payment_date
+msgid ""
+"Payday reported to the authority (SK denVyplaty). Defaults to the period "
+"end."
+msgstr ""
+"Dátum výplaty hlásený úradu (SK denVyplaty). Predvolene je to koniec "
+"obdobia."
+
+#. module: l10n_sk_hr_payroll_annual_tax_report
+#: model:ir.model.fields,field_description:l10n_sk_hr_payroll_annual_tax_report.field_l10n_sk_hlasenie__payment_date
+msgid "Payment Date"
+msgstr "Dátum výplaty"
+
+#. module: l10n_sk_hr_payroll_annual_tax_report
+#: model:ir.model.fields,field_description:l10n_sk_hr_payroll_annual_tax_report.field_l10n_sk_hlasenie__report_code
+msgid "Report Code"
+msgstr "Kód výkazu"
+
+#. module: l10n_sk_hr_payroll_annual_tax_report
+#: model_terms:ir.ui.view,arch_db:l10n_sk_hr_payroll_annual_tax_report.view_l10n_sk_hlasenie_form
+msgid "Reset to Draft"
+msgstr "Vrátiť do konceptu"
+
+#. module: l10n_sk_hr_payroll_annual_tax_report
+#: model:ir.model.fields,field_description:l10n_sk_hr_payroll_annual_tax_report.field_l10n_sk_hlasenie__activity_user_id
+msgid "Responsible User"
+msgstr "Zodpovedný užívateľ"
+
+#. module: l10n_sk_hr_payroll_annual_tax_report
+#. odoo-python
+#: code:addons/l10n_sk_hr_payroll_annual_tax_report/models/l10n_sk_hlasenie.py:0
+msgid ""
+"Review foreign residence and identification before exporting this employee."
+msgstr ""
+"Pred exportom tohto zamestnanca overte zahraničný pobyt a identifikačné "
+"údaje."
+
+#. module: l10n_sk_hr_payroll_annual_tax_report
+#: model:ir.ui.menu,name:l10n_sk_hr_payroll_annual_tax_report.menu_l10n_sk_hlasenie
+msgid "SK annual tax reconciliation statement"
+msgstr "SK hlásenie o vyúčtovaní dane"
+
+#. module: l10n_sk_hr_payroll_annual_tax_report
+#: model:ir.model,name:l10n_sk_hr_payroll_annual_tax_report.model_l10n_sk_hlasenie
+msgid "SK annual tax reconciliation statement (§ 39 ods. 9)"
+msgstr "SK hlásenie o vyúčtovaní dane (§ 39 ods. 9)"
+
+#. module: l10n_sk_hr_payroll_annual_tax_report
+#: model:ir.model.fields,field_description:l10n_sk_hr_payroll_annual_tax_report.field_l10n_sk_hlasenie__message_has_sms_error
+msgid "SMS Delivery error"
+msgstr "Chyba doručenia SMS"
+
+#. module: l10n_sk_hr_payroll_annual_tax_report
+#: model:ir.model.fields,field_description:l10n_sk_hr_payroll_annual_tax_report.field_l10n_sk_hlasenie__state
+msgid "State"
+msgstr "Stav"
+
+#. module: l10n_sk_hr_payroll_annual_tax_report
+#: model:ir.model.fields,help:l10n_sk_hr_payroll_annual_tax_report.field_l10n_sk_hlasenie__activity_state
+msgid ""
+"Status based on activities\n"
+"Overdue: Due date is already passed\n"
+"Today: Activity date is today\n"
+"Planned: Future activities."
+msgstr ""
+"Stav založený na aktivitách\n"
+"Po termíne: termín vypršal\n"
+"Dnešné: termín aktivity je dnes\n"
+"Budúce: budúce aktivity."
+
+#. module: l10n_sk_hr_payroll_annual_tax_report
+#: model:ir.model.fields,field_description:l10n_sk_hr_payroll_annual_tax_report.field_l10n_sk_hlasenie__submission_reference
+msgid "Submission Reference"
+msgstr "Referencia podania"
+
+#. module: l10n_sk_hr_payroll_annual_tax_report
+#: model:ir.model.fields,field_description:l10n_sk_hr_payroll_annual_tax_report.field_l10n_sk_hlasenie__submission_ids
+msgid "Submissions"
+msgstr "Podania"
+
+#. module: l10n_sk_hr_payroll_annual_tax_report
+#: model:ir.model.fields,field_description:l10n_sk_hr_payroll_annual_tax_report.field_l10n_sk_hlasenie__submitted_date
+msgid "Submitted Date"
+msgstr "Dátum odoslania"
+
+#. module: l10n_sk_hr_payroll_annual_tax_report
+#: model:ir.model.fields,help:l10n_sk_hr_payroll_annual_tax_report.field_l10n_sk_hlasenie__is_correction
+msgid "Technical: true for anything that amends an earlier filing."
+msgstr "Technické: pravda pre všetko, čo opravuje skoršie podanie."
+
+#. module: l10n_sk_hr_payroll_annual_tax_report
+#. odoo-python
+#: code:addons/l10n_sk_hr_payroll_annual_tax_report/models/l10n_sk_hlasenie.py:0
+msgid ""
+"The 2026 annual statement has a new statutory layout. Do not file rh2023 XML"
+" for 2026 or later; install a reviewed current form adapter."
+msgstr ""
+"Hlásenie za rok 2026 má nové predpísané usporiadanie. Nepodávajte XML rh2023"
+" za rok 2026 ani neskôr; nainštalujte overený adaptér aktuálneho formulára."
+
+#. module: l10n_sk_hr_payroll_annual_tax_report
+#: model:ir.model.fields,help:l10n_sk_hr_payroll_annual_tax_report.field_l10n_sk_hlasenie__correction_reference
+msgid ""
+"The authority's reference for the filing being amended, where the receiving "
+"system needs it to match the two up."
+msgstr ""
+"Referencia úradu na opravované podanie, ak ju prijímajúci systém potrebuje "
+"na spárovanie oboch."
+
+#. module: l10n_sk_hr_payroll_annual_tax_report
+#: model:ir.model.fields,help:l10n_sk_hr_payroll_annual_tax_report.field_l10n_sk_hlasenie__activity_exception_decoration
+msgid "Type of the exception activity on record."
+msgstr "Typ výnimočnej aktivity v zázname."
+
+#. module: l10n_sk_hr_payroll_annual_tax_report
+#: model:ir.model.fields,field_description:l10n_sk_hr_payroll_annual_tax_report.field_l10n_sk_hlasenie__version_id
+msgid "Version"
+msgstr "Verzia"
+
+#. module: l10n_sk_hr_payroll_annual_tax_report
+#: model:ir.model.fields,field_description:l10n_sk_hr_payroll_annual_tax_report.field_l10n_sk_hlasenie__website_message_ids
+msgid "Website Messages"
+msgstr "Správy webstránok"
+
+#. module: l10n_sk_hr_payroll_annual_tax_report
+#: model:ir.model.fields,help:l10n_sk_hr_payroll_annual_tax_report.field_l10n_sk_hlasenie__website_message_ids
+msgid "Website communication history"
+msgstr "História komunikácie webstránok"
+
+#. module: l10n_sk_hr_payroll_annual_tax_report
+#: model:ir.model.fields,help:l10n_sk_hr_payroll_annual_tax_report.field_l10n_sk_hlasenie__correction_type
+msgid ""
+"Whether this is the ordinary filing for the period or an amendment to one "
+"already sent. The choices are limited to what this particular authority "
+"accepts."
+msgstr ""
+"Či ide o riadne podanie za obdobie alebo o opravu už odoslaného. Voľby sú "
+"obmedzené na to, čo tento konkrétny úrad prijíma."
+
+#. module: l10n_sk_hr_payroll_annual_tax_report
+#: model:ir.model.fields,field_description:l10n_sk_hr_payroll_annual_tax_report.field_l10n_sk_hlasenie__xml_attachment_id
+msgid "Xml Attachment"
+msgstr "Príloha XML"
+
+#. module: l10n_sk_hr_payroll_annual_tax_report
+#: model:ir.model.fields,field_description:l10n_sk_hr_payroll_annual_tax_report.field_l10n_sk_hlasenie__year
+msgid "Year"
+msgstr "Rok"

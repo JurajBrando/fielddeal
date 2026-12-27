@@ -1,0 +1,196 @@
+import { and, eq, sql } from "drizzle-orm";
+import { db } from "@/lib/db";
+import { mailboxes, outreachCampaigns } from "./schema";
+import { testMailboxConnection } from "./gmail";
+import { findServers } from "./smtp";
+import { forgetSmtpAccount, saveSmtpAccount } from "./smtpAccounts";
+import { settingsFor, type MailboxRow, type SmtpSettings } from "./smtpSettings";
+import { channelRules } from "@/lib/channels/rules.server";
+import { mailboxHoursFromWeekly } from "./workingHours";
+import type { MailboxSettingsUpdate } from "./mailboxSettings";
+import { currentOrganizationId, inOrg } from "@/lib/tenancy/scope";
+
+export async function listMailboxes() {
+  return db.select().from(mailboxes).where(inOrg(mailboxes)).orderBy(mailboxes.createdAt);
+}
+
+export async function getMailbox(id: string) {
+  const [row] = await db.select().from(mailboxes).where(and(inOrg(mailboxes), eq(mailboxes.id, id))).limit(1);
+  return row ?? null;
+}
+
+/**
+ * Changes a mailbox's display name and/or daily limit (parsed by
+ * `parseMailboxSettings`). Today's sent count is left alone, so lowering the
+ * limit below it just stops the mailbox for the rest of the day. False when
+ * the organization has no such mailbox.
+ */
+export async function updateMailboxSettings(id: string, update: MailboxSettingsUpdate): Promise<boolean> {
+  const [row] = await db
+    .update(mailboxes)
+    .set({ ...update, updatedAt: new Date() })
+    .where(and(inOrg(mailboxes), eq(mailboxes.id, id)))
+    .returning({ id: mailboxes.id });
+  return !!row;
+}
+
+/**
+ * Pauses a connected mailbox by hand: it stops sending (campaigns and
+ * automatic CRM follow-ups) until someone resumes it with the connection
+ * test. The same status the bounce pause uses (mailboxHealth.server.ts).
+ */
+export async function pauseMailbox(id: string, pausedBy: string | null): Promise<boolean> {
+  const when = new Date();
+  const [row] = await db
+    .update(mailboxes)
+    .set({
+      status: "disabled",
+      lastError: `Paused${pausedBy ? ` by ${pausedBy}` : ""} on ${when.toISOString().slice(0, 10)}. Use Resume to send again.`,
+      updatedAt: when,
+    })
+    .where(and(inOrg(mailboxes), eq(mailboxes.id, id), eq(mailboxes.status, "connected")))
+    .returning({ id: mailboxes.id });
+  return !!row;
+}
+
+export type ConnectMailboxResult =
+  | { ok: true; mailboxId: string; status: "connected" }
+  | { ok: false; error: string };
+
+/**
+ * Adds (or re-tests) a mailbox: stores the row, calls Gmail to verify our
+ * service account can actually impersonate this address, then records the
+ * outcome. This is the entire "connect" flow — no OAuth screen, no password.
+ */
+export async function connectMailbox(input: {
+  emailAddress: string;
+  displayName?: string | null;
+  /** Undefined leaves any existing signature untouched (e.g. on a retest); pass "" to explicitly clear it. */
+  signatureHtml?: string | null;
+}): Promise<ConnectMailboxResult> {
+  const emailAddress = input.emailAddress.trim().toLowerCase();
+  if (!emailAddress || !emailAddress.includes("@")) {
+    return { ok: false, error: `invalid email: "${input.emailAddress}"` };
+  }
+
+  const [existing] = await db
+    .select()
+    .from(mailboxes)
+    .where(and(inOrg(mailboxes), eq(mailboxes.emailAddress, emailAddress)))
+    .limit(1);
+  if (!existing) {
+    // A Gmail mailbox belongs to exactly one organization (email_address is
+    // globally unique), so one already connected elsewhere cannot be added.
+    const [elsewhere] = await db
+      .select({ id: mailboxes.id })
+      .from(mailboxes)
+      .where(eq(mailboxes.emailAddress, emailAddress))
+      .limit(1);
+    if (elsewhere) return { ok: false, error: `${emailAddress} is already connected to another organization` };
+  }
+
+  // A new mailbox starts from the organization's sending rules; after that its
+  // own limit and hours are edited per mailbox.
+  const rules = existing ? null : await channelRules("email");
+  const mailboxId =
+    existing?.id ??
+    (
+      await db
+        .insert(mailboxes)
+        .values({
+          organizationId: currentOrganizationId(),
+          emailAddress,
+          displayName: input.displayName?.trim() || null,
+          signatureHtml: input.signatureHtml?.trim() || null,
+          status: "connecting",
+          dailySendLimit: rules!.dailySendLimit,
+          workingHours: mailboxHoursFromWeekly(rules!.sendingHours),
+        })
+        .returning({ id: mailboxes.id })
+    )[0].id;
+
+  const test = await testMailboxConnection(emailAddress);
+
+  if (test.ok) {
+    await db
+      .update(mailboxes)
+      .set({
+        status: "connected",
+        lastError: null,
+        consecutiveRefusals: 0,
+        lastTestedAt: new Date(),
+        lastHistoryId: test.historyId,
+        displayName: input.displayName?.trim() || existing?.displayName || null,
+        ...(input.signatureHtml !== undefined ? { signatureHtml: input.signatureHtml?.trim() || null } : {}),
+        updatedAt: new Date(),
+      })
+      .where(and(inOrg(mailboxes), eq(mailboxes.id, mailboxId)));
+    return { ok: true, mailboxId, status: "connected" };
+  }
+
+  await db
+    .update(mailboxes)
+    .set({ status: "failed", lastError: test.error, lastTestedAt: new Date(), updatedAt: new Date() })
+    .where(and(inOrg(mailboxes), eq(mailboxes.id, mailboxId)));
+  return { ok: false, error: test.error };
+}
+
+/** Adds or updates a mailbox on its own SMTP and IMAP servers, found from its address where they weren't given, and tests both. */
+export async function connectSmtpMailbox(row: MailboxRow): Promise<ConnectMailboxResult> {
+  try {
+    const found = row.smtpHost && row.imapHost ? null : await findServers(row.email);
+    await saveSmtpAccount(row.email, settingsFor(row, found));
+  } catch (error) {
+    return { ok: false, error: error instanceof Error ? error.message : String(error) };
+  }
+  const result = await finishSmtpMailbox({ emailAddress: row.email, displayName: row.name, signatureHtml: row.signature ?? undefined });
+  if (row.dailyLimit) {
+    await db.update(mailboxes).set({ dailySendLimit: Math.min(row.dailyLimit, 500), updatedAt: new Date() }).where(and(inOrg(mailboxes), eq(mailboxes.emailAddress, row.email)));
+  }
+  return result;
+}
+
+/** Adds a mailbox someone signed in to with Google or Microsoft (mailSignIn.ts). */
+export async function connectSignedInMailbox(emailAddress: string, settings: SmtpSettings, displayName: string | null): Promise<ConnectMailboxResult> {
+  try {
+    await saveSmtpAccount(emailAddress, settings);
+  } catch (error) {
+    return { ok: false, error: error instanceof Error ? error.message : String(error) };
+  }
+  return finishSmtpMailbox({ emailAddress, displayName });
+}
+
+async function finishSmtpMailbox(mailbox: Parameters<typeof connectMailbox>[0]): Promise<ConnectMailboxResult> {
+  const known = async () => (await db.select({ id: mailboxes.id, hours: mailboxes.workingHours }).from(mailboxes).where(and(inOrg(mailboxes), eq(mailboxes.emailAddress, mailbox.emailAddress))).limit(1))[0];
+  const before = await known();
+  const result = await connectMailbox(mailbox);
+  const now = await known();
+  // Its passwords are only kept beside a mailbox that's ours.
+  if (!now) await forgetSmtpAccount(mailbox.emailAddress);
+  // A new one starts on this server's own time zone.
+  const timezone = process.env.TZ_NAME?.trim();
+  if (now && !before && timezone) await db.update(mailboxes).set({ workingHours: { ...now.hours, timezone } }).where(and(inOrg(mailboxes), eq(mailboxes.id, now.id)));
+  return result;
+}
+
+/** Re-runs the connection test for an already-added mailbox. Leaves its signature untouched. */
+export async function retestMailbox(id: string): Promise<ConnectMailboxResult> {
+  const mailbox = await getMailbox(id);
+  if (!mailbox) return { ok: false, error: "mailbox not found" };
+  return connectMailbox({ emailAddress: mailbox.emailAddress, displayName: mailbox.displayName });
+}
+
+export async function deleteMailbox(id: string) {
+  const mailbox = await getMailbox(id);
+  if (mailbox) await forgetSmtpAccount(mailbox.emailAddress);
+  await db.transaction(async (tx) => {
+    // A campaign that named this mailbox stops naming it. One left with none
+    // sends nothing new until someone chooses again (its page says so); it
+    // never falls back to every mailbox on its own.
+    await tx
+      .update(outreachCampaigns)
+      .set({ mailboxIds: sql`array_remove(${outreachCampaigns.mailboxIds}, ${id}::uuid)`, updatedAt: new Date() })
+      .where(and(inOrg(outreachCampaigns), sql`${id}::uuid = any(${outreachCampaigns.mailboxIds})`));
+    await tx.delete(mailboxes).where(and(inOrg(mailboxes), eq(mailboxes.id, id)));
+  });
+}

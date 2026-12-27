@@ -1,0 +1,219 @@
+/* Packages (Roofing → Packages, and /packages for every trade), as App-Roofing.dc.html draws it: a
+   300px column with the packages as quiet rows and the price range and ABC sections under them, and
+   the package picked beside it, its parts as sections on hairlines (no cards). A package's picture,
+   its highlights and the cards an estimate starts from are PackageCards.module.css. */
+
+.layout { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 36px; align-items: start; }
+.layout[data-single] { grid-template-columns: minmax(0, 1fr); }
+.side { display: grid; gap: 28px; min-width: 0; }
+.main { min-width: 0; }
+/* One column on a phone or a tablet held upright: the packages, the one picked, then the settings. */
+@media (max-width: 900px) {
+  .layout { grid-template-columns: minmax(0, 1fr); gap: 28px; }
+  .side { display: contents; }
+  .listBlock { order: 0; }
+  .main { order: 1; }
+  .settings { order: 2; }
+}
+.settings { display: grid; gap: 28px; min-width: 0; }
+
+/* The packages: quiet rows, the one picked on a fill */
+.list { list-style: none; margin: 0 -8px; padding: 0; display: grid; gap: 2px; }
+.pkg {
+  display: grid; grid-template-columns: 36px minmax(0, 1fr); gap: 12px; align-items: center; width: 100%; min-height: 56px; padding: 10px 8px;
+  border: 0; border-radius: var(--radius-control); background: none; color: var(--ink);
+  font: inherit; text-align: left; cursor: pointer; transition: background var(--dur-fast);
+}
+.pkg:hover { background: var(--fill); }
+.pkg[aria-current="true"] { background: var(--fill-2); }
+.pkg:focus-visible { outline: 2px solid var(--green); outline-offset: -2px; }
+.pkgText { display: grid; gap: 1px; min-width: 0; }
+.pkgName { display: flex; align-items: center; gap: 6px; min-width: 0; font-size: var(--fs-13); font-weight: 600; line-height: 1.35; }
+.pkgName > span:first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pkgName :global(.tag) { flex: none; height: 18px; font-size: var(--fs-11); }
+.pkgSub { font-size: var(--fs-12); line-height: 1.4; color: var(--text-3); }
+/* A package still on the example warranty setup gave it: amber words, as it needs someone to act. */
+.flag { display: inline-flex; align-items: center; gap: 4px; font-size: var(--fs-12); font-weight: 600; color: var(--warning); }
+.flag :global(svg) { width: 12px; height: 12px; }
+.tile { width: 36px; aspect-ratio: 1; border-radius: 8px; }
+.addPkg {
+  display: flex; align-items: center; gap: 12px; width: 100%; min-height: 40px; padding: 0 8px;
+  border: 0; border-radius: var(--radius-control); background: none; color: var(--green-dark);
+  font: inherit; font-size: var(--fs-13); font-weight: 600; cursor: pointer;
+}
+.addPkg:hover:not(:disabled) { background: var(--fill); }
+.addPkg:focus-visible { outline: 2px solid var(--green); outline-offset: -2px; }
+.addPkg > :global(svg) { margin: 0 10px 0 10px; }
+.examples { margin-bottom: 4px; }
+
+/* The settings beside the list */
+.rangeFields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.rangeFields :global(.field) { min-width: 0; }
+/* Both fields as wide as their column (MoneyInput sets its own width inline). */
+.rangeFields :global(.input-group) { width: 100% !important; }
+.ink { color: var(--ink); font-weight: 600; }
+.example { margin: 8px 0 0; font-size: var(--fs-12); line-height: 1.5; color: var(--text-3); }
+.sideText { margin: 0; font-size: var(--fs-13); line-height: 1.5; color: var(--text-2); }
+.line { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; min-height: 40px; padding: 6px 0; border-bottom: 1px solid var(--row-divider); font-size: var(--fs-13); }
+.line > :global(.grow) { flex: 1 1 140px; min-width: 0; color: var(--text-3); }
+.sideActions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin-top: 10px; }
+.abc {
+  display: inline-block; flex: none; margin-right: 6px; padding: 1px 4px;
+  border: 1px solid var(--border); border-radius: var(--radius-sm); color: var(--text-2);
+  font-size: var(--fs-11); font-weight: 700; letter-spacing: 0.02em; line-height: 1.25; vertical-align: 1px;
+}
+
+/* One package */
+.editor { display: grid; gap: 32px; min-width: 0; max-width: 1040px; container-type: inline-size; }
+.note { margin: 0; font-size: var(--fs-12); line-height: 1.5; color: var(--text-3); }
+.notes { display: grid; gap: 6px; margin-top: 10px; }
+.notes :global(.callout) { margin: 0; }
+
+.head { display: grid; grid-template-columns: minmax(0, 1fr) 160px auto; gap: 12px; align-items: end; }
+.nameField :global(.input) { font-size: var(--fs-15); font-weight: 600; }
+.headActions { display: flex; gap: 2px; align-items: center; }
+.headActions :global(.btn) { height: var(--control); }
+.readHead { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.title { margin: 0; font-size: var(--fs-20); font-weight: 700; letter-spacing: -0.015em; }
+@media (max-width: 600px) {
+  .head { grid-template-columns: minmax(0, 1fr) auto; }
+  .nameField { grid-column: 1 / -1; }
+}
+/* Beside the package list on a laptop the editor is narrow too: the name gets its own row rather than a few letters' width. */
+@container (max-width: 560px) {
+  .head { grid-template-columns: minmax(0, 1fr) auto; }
+  .nameField { grid-column: 1 / -1; }
+  /* A section's switch or add button goes under its title rather than squeezing it onto three lines. */
+  .editor :global(.sec-head) { flex-wrap: wrap; row-gap: 8px; }
+}
+
+.look { display: grid; gap: 16px; }
+.pictureRow { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 12px 18px; }
+.editorPicture { width: 132px; border-radius: 10px; }
+.pictureSide { flex: 1 1 260px; min-width: 0; display: grid; gap: 10px; justify-items: start; }
+.pictureButtons { display: flex; flex-wrap: wrap; gap: 4px; margin-left: -10px; }
+.pictureHint { font-size: var(--fs-12); line-height: 1.5; color: var(--text-3); }
+.styleLabel { font-size: var(--fs-12); color: var(--text-3); }
+.styleRow :global(svg) { border-radius: 3px; }
+@media (max-width: 600px) {
+  .editorPicture { width: 104px; }
+}
+
+/* The price a square, as hairline rows: label on the left, figure on the right */
+.ledger { display: grid; margin: 0; font-size: var(--fs-13); }
+.lrow {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 14px;
+  min-height: 42px; padding: 6px 0; border-bottom: 1px solid var(--row-divider);
+}
+.lrow > dt { display: grid; gap: 1px; min-width: 0; color: var(--text-2); }
+.lrow > dt small { font-size: var(--fs-12); color: var(--text-3); }
+.lrow > dd { display: inline-flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px; margin: 0 0 0 auto; color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums; }
+.lrow[data-total] { min-height: 46px; border-bottom-color: var(--divider); }
+.lrow[data-total] > dt { color: var(--ink); font-weight: 650; }
+.lrow[data-total] > dd { font-size: var(--fs-15); font-weight: 700; }
+.lrow :global(.input-group) { width: auto; }
+.conv { font-size: var(--fs-12); font-weight: 400; color: var(--text-3); }
+.markupSwitch { padding: 2px; }
+.markupSwitch button { height: 24px; padding: 0 8px; font-size: var(--fs-12); }
+
+/* Its source (set by hand, or following ABC) beside the heading, and the typical roof's size beside
+   its own: under the heading on a phone. */
+.priceSection :global(.sec-action .segmented) { flex-wrap: nowrap; }
+@media (max-width: 600px) {
+  :is(.priceSection, .typicalSection) :global(.sec-head) { flex-wrap: wrap; row-gap: 6px; padding-bottom: 10px; }
+  :is(.priceSection, .typicalSection) :global(.sec-action) { flex-basis: 100%; margin-left: 0; }
+  .priceSection :global(.sec-action .segmented) { display: flex; width: 100%; }
+  .priceSection :global(.sec-action .segmented button) { flex: 1; }
+}
+
+/* On a typical roof */
+.squares { display: inline-flex; align-items: center; gap: 6px; font-size: var(--fs-13); color: var(--text-3); }
+.squares :global(.input) { width: 64px; height: var(--control-sm); text-align: right; }
+.strip { margin-top: -12px; border-top: 0; }
+
+/* Always on this roof */
+.rows { container-type: inline-size; }
+.rowList { list-style: none; margin: 0; padding: 0; }
+.row {
+  display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1.2fr) 104px 120px 58px 28px;
+  grid-template-areas: "name how price cost margin remove";
+  gap: 10px; align-items: center; min-height: 40px; padding: 7px 0; border-bottom: 1px solid var(--row-divider); font-size: var(--fs-13);
+}
+.rowHead { min-height: 32px; padding: 0; margin-top: -12px; font-size: var(--fs-12); font-weight: 500; color: var(--quiet); }
+.num { text-align: right; font-variant-numeric: tabular-nums; }
+.sub { display: block; margin-top: 1px; font-size: var(--fs-12); font-weight: 400; color: var(--text-3); }
+.cellName { grid-area: name; min-width: 0; overflow-wrap: anywhere; }
+.cellName strong { font-weight: 600; }
+.cellHow { grid-area: how; min-width: 0; color: var(--text-3); }
+.cellPrice { grid-area: price; }
+.follows { color: var(--green-dark); }
+.cellCost { grid-area: cost; min-width: 0; text-align: right; font-variant-numeric: tabular-nums; color: var(--text-2); }
+.cellCost .sub { text-align: right; }
+/* Margins stay quiet; one under LOW_MARGIN is amber words, as someone should look at it. */
+.cellMargin { grid-area: margin; color: var(--text-3); }
+.cellMargin svg { vertical-align: -2px; margin-right: 3px; }
+.row[data-low] .cellMargin { color: var(--warning); font-weight: 600; }
+.cellRemove { grid-area: remove; display: flex; justify-content: flex-end; }
+.cellRemove :global(.btn) { width: 28px; height: 28px; padding: 0; color: var(--quiet); }
+.cellRemove :global(.btn:hover) { color: var(--ink); }
+.count { display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.count :global(.input) { width: 64px; height: var(--control-sm); }
+@container (max-width: 600px) {
+  .rowHead { display: none; }
+  .row {
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    grid-template-areas: "name price remove" "how margin margin" "cost cost cost";
+    gap: 2px 12px; padding: 10px 0;
+  }
+  .cellCost, .cellCost .sub { text-align: left; }
+  .cellMargin { text-align: right; }
+  .cellCost::before { content: attr(data-label) " "; color: var(--text-3); }
+  .cellCost { font-size: var(--fs-12); }
+}
+
+/* Quick adds: a toggle chip each. On ones are filled with a green check; off ones are a quiet outline. */
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.quick {
+  display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 11px 0 9px;
+  border: 1px solid var(--divider); border-radius: var(--radius-pill); background: none; color: var(--text-3);
+  font: inherit; font-size: var(--fs-13); font-weight: 500; cursor: pointer;
+  transition: background var(--dur-fast), border-color var(--dur-fast), color var(--dur-fast);
+}
+button.quick:hover { border-color: var(--border-strong); color: var(--ink); }
+.quick:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+.quick :global(svg) { color: var(--quiet); }
+.quick small { font-size: var(--fs-12); font-weight: 400; color: var(--quiet); }
+.quick[aria-pressed="true"], .quick[data-on] { border-color: transparent; background: var(--fill-2); color: var(--ink); font-weight: 600; }
+.quick[aria-pressed="true"] :global(svg), .quick[data-on] :global(svg) { color: var(--green); }
+button.quick[aria-pressed="true"]:hover { background: var(--fill-3); }
+span.quick { cursor: default; }
+@media (max-width: 900px) {
+  .quick { position: relative; height: 34px; font-size: var(--fs-14); }
+  .quick::after { content: ""; position: absolute; inset: -5px 0; }
+}
+
+/* On its card, and its contract sections */
+.cardPart { display: grid; gap: 16px; }
+.cardLines { margin: 0; padding-left: 18px; display: grid; gap: 4px; font-size: var(--fs-13); }
+.sections { list-style: none; margin: 0; padding: 0; }
+.sections > li { padding: 10px 0; border-bottom: 1px solid var(--row-divider); }
+.sections :global(.checkbox) { font-size: var(--fs-13); font-weight: 600; }
+
+/* Loading */
+.skRow { display: grid; grid-template-columns: 36px minmax(0, 1fr); gap: 12px; align-items: center; min-height: 56px; }
+.skLines { display: grid; gap: 6px; }
+
+@media (max-width: 900px) {
+  /* A finger's 44px: the small fields and buttons, and the hit area of a line's remove button. */
+  .layout :global(.input-sm), .count :global(.input), .squares :global(.input) { height: var(--control); font-size: var(--fs-16); }
+  .layout :global(.btn-sm) { height: var(--control); }
+  .headActions :global(.btn-icon) { width: var(--control); }
+  .cellRemove :global(.btn) { position: relative; }
+  .cellRemove :global(.btn)::after { content: ""; position: absolute; inset: -8px; }
+  .pkg { min-height: 60px; }
+  .pkgName { font-size: var(--fs-15); }
+  .pkgSub, .flag { font-size: var(--fs-13); }
+  .addPkg { min-height: 48px; font-size: var(--fs-15); }
+  .lrow { min-height: 48px; font-size: var(--fs-14); }
+  .row { font-size: var(--fs-14); }
+}
