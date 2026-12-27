@@ -12,7 +12,7 @@ One project, eight services, one database among them, from this repository. Thre
 | `db` | `POSTGRES_PASSWORD` | a long one |
 | `crewtavo` | `JWT_SECRET`, `SUITE_SECRET`, `ERP_DB_PASSWORD`, `B2B_DB_PASSWORD` | a long one each |
 | `agentsdr` | `BETTER_AUTH_SECRET`, `INTEGRATION_CREDENTIALS_KEY`, `UNSUBSCRIBE_SECRET` | a long one each. Never change the second: it opens the saved keys |
-| `erp` | `COMPANY_NAME`, `ADMIN_EMAIL`, `ADMIN_PASSWORD` | the business, and its administrator (12 characters or more) |
+| `erp` | `COMPANY_NAME`, `ADMIN_EMAIL`, `ADMIN_PASSWORD` | the business, and its administrator (12 characters or more). The first two can be left out: the name then comes from the app |
 
 4. Settings → Networking → Generate Domain on `crewtavo` (port 8080), `erp` (port 8069) and `agentsdr` (port 3000), then deploy them all.
    The app sets up the database first, then the ERP, which takes several minutes.

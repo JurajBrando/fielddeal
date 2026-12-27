@@ -252,6 +252,16 @@ class SuiteSync(models.AbstractModel):
 
 
     @api.model
+    def _take_business(self):
+        """The books are in the business's own name, as its owner typed it in the app. A name set for the server stays."""
+        if os.environ.get("COMPANY_NAME"):
+            return
+        row = self._fsm("SELECT name, phone, email, website, address FROM public.companies WHERE id = %s", self._company())[0]
+        at = row["address"] or {}
+        values = {"name": row["name"], "phone": row["phone"], "email": row["email"], "website": row["website"], "street": at.get("line1"), "city": at.get("city"), "zip": at.get("postal_code")}
+        self._worker_env(suite_taking=True).company.write({k: v for k, v in values.items() if v})
+
+    @api.model
     def _start_by_itself(self):
         """On a hosted instance (ERP_SHARED_DB=1) sharing starts once the app has its business, which its owner makes
         after signing up there."""
@@ -265,6 +275,7 @@ class SuiteSync(models.AbstractModel):
         if len(rows) != 1:
             return False
         self._start_sharing(rows[0]["id"])
+        self._take_business()
         self.env.cr.commit()
         self.env["suite.sync"]._run_all()
         self.env["suite.sync"]._give_opening_stock()

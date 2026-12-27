@@ -60,7 +60,7 @@ fi
 ready() { echo "print('SUITE', env['ir.config_parameter'].sudo().get_param('suite.ready'))" | $ODOO shell -d "$DB" --no-http --log-level=error 2>/dev/null | grep -q 'SUITE 1'; }
 
 if ! ready; then
-  if [ "${#ADMIN_PASSWORD}" -lt 12 ]; then echo "Set ADMIN_EMAIL, and ADMIN_PASSWORD with 12 characters or more, for the first start."; exit 1; fi
+  if [ "${#ADMIN_PASSWORD}" -lt 12 ]; then echo "Set ADMIN_PASSWORD, with 12 characters or more, for the first start."; exit 1; fi
   echo "Setting up the ERP. This happens once."
   $ODOO -d "$DB" -i base --load-language="$LANGS" --without-demo=True --stop-after-init --no-http
   $ODOO shell -d "$DB" --no-http < "$here/company.py"

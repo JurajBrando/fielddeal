@@ -10,6 +10,7 @@ if currency:
 company.write({"name": os.environ.get("COMPANY_NAME") or install["name"], **({"country_id": country.id} if country else {}), **({"currency_id": currency.id} if currency else {})})
 lang = next((code for code in install["languages"] if code != "en_US"), "en_US")
 admin = env.ref("base.user_admin")
-admin.write({"login": os.environ["ADMIN_EMAIL"].strip().lower(), "email": os.environ["ADMIN_EMAIL"].strip().lower(), "password": os.environ["ADMIN_PASSWORD"], "lang": lang, "tz": install.get("timezone") or "UTC"})
+email = (os.environ.get("ADMIN_EMAIL") or "admin@erp.local").strip().lower()
+admin.write({"login": email, "email": email, "password": os.environ["ADMIN_PASSWORD"], "lang": lang, "tz": install.get("timezone") or "UTC"})
 company.partner_id.lang = lang
 env.cr.commit()
