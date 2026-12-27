@@ -4,7 +4,7 @@
  * changed messages, reactions, who's typing and who's online. Every write goes through the API
  * (routes/chat.ts), which publishes it here after the database has accepted it.
  *
- * One process holds every connection, which is how an instance runs (one crewtavo service; see
+ * One process holds every connection, which is how an instance runs (one fielddeal service; see
  * deploy/README.md). With extra replicas, each sends only the events written through it, so tabs
  * on another replica would see changes when they next refetch, which they do as they reconnect.
  */

@@ -104,13 +104,13 @@ describe("database backups in Settings → Your data", () => {
     const words = text(card(GOOD));
     expect(words).toContain("Save JWT_SECRET (and ENCRYPTION_KEY, if you set one) and POSTGRES_PASSWORD somewhere outside Railway");
     expect(words).toContain("Without JWT_SECRET, a restored FieldDeal can't read its connected apps, the owner's key file stops working, and links already sent to clients stop opening");
-    expect(words).toContain("In Railway they're under Variables: JWT_SECRET and ENCRYPTION_KEY on the crewtavo service, POSTGRES_PASSWORD on db.");
+    expect(words).toContain("In Railway they're under Variables: JWT_SECRET and ENCRYPTION_KEY on the fielddeal service, POSTGRES_PASSWORD on db.");
     // With Docker they're in one file. It's said where backups can't be made too.
     expect(secretsNote("compose")).toContain("Save a copy of the .env.instance file somewhere off this server.");
     expect(text(card({ ...GOOD, available: false, unavailable: "No pg_dump." }))).toContain("Keep your secrets with it.");
   });
 
   it("names a downloaded file by when the backup was made", () => {
-    expect(backupFileName({ startedAt: "2026-11-12T08:05:00.123456+00:00" })).toBe("crewtavo-backup-20261112-0805.dump");
+    expect(backupFileName({ startedAt: "2026-11-12T08:05:00.123456+00:00" })).toBe("fielddeal-backup-20261112-0805.dump");
   });
 });

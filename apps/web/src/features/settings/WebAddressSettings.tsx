@@ -186,7 +186,7 @@ export function AddressSteps({ overview, returnTo, choosing, onChoosing, checkin
   const [buying, setBuying] = useState(false);
   // The address being typed, shown at the top as it'll look.
   const [draft, setDraft] = useState<string | null>(null);
-  // A domain bought on Railway turns up on the crewtavo service a minute or so later: keep looking.
+  // A domain bought on Railway turns up on the fielddeal service a minute or so later: keep looking.
   useEffect(() => {
     if (!buying) return;
     if (change) {
@@ -303,7 +303,7 @@ function DomainChoice({ railway, buying, onBuying, onUseMine }: { railway: Railw
       <div className="stack">
         {domains.length > 0 ? <RailwayDomainList domains={domains} /> : <span className={styles.okLine}><Spinner size={14} />{t("Waiting for your new domain. It shows up here a minute or so after you buy it.")}</span>}
         <ol className={styles.steps}>
-          <li><T text="On Railway, open the <b>crewtavo</b> service's <b>Settings</b> and find <b>Networking</b>." b={(inner) => <strong>{inner}</strong>} /></li>
+          <li><T text="On Railway, open the <b>fielddeal</b> service's <b>Settings</b> and find <b>Networking</b>." b={(inner) => <strong>{inner}</strong>} /></li>
           <li><T text="Press <b>Buy a Domain</b> and buy the one you want. Railway bills it to your Railway account." b={(inner) => <strong>{inner}</strong>} /></li>
           <li><T text="Back here, press <b>Use this domain</b> next to it." b={(inner) => <strong>{inner}</strong>} /></li>
         </ol>
@@ -527,7 +527,7 @@ function PasswordDialog({ title, body, action, requiredMessage, busy, error, onC
 }
 
 /**
- * Domains already on the crewtavo service in Railway, such as one just bought there. Railway runs
+ * Domains already on the fielddeal service in Railway, such as one just bought there. Railway runs
  * their DNS, so switching to one needs no records at all.
  */
 export function RailwayDomains({ overview }: { overview: AddressOverview }) {
@@ -541,7 +541,7 @@ export function RailwayDomains({ overview }: { overview: AddressOverview }) {
         ) : (
           <p className="set-note">{t("Need a domain? Buy one on Railway and it shows here. Railway sets it up, so there's nothing to add.")}</p>
         )}
-        {railway.settingsUrl && <p className="set-note">{t("On the crewtavo service's Settings, under Networking, press Buy a Domain.")}</p>}
+        {railway.settingsUrl && <p className="set-note">{t("On the fielddeal service's Settings, under Networking, press Buy a Domain.")}</p>}
       </div>
     </Section>
   );
@@ -839,7 +839,7 @@ function RailwayAppUrl({ overview, domain }: { overview: AddressOverview; domain
     <>
       <li>
         <div className="stack-sm">
-          <span><T text="Open the <b>crewtavo</b> service's <b>Variables</b>, set <c>APP_URL</c> to this, and press <b>Deploy</b>:" b={strong} c={codeInline} /></span>
+          <span><T text="Open the <b>fielddeal</b> service's <b>Variables</b>, set <c>APP_URL</c> to this, and press <b>Deploy</b>:" b={strong} c={codeInline} /></span>
           <Copyable value={addressUrl(domain)} what="APP_URL" />
           {overview.railway?.variablesUrl && <ExternalButton href={overview.railway.variablesUrl}>{t("Open Variables")}</ExternalButton>}
         </div>
@@ -890,7 +890,7 @@ function RailwayStep({ overview, domain }: { overview: AddressOverview; domain: 
         <ol className={styles.steps}>
           <li>
             <div className="stack-sm">
-              <span><T text="Open the <b>crewtavo</b> service's <b>Settings</b>. Under <b>Networking</b>, choose <b>+ Custom Domain</b>." b={strong} /></span>
+              <span><T text="Open the <b>fielddeal</b> service's <b>Settings</b>. Under <b>Networking</b>, choose <b>+ Custom Domain</b>." b={strong} /></span>
               {railway?.settingsUrl && <ExternalButton href={railway.settingsUrl}>{t("Open Settings")}</ExternalButton>}
             </div>
           </li>
@@ -1096,8 +1096,8 @@ function SendSteps({ change, below = true }: { change: AddressChange; below?: bo
         <span className={styles.sendText}>
           <strong>{t("Someone else looks after your domain?")}</strong>
           <span>{below
-            ? t("Send the steps to whoever set up your website. It takes them a couple of minutes, and Crewtavo notices when they're done. Or add the records yourself, below.")
-            : t("Send the steps to whoever set up your website. It takes them a couple of minutes, and Crewtavo notices when they're done.")}</span>
+            ? t("Send the steps to whoever set up your website. It takes them a couple of minutes, and FieldDeal notices when they're done. Or add the records yourself, below.")
+            : t("Send the steps to whoever set up your website. It takes them a couple of minutes, and FieldDeal notices when they're done.")}</span>
         </span>
       </span>
       <div className={styles.actions}>

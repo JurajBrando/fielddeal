@@ -26,7 +26,7 @@ import { T, t } from "@/lib/i18n";
 export const BACKUPS_KEY = ["backups"] as const;
 
 /** The file a backup downloads as: its date and time, so several sit side by side. */
-export const backupFileName = (b: Pick<BackupEntry, "startedAt">) => `crewtavo-backup-${b.startedAt.slice(0, 16).replace(/[-:]/g, "").replace("T", "-")}.dump`;
+export const backupFileName = (b: Pick<BackupEntry, "startedAt">) => `fielddeal-backup-${b.startedAt.slice(0, 16).replace(/[-:]/g, "").replace("T", "-")}.dump`;
 
 /** One line on how the backups are doing. */
 export function backupLine(status: BackupStatus): string {
@@ -52,7 +52,7 @@ export function backupProblem(status: BackupStatus): string | null {
 export function secretsNote(platform: string | undefined): string {
   const without = t("Without JWT_SECRET, a restored FieldDeal can't read its connected apps, the owner's key file stops working, and links already sent to clients stop opening; without POSTGRES_PASSWORD, the services can't sign in to a database volume you kept.");
   return platform === "railway"
-    ? t("Save JWT_SECRET (and ENCRYPTION_KEY, if you set one) and POSTGRES_PASSWORD somewhere outside Railway, such as a password manager. {without} In Railway they're under Variables: JWT_SECRET and ENCRYPTION_KEY on the crewtavo service, POSTGRES_PASSWORD on db.", { without })
+    ? t("Save JWT_SECRET (and ENCRYPTION_KEY, if you set one) and POSTGRES_PASSWORD somewhere outside Railway, such as a password manager. {without} In Railway they're under Variables: JWT_SECRET and ENCRYPTION_KEY on the fielddeal service, POSTGRES_PASSWORD on db.", { without })
     : t("Save a copy of the .env.instance file somewhere off this server. It holds JWT_SECRET and POSTGRES_PASSWORD (and ENCRYPTION_KEY, if you set one). {without}", { without });
 }
 

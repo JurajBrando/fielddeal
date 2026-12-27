@@ -28,12 +28,15 @@ export const RAILWAY_TRIAL = { days: 30, credit: 5 };
  * photos and files can move to (FILES_BUCKET).
  */
 export const RAILWAY_SERVICES: Record<string, string> = {
-  crewtavo: msg("The app"),
+  "fielddeal": msg("The app"),
   db: msg("Database"),
   storage: msg("Photos and files"),
   auth: msg("Sign-in"),
   rest: msg("Data access"),
   files: msg("Photos and files (bucket)"),
+  erp: "ERP",
+  b2b: "B2B",
+  finder: msg("Lead finder"),
 };
 
 export const serviceLabel = (name: string) => RAILWAY_SERVICES[name] ?? name;
@@ -142,7 +145,7 @@ export interface StorageByHand {
   /** The Railway page to open. */
   link: string | null;
   /**
-   * Crewtavo notices the change by itself and carries on (a variable change or a restart); without
+   * FieldDeal notices the change by itself and carries on (a variable change or a restart); without
    * it, the owner presses Carry on after doing the step.
    */
   watching: boolean;

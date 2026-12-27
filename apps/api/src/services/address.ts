@@ -2,7 +2,7 @@
  * Settings → Web address: moving an instance to the owner's own address (app.theirbusiness.com).
  *
  *   start    the owner picks an address. With Railway access (Login with Railway, or a project
- *            token), FieldDeal adds it to the crewtavo service and shows Railway's exact DNS
+ *            token), FieldDeal adds it to the fielddeal service and shows Railway's exact DNS
  *            records; without, the screen says what to do in Railway, and the records to expect.
  *   waiting  the records go in. The screen checks them as they do (lib/dns.ts); the "address"
  *            task asks Railway every two minutes whether it has verified the address and issued
@@ -136,7 +136,7 @@ export async function addressOverview(env: Env, admin: Db, companyId: string): P
 const domainCache = new Map<string, { at: number; domains: NonNullable<AddressOverview["railway"]>["domains"] }>();
 
 /**
- * Domains already on the crewtavo service in Railway, such as one bought there: the owner can switch
+ * Domains already on the fielddeal service in Railway, such as one bought there: the owner can switch
  * to one without adding any records. Cached briefly: the screen asks every few seconds while it
  * waits for a purchase, and Railway's API allows about 1,000 requests an hour.
  */
@@ -386,7 +386,7 @@ export async function runAddressTask(env: Env, admin: Db): Promise<{ checked: nu
     } else if (row.status === "switching" && Date.now() - Date.parse(row.switching_at ?? row.updated_at) > SWITCH_TIMEOUT_MS) {
       await update(admin, row.company_id, {
         status: "failed",
-        error: "Railway didn't finish restarting FieldDeal with the new address. Open the crewtavo service's Deployments in Railway to see why, then press Try again.",
+        error: "Railway didn't finish restarting FieldDeal with the new address. Open the fielddeal service's Deployments in Railway to see why, then press Try again.",
       });
     } else if (row.status === "waiting" && row.automatic) {
       if ((await refreshChange(env, admin, row)) === "switching") switching++;

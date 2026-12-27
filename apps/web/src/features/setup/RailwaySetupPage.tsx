@@ -313,7 +313,7 @@ export function RailwaySetupPage({ companyName, tradePreset, currency = "USD", o
         <div className={o.acts}>
           <Button variant="primary" onClick={() => setPhase("done")}>{t("Continue")}<Icon name="arrowRight" size={18} /></Button>
         </div>
-        <p className={o.help}><Icon name="info" size={15} />{t("Lost it later? It's in your Railway project, on the crewtavo service.")}</p>
+        <p className={o.help}><Icon name="info" size={15} />{t("Lost it later? It's in your Railway project, on the fielddeal service.")}</p>
       </SetupFrame>
     );
   }

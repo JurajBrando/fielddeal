@@ -80,7 +80,7 @@ async function start(waiting) {
 if (command === "restore") {
   const file = process.argv[3] && resolve(process.argv[3]);
   if (!file || !existsSync(file)) {
-    console.error("Name the backup file: npm run instance -- restore path/to/crewtavo-backup.dump");
+    console.error("Name the backup file: npm run instance -- restore path/to/fielddeal-backup.dump");
     process.exit(1);
   }
   // The instance is brought up first (a new one sets itself up), then everything but the database

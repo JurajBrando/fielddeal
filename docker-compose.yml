@@ -3,7 +3,7 @@
 #
 #   npm run instance          generates .env.instance (secrets) once, then docker compose up
 #
-# and open http://localhost:8080. Only the crewtavo service is published, on this computer alone (a
+# and open http://localhost:8080. Only the fielddeal service is published, on this computer alone (a
 # web server here puts it online); it forwards to the others, the way it does on Railway. Data lives
 # in the db-data and storage-data volumes.
 

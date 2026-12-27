@@ -137,7 +137,7 @@ function steps(s: SetupStatus): { title: string; summary: string; steps: ReactNo
   // Docker Compose (npm run instance reads its secrets from .env.instance), or a server set up another way.
   const compose = s.platform === "compose";
   const restart = railway
-    ? <T text="In your Railway project, open the <b>crewtavo</b> service and choose <b>Redeploy</b>." b={bold} />
+    ? <T text="In your Railway project, open the <b>fielddeal</b> service and choose <b>Redeploy</b>." b={bold} />
     : compose
       ? <T text="Restart FieldDeal: in the FieldDeal folder, run <c>docker compose --env-file .env.instance restart crewtavo</c>." c={code} />
       : <>{t("Restart FieldDeal the way you started it.")}</>;
@@ -166,7 +166,7 @@ function steps(s: SetupStatus): { title: string; summary: string; steps: ReactNo
         return fail(t("FieldDeal can't reach its database."), [services, restart]);
       case "bad_url":
         return fail(t("The database address FieldDeal was given isn't valid."), [
-          railway ? <T text="On the <b>crewtavo</b> service, check <c>SUPABASE_DB_URL</c> under <b>Variables</b>. The template sets it; if it was edited, put the template's value back." b={bold} c={code} /> : <T text="Check <c>SUPABASE_DB_URL</c> in <c>docker-compose.yml</c>." c={code} />,
+          railway ? <T text="On the <b>fielddeal</b> service, check <c>SUPABASE_DB_URL</c> under <b>Variables</b>. The template sets it; if it was edited, put the template's value back." b={bold} c={code} /> : <T text="Check <c>SUPABASE_DB_URL</c> in <c>docker-compose.yml</c>." c={code} />,
           restart,
         ]);
       case "busy":
@@ -174,7 +174,7 @@ function steps(s: SetupStatus): { title: string; summary: string; steps: ReactNo
       case "newer_database":
         return fail(t("This is an older version of FieldDeal than the one that last updated its database."), [
           railway
-            ? <T text="In your Railway project, open the <b>crewtavo</b> service's <b>Settings</b>, and under <b>Source</b> set the image to <c>ghcr.io/jurajbrando/fielddeal:latest</c>, the newest version. Railway then redeploys it." b={bold} c={code} />
+            ? <T text="In your Railway project, open the <b>fielddeal</b> service's <b>Settings</b>, and under <b>Source</b> set the image to <c>ghcr.io/jurajbrando/fielddeal:latest</c>, the newest version. Railway then redeploys it." b={bold} c={code} />
             : <T text="Get the newest FieldDeal (<c>git pull</c> in the FieldDeal folder) and run <c>npm run instance</c> again." c={code} />,
         ]);
       default:

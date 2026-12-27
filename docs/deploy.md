@@ -98,7 +98,7 @@ timeline, ticked off as they're done, with what to do now opened under the curre
 1. **Log in with Railway.** Already done by the step above.
 2. **Choose your domain.** "Do you already have a domain?"
    - **Yes, use mine:** the address box starts with `crm.` and they type their domain after it.
-   - **No, get me one:** opens Railway's Buy a Domain on the crewtavo service. Railway attaches it and
+   - **No, get me one:** opens Railway's Buy a Domain on the fielddeal service. Railway attaches it and
      runs its DNS, and FieldDeal offers to switch to it as soon as it shows up on the service.
 3. **Connect your domain:** the two DNS records, with steps for their DNS provider, or **Email the
    steps** to whoever looks after the domain. A domain bought on Railway skips this.
@@ -122,7 +122,7 @@ task refreshes it before Railway's sign-in runs out, and **Remove access** in Se
 or Hosting ends it. Each instance registers its own client with Railway, so there's no shared app to run. If
 Railway won't register it, the screen asks for a project token instead. By hand (under **Can't log
 in with Railway?** in step 1), the steps are:
-1. In the crewtavo service, **Settings → Networking → Custom Domain**.
+1. In the fielddeal service, **Settings → Networking → Custom Domain**.
 2. Change its `APP_URL` variable to `https://your-domain`.
 3. Redeploy `crewtavo` and `auth`.
 
@@ -741,7 +741,7 @@ a newer major version than the `crewtavo` image's `pg_dump`, backups fail and th
 A backup goes into a **new** FieldDeal instance, which then has everything the old one had when the
 backup was made: the same business, people, passwords and data. You need:
 
-- the backup file you downloaded (`crewtavo-backup-….dump`);
+- the backup file you downloaded (`fielddeal-backup-….dump`);
 - the old instance's `JWT_SECRET` (and `ENCRYPTION_KEY`, if you had set one). Without it the restore
   still works and everyone can sign in, but connected apps (Stripe, QuickBooks, Google, the business's
   mailbox, Railway) have to be connected again, the owner's key file stops working, and links
@@ -764,7 +764,7 @@ unless you add `--replace`, and it either restores everything or changes nothing
 3. Restore, naming the backup file:
 
    ```bash
-   npm run instance -- restore ~/Downloads/crewtavo-backup-20261112-0805.dump
+   npm run instance -- restore ~/Downloads/fielddeal-backup-20261112-0805.dump
    ```
 
    It starts the instance, puts the backup in, and starts everything again. It takes a few minutes

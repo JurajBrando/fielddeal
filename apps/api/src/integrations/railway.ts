@@ -229,7 +229,7 @@ interface RailwayDomain {
   status: RailwayDomainStatus;
 }
 
-/** The custom domains on the crewtavo service: added by hand, by FieldDeal, or bought from Railway there. */
+/** The custom domains on the fielddeal service: added by hand, by FieldDeal, or bought from Railway there. */
 export async function serviceDomains(env: Env, access: RailwayAccess): Promise<RailwayDomain[]> {
   const { projectId, environmentId, serviceId } = ids(env);
   const { domains } = await gql<{ domains: { customDomains: RailwayDomain[] } }>(
@@ -243,7 +243,7 @@ export async function serviceDomains(env: Env, access: RailwayAccess): Promise<R
 }
 
 /**
- * Adds the domain to the crewtavo service, or finds it there (`added` false) when it already is.
+ * Adds the domain to the fielddeal service, or finds it there (`added` false) when it already is.
  * Railway's customDomainAvailable isn't asked first: it isn't tied to a project, so a Login with
  * Railway token (access to one project) is refused it. A domain Railway can't use is turned away
  * by customDomainCreate instead, and its answer is passed on below.
@@ -261,7 +261,7 @@ export async function addCustomDomain(env: Env, access: RailwayAccess, domain: s
     // The project itself is reachable (checked at sign-in), so this is Railway refusing this one step.
     // Added by hand, the domain is found above next time and FieldDeal carries on from there.
     if (error.denied) {
-      throw new RailwayError(`Railway didn't let FieldDeal add ${domain}. Add it in Railway yourself: open the crewtavo service, then Settings → Networking → Custom Domain. FieldDeal picks it up from there and does the rest.`, error.status, true);
+      throw new RailwayError(`Railway didn't let FieldDeal add ${domain}. Add it in Railway yourself: open the fielddeal service, then Settings → Networking → Custom Domain. FieldDeal picks it up from there and does the rest.`, error.status, true);
     }
     // Only Railway's own answers; "couldn't reach Railway" and the like stay as they are.
     if (!error.message.startsWith("Railway said: ")) throw error;
@@ -288,7 +288,7 @@ export async function deleteCustomDomain(access: RailwayAccess, id: string): Pro
   await gql(access, "mutation ($id: String!) { customDomainDelete(id: $id) }", { id });
 }
 
-/** Sets a variable on the crewtavo service without deploying; redeploy() then starts it with the new value. */
+/** Sets a variable on the fielddeal service without deploying; redeploy() then starts it with the new value. */
 export async function setVariable(env: Env, access: RailwayAccess, name: string, value: string): Promise<void> {
   await setServiceVariable(env, access, ids(env).serviceId, name, value);
 }

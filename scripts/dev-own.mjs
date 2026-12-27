@@ -5,7 +5,7 @@
  * crewtavo-dev-<folder>: the database, Auth, REST and Storage of docker-compose.yml (an instance's
  * own) and a Mailpit inbox (docker-compose.dev.yml). On this computer: this branch's migrations
  * (scripts/migrate.mjs), the API with live reload (scripts/dev-api.mjs) as the services' gateway, the
- * way an instance's crewtavo service is (apps/api/src/lib/stack.ts), and the web app (Vite) proxying
+ * way an instance's fielddeal service is (apps/api/src/lib/stack.ts), and the web app (Vite) proxying
  * to it.
  *
  *   npm run dev:own                    start it all and print the addresses. Ctrl-C stops the API and

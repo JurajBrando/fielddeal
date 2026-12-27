@@ -289,7 +289,7 @@ describe("the backups task", () => {
     expect(services.others).toEqual([]);
     // Put back together, the pieces are the dump.
     const file = await openBackup(env, db, row!.id);
-    expect(file).toMatchObject({ name: "crewtavo-backup-20261112-0925.dump", bytes: whole.byteLength });
+    expect(file).toMatchObject({ name: "fielddeal-backup-20261112-0925.dump", bytes: whole.byteLength });
     expect(Buffer.from(await new Response(file.body).arrayBuffer()).equals(Buffer.from(whole))).toBe(true);
     expect(await backupStatus(env, db, NOW)).toMatchObject({ available: true, running: false, lastGoodAt: row!.started_at, lastRun: { ok: true }, warning: null });
     // Tonight's is made: the next hour's run makes no other.
@@ -446,7 +446,7 @@ describe("the owner's routes", () => {
     expect((await post("/api/backups/00000000-0000-4000-9000-00000000000a/download", { password: "guess" })).status).toBe(400);
     const res = await post("/api/backups/00000000-0000-4000-9000-00000000000a/download", { password: PASSWORD });
     expect(res.status).toBe(200);
-    expect(res.headers.get("content-disposition")).toBe('attachment; filename="crewtavo-backup-20261112-0805.dump"');
+    expect(res.headers.get("content-disposition")).toBe('attachment; filename="fielddeal-backup-20261112-0805.dump"');
     expect(res.headers.get("content-length")).toBe("8");
     expect(await res.text()).toBe("PGDMPabc");
     await vi.waitFor(() => expect(db.tables.notifications).toEqual([expect.objectContaining({ user_id: OWNER, kind: "security", title: "A database backup was downloaded" })]));

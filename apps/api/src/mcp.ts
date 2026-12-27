@@ -34,7 +34,7 @@ import { adminClient, userClient, type Db } from "./lib/supabase";
 export const mcp = new Hono<AppEnv>();
 
 const PROTOCOL_VERSIONS = ["2025-11-25", "2025-06-18", "2025-03-26"];
-const SERVER_INFO = { name: "crewtavo", title: "FieldDeal", version: "0.1.0" };
+const SERVER_INFO = { name: "fielddeal", title: "FieldDeal", version: "0.1.0" };
 
 // ---------------------------------------------------------------------------------------------
 // OAuth discovery

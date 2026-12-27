@@ -12,7 +12,7 @@
  * The two secrets are kept with preserve(): set them once in the dashboard (deploy/README.md lists
  * them); in the template they're generated with ${{secret(...)}}.
  *
- * Only crewtavo is public. It forwards /auth/v1, /rest/v1 and /storage/v1 to the others over the
+ * Only fielddeal is public. It forwards /auth/v1, /rest/v1 and /storage/v1 to the others over the
  * private network (apps/api/src/lib/stack.ts).
  */
 import { defineRailway, github, group, image, preserve, project, service, volume } from "railway/iac";
@@ -44,7 +44,7 @@ export default defineRailway(() => {
   const dbHost = "${{db.RAILWAY_PRIVATE_DOMAIN}}";
   const dbPassword = "${{db.POSTGRES_PASSWORD}}";
 
-  const app = service("crewtavo", {
+  const app = service("fielddeal", {
     source: github(REPO, { branch: "main" }),
     build: { builder: "DOCKERFILE", dockerfilePath: "Dockerfile", watchPatterns: ["apps/**", "packages/**", "supabase/migrations/**", "scripts/**", "Dockerfile", "package-lock.json"] },
     healthcheck: "/api/health",
@@ -68,7 +68,7 @@ export default defineRailway(() => {
       ERP_URL: "https://${{erp.RAILWAY_PUBLIC_DOMAIN}}",
       SUITE_SECRET: preserve(),
       // And to the B2B tools.
-      B2B_URL: "https://${{agentsdr.RAILWAY_PUBLIC_DOMAIN}}",
+      B2B_URL: "https://${{b2b.RAILWAY_PUBLIC_DOMAIN}}",
       B2B_DB_PASSWORD: preserve(),
       // Its tables are in this database, in a schema of its own that this server makes (scripts/suite-db.mjs): both have the same records.
       ERP_SHARED_DB: "1",
@@ -76,8 +76,8 @@ export default defineRailway(() => {
       // Optional features (email, texting, payments, maps...): add their variables here.
     },
   });
-  const publicUrl = "${{crewtavo.APP_URL}}";
-  const jwtSecret = "${{crewtavo.JWT_SECRET}}";
+  const publicUrl = "${{fielddeal.APP_URL}}";
+  const jwtSecret = "${{fielddeal.JWT_SECRET}}";
 
   const auth = service("auth", {
     source: image("public.ecr.aws/supabase/gotrue:v2.197.0"),
@@ -153,13 +153,13 @@ export default defineRailway(() => {
   //
   // and `files` in the "Supabase services" group at the end. Keep the volume mount,
   // FILE_STORAGE_BACKEND_PATH and GLOBAL_S3_BUCKET: going back to the volume needs them, with
-  // STORAGE_BACKEND set to "file" and STORAGE_S3_BUCKET to "crewtavo" (the volume's folder; left
+  // STORAGE_BACKEND set to "file" and STORAGE_S3_BUCKET to fielddeal (the volume's folder; left
   // on the bucket's name, storage looks for every file in the wrong place).
   const storage = service("storage", {
     source: image("public.ecr.aws/supabase/storage-api:v1.82.1"),
     volumeMounts: { "/var/lib/storage": storageData },
     env: {
-      // Railway gives every service a PORT, and Storage listens on it; keep it where crewtavo looks.
+      // Railway gives every service a PORT, and Storage listens on it; keep it where fielddeal looks.
       PORT: "5000",
       AUTH_JWT_SECRET: jwtSecret,
       DATABASE_URL: `postgres://supabase_storage_admin:${dbPassword}@${dbHost}:5432/postgres`,
@@ -171,9 +171,9 @@ export default defineRailway(() => {
       // A resumable upload (apps/web/src/lib/resumable.ts) can carry on for a day rather than
       // Storage's default hour, for crews on patchy signal.
       TUS_URL_EXPIRY_MS: "86400000",
-      TENANT_ID: "crewtavo",
+      TENANT_ID: "fielddeal",
       REGION: "local",
-      GLOBAL_S3_BUCKET: "crewtavo",
+      GLOBAL_S3_BUCKET: "fielddeal",
       REQUEST_ALLOW_X_FORWARDED_PATH: "true",
       ENABLE_IMAGE_TRANSFORMATION: "false",
       // FieldDeal doesn't use Storage's S3 address; the gateway turns it away too.
@@ -198,14 +198,14 @@ export default defineRailway(() => {
       RAILWAY_RUN_UID: "0",
       HOST: "${{db.RAILWAY_PRIVATE_DOMAIN}}",
       USER: "erp",
-      PASSWORD: "${{crewtavo.ERP_DB_PASSWORD}}",
+      PASSWORD: "${{fielddeal.ERP_DB_PASSWORD}}",
       ERP_DB: "postgres",
       ERP_SHARED_DB: "1",
       COMPANY_NAME: preserve(),
       ADMIN_EMAIL: preserve(),
       ADMIN_PASSWORD: preserve(),
-      FSM_URL: "${{crewtavo.APP_URL}}",
-      SUITE_SECRET: "${{crewtavo.SUITE_SECRET}}",
+      FSM_URL: "${{fielddeal.APP_URL}}",
+      SUITE_SECRET: "${{fielddeal.SUITE_SECRET}}",
     },
   });
 
@@ -216,16 +216,16 @@ export default defineRailway(() => {
     build: { builder: "DOCKERFILE", dockerfilePath: "Dockerfile", watchPatterns: ["b2b/finder/**"] },
     volumeMounts: { "/data": finderData },
     healthcheck: "/health",
-    // Private: only agentsdr reaches it, over the private network. Don't give it a domain.
+    // Private: only b2b reaches it, over the private network. Don't give it a domain.
     env: {
       PORT: "8070",
       // The volume belongs to root: start.sh hands it over, then runs as an ordinary user.
       RAILWAY_RUN_UID: "0",
-      SUITE_SECRET: "${{crewtavo.SUITE_SECRET}}",
+      SUITE_SECRET: "${{fielddeal.SUITE_SECRET}}",
       TZ_NAME: "Europe/Bratislava",
     },
   });
-  const agentsdr = service("agentsdr", {
+  const agentsdr = service("b2b", {
     source: github(REPO, { branch: "main" }),
     rootDirectory: "b2b/agentsdr",
     build: { builder: "DOCKERFILE", dockerfilePath: "Dockerfile", watchPatterns: ["b2b/agentsdr/**"] },
@@ -234,16 +234,16 @@ export default defineRailway(() => {
     // Public networking: generate a *.up.railway.app domain for this service (port 3000) in the dashboard.
     env: {
       PORT: "3000",
-      APP_URL: "https://${{agentsdr.RAILWAY_PUBLIC_DOMAIN}}",
-      DATABASE_URL: "postgres://agentsdr:${{crewtavo.B2B_DB_PASSWORD}}@${{db.RAILWAY_PRIVATE_DOMAIN}}:5432/postgres",
+      APP_URL: "https://${{b2b.RAILWAY_PUBLIC_DOMAIN}}",
+      DATABASE_URL: "postgres://agentsdr:${{fielddeal.B2B_DB_PASSWORD}}@${{db.RAILWAY_PRIVATE_DOMAIN}}:5432/postgres",
       SUITE_SHARED_DB: "1",
       DATABASE_SSL: "disable",
       BETTER_AUTH_SECRET: preserve(),
       INTEGRATION_CREDENTIALS_KEY: preserve(),
       UNSUBSCRIBE_SECRET: preserve(),
       COMPANY_NAME: "${{erp.COMPANY_NAME}}",
-      FSM_URL: "${{crewtavo.APP_URL}}",
-      SUITE_SECRET: "${{crewtavo.SUITE_SECRET}}",
+      FSM_URL: "${{fielddeal.APP_URL}}",
+      SUITE_SECRET: "${{fielddeal.SUITE_SECRET}}",
       FINDER_URL: "http://${{finder.RAILWAY_PRIVATE_DOMAIN}}:8070",
       EXPLEE_URL: "https://explee.com/?utm_source=Juraj+Brandobur&utm_medium=affiliate&utm_campaign=Explee&ref=brandojuraj36",
       TZ_NAME: "Europe/Bratislava",
@@ -252,7 +252,7 @@ export default defineRailway(() => {
       // Optional: an AI agent on WhatsApp calls (GEMINI_API_KEY), and invitation and password emails (RESEND_API_KEY with AUTH_EMAIL_FROM).
     },
   });
-  return project("crewtavo", {
+  return project("fielddeal", {
     resources: [...group("Supabase services", [db, auth, rest, storage, dbData, storageData]), ...group("B2B", [agentsdr, finder, finderData]), ...group("ERP", [erp, erpFiles]), app],
   });
 });

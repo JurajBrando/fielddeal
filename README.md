@@ -5,6 +5,12 @@ Od prvého kontaktu po poslednú platbu.
 FieldDeal is a modified version of [Crewtavo](https://github.com/jviars/crewtavo), made by HeroFactory. It's
 free software under the GNU AGPL-3.0 with the additional terms in [NOTICE](NOTICE). It isn't an official Crewtavo release.
 
+[![Deploy on Railway](https://railway.com/button.svg)](https://railway.com/deploy/nBcd8N?referralCode=fHfcMS)
+
+This makes your own FieldDeal in your own Railway account, which bills you for the hosting (Hobby plan or above).
+Sign up first once it's running: the first person is the owner.
+The link carries HeroFactory's Railway referral code, so HeroFactory may earn a commission.
+
 ## Run it
 
 Needs Docker and Node 22.

@@ -120,7 +120,7 @@ in `e2e`. Older tests of that kind are being replaced as the code they cover is 
 
 The people who use FieldDeal run service businesses. Words on screen, in emails and in errors are plain
 and say what to do next. Comments say why, in full sentences. A commit message is one paragraph saying
-what someone using Crewtavo notices, in the same plain words (see `git log`).
+what someone using FieldDeal notices, in the same plain words (see `git log`).
 
 ## Branches and releases
 

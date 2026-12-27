@@ -1,5 +1,5 @@
 {
-  "name": "crewtavo-railway",
+  "name": "fielddeal-railway",
   "private": true,
   "type": "module",
   "description": "Railway Infrastructure as Code for FieldDeal (railway config plan / railway config apply).",

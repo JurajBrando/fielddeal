@@ -19,7 +19,7 @@ PGPORT=5432
 POSTGRES_DB=postgres
 ```
 
-## crewtavo
+## fielddeal
 
 - **GitHub repo:** https://github.com/JurajBrando/fielddeal
 - **Public networking (HTTP):** port 8080
@@ -36,7 +36,7 @@ SUPABASE_STORAGE_URL=http://${{storage.RAILWAY_PRIVATE_DOMAIN}}:5000
 RAILWAY_DEPLOYMENT_DRAINING_SECONDS=30
 ERP_URL=https://${{erp.RAILWAY_PUBLIC_DOMAIN}}
 SUITE_SECRET=${{secret(64, "abcdef0123456789")}}
-B2B_URL=https://${{agentsdr.RAILWAY_PUBLIC_DOMAIN}}
+B2B_URL=https://${{b2b.RAILWAY_PUBLIC_DOMAIN}}
 B2B_DB_PASSWORD=${{secret(64, "abcdef0123456789")}}
 ERP_SHARED_DB=1
 ERP_DB_PASSWORD=${{secret(64, "abcdef0123456789")}}
@@ -50,11 +50,11 @@ RAILWAY_HEALTHCHECK_TIMEOUT_SEC=600
 ```
 GOTRUE_API_HOST=::
 GOTRUE_API_PORT=9999
-API_EXTERNAL_URL=${{crewtavo.APP_URL}}/auth/v1
+API_EXTERNAL_URL=${{fielddeal.APP_URL}}/auth/v1
 GOTRUE_DB_DRIVER=postgres
 GOTRUE_DB_DATABASE_URL=postgres://supabase_auth_admin:${{db.POSTGRES_PASSWORD}}@${{db.RAILWAY_PRIVATE_DOMAIN}}:5432/postgres
-GOTRUE_SITE_URL=${{crewtavo.APP_URL}}
-GOTRUE_URI_ALLOW_LIST=${{crewtavo.APP_URL}}/**
+GOTRUE_SITE_URL=${{fielddeal.APP_URL}}
+GOTRUE_URI_ALLOW_LIST=${{fielddeal.APP_URL}}/**
 GOTRUE_DISABLE_SIGNUP=true
 GOTRUE_EXTERNAL_EMAIL_ENABLED=true
 GOTRUE_MAILER_AUTOCONFIRM=true
@@ -63,7 +63,7 @@ GOTRUE_MAILER_OTP_LENGTH=10
 GOTRUE_EXTERNAL_PHONE_ENABLED=false
 GOTRUE_EXTERNAL_ANONYMOUS_USERS_ENABLED=false
 GOTRUE_PASSWORD_MIN_LENGTH=8
-GOTRUE_JWT_SECRET=${{crewtavo.JWT_SECRET}}
+GOTRUE_JWT_SECRET=${{fielddeal.JWT_SECRET}}
 GOTRUE_JWT_EXP=3600
 GOTRUE_JWT_AUD=authenticated
 GOTRUE_JWT_ADMIN_ROLES=service_role
@@ -84,7 +84,7 @@ PGRST_DB_EXTRA_SEARCH_PATH=public,extensions
 PGRST_DB_MAX_ROWS=1000
 PGRST_DB_ANON_ROLE=anon
 PGRST_DB_USE_LEGACY_GUCS=false
-PGRST_JWT_SECRET=${{crewtavo.JWT_SECRET}}
+PGRST_JWT_SECRET=${{fielddeal.JWT_SECRET}}
 PGRST_APP_SETTINGS_JWT_EXP=3600
 PGRST_SERVER_HOST=*
 GHCRTS=-N2
@@ -97,16 +97,16 @@ GHCRTS=-N2
 
 ```
 PORT=5000
-AUTH_JWT_SECRET=${{crewtavo.JWT_SECRET}}
+AUTH_JWT_SECRET=${{fielddeal.JWT_SECRET}}
 DATABASE_URL=postgres://supabase_storage_admin:${{db.POSTGRES_PASSWORD}}@${{db.RAILWAY_PRIVATE_DOMAIN}}:5432/postgres
 POSTGREST_URL=http://${{rest.RAILWAY_PRIVATE_DOMAIN}}:3000
 STORAGE_BACKEND=file
 FILE_STORAGE_BACKEND_PATH=/var/lib/storage
 FILE_SIZE_LIMIT=209715200
 TUS_URL_EXPIRY_MS=86400000
-TENANT_ID=crewtavo
+TENANT_ID=fielddeal
 REGION=local
-GLOBAL_S3_BUCKET=crewtavo
+GLOBAL_S3_BUCKET=fielddeal
 REQUEST_ALLOW_X_FORWARDED_PATH=true
 ENABLE_IMAGE_TRANSFORMATION=false
 S3_PROTOCOL_ENABLED=false
@@ -125,13 +125,13 @@ PORT=8069
 RAILWAY_RUN_UID=0
 HOST=${{db.RAILWAY_PRIVATE_DOMAIN}}
 USER=erp
-PASSWORD=${{crewtavo.ERP_DB_PASSWORD}}
+PASSWORD=${{fielddeal.ERP_DB_PASSWORD}}
 ERP_DB=postgres
 ERP_SHARED_DB=1
 ADMIN_EMAIL=admin@erp.local
 ADMIN_PASSWORD=${{secret(24, "abcdef0123456789")}}
-FSM_URL=${{crewtavo.APP_URL}}
-SUITE_SECRET=${{crewtavo.SUITE_SECRET}}
+FSM_URL=${{fielddeal.APP_URL}}
+SUITE_SECRET=${{fielddeal.SUITE_SECRET}}
 RAILWAY_HEALTHCHECK_TIMEOUT_SEC=3600
 ```
 
@@ -144,26 +144,26 @@ RAILWAY_HEALTHCHECK_TIMEOUT_SEC=3600
 ```
 PORT=8070
 RAILWAY_RUN_UID=0
-SUITE_SECRET=${{crewtavo.SUITE_SECRET}}
+SUITE_SECRET=${{fielddeal.SUITE_SECRET}}
 TZ_NAME=Europe/Bratislava
 ```
 
-## agentsdr
+## b2b
 
 - **GitHub repo:** https://github.com/JurajBrando/fielddeal, **Root Directory** `b2b/agentsdr`
 - **Public networking (HTTP):** port 3000
 
 ```
 PORT=3000
-APP_URL=https://${{agentsdr.RAILWAY_PUBLIC_DOMAIN}}
-DATABASE_URL=postgres://agentsdr:${{crewtavo.B2B_DB_PASSWORD}}@${{db.RAILWAY_PRIVATE_DOMAIN}}:5432/postgres
+APP_URL=https://${{b2b.RAILWAY_PUBLIC_DOMAIN}}
+DATABASE_URL=postgres://agentsdr:${{fielddeal.B2B_DB_PASSWORD}}@${{db.RAILWAY_PRIVATE_DOMAIN}}:5432/postgres
 SUITE_SHARED_DB=1
 DATABASE_SSL=disable
 BETTER_AUTH_SECRET=${{secret(64, "abcdef0123456789")}}
 INTEGRATION_CREDENTIALS_KEY=${{secret(64, "abcdef0123456789")}}
 UNSUBSCRIBE_SECRET=${{secret(64, "abcdef0123456789")}}
-FSM_URL=${{crewtavo.APP_URL}}
-SUITE_SECRET=${{crewtavo.SUITE_SECRET}}
+FSM_URL=${{fielddeal.APP_URL}}
+SUITE_SECRET=${{fielddeal.SUITE_SECRET}}
 FINDER_URL=http://${{finder.RAILWAY_PRIVATE_DOMAIN}}:8070
 EXPLEE_URL=https://explee.com/?utm_source=Juraj+Brandobur&utm_medium=affiliate&utm_campaign=Explee&ref=brandojuraj36
 TZ_NAME=Europe/Bratislava

@@ -390,7 +390,7 @@ export async function exportEverything(session: Session, step: (what: string) =>
   });
 
   const stamp = today;
-  const folder = `crewtavo-${session.company.slug || "export"}-${stamp}`;
+  const folder = `fielddeal-${session.company.slug || "export"}-${stamp}`;
   const readme = [
   // i18n-ignore: downloaded spreadsheets and READ ME files stay English.
     `${session.company.name.toUpperCase()}: EVERYTHING IN CREWTAVO`,

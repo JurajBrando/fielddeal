@@ -163,7 +163,7 @@ function instanceOf(env: Env): Instance | string {
   if (!stack) return "Moving files needs FieldDeal's own storage service, and this FieldDeal uses another one.";
   const serviceKey = env.SUPABASE_SERVICE_ROLE_KEY ?? (vars.JWT_SECRET ? apiKey(vars.JWT_SECRET, "service_role") : undefined);
   const dbUrl = vars.SUPABASE_DB_URL || vars.DATABASE_URL;
-  if (!dbUrl || !serviceKey) return "Moving files needs the database's address (SUPABASE_DB_URL), which the Railway template sets on the crewtavo service. Put it back there, then try again.";
+  if (!dbUrl || !serviceKey) return "Moving files needs the database's address (SUPABASE_DB_URL), which the Railway template sets on the fielddeal service. Put it back there, then try again.";
   return { storageUrl: stack.storage.replace(/\/$/, ""), serviceKey, dbUrl };
 }
 
@@ -340,7 +340,7 @@ async function notFound(res: Response): Promise<boolean> {
 const drain = (res: Response | null | undefined) => res?.body?.cancel().catch(() => undefined);
 
 // ---------------------------------------------------------------------------------------------
-// storage.objects, read straight from Postgres (the crewtavo service's SUPABASE_DB_URL, as
+// storage.objects, read straight from Postgres (the fielddeal service's SUPABASE_DB_URL, as
 // scripts/migrate.mjs connects): PostgREST doesn't serve the storage schema, and the version is
 // part of each key.
 // ---------------------------------------------------------------------------------------------
@@ -1051,7 +1051,7 @@ class Move {
         steps: [
           "Open the storage service in Railway.",
           "Press Deploy (or open Deployments and Redeploy the latest one). Storage is back in about a minute.",
-          "Crewtavo notices when it is, and carries on by itself.",
+          "FieldDeal notices when it is, and carries on by itself.",
         ],
         link: railwayPage(this.env, { id: this.storageId, tab: "deployments" }),
         watching: true,
@@ -1192,13 +1192,13 @@ class Move {
             "Open the storage service in Railway, then Variables, then Raw Editor.",
             "Add the lines below (they point storage at the bucket), and press Update Variables.",
             "Press Deploy. Storage restarts, which takes about a minute.",
-            "Crewtavo notices the switch, copies anything added meanwhile and checks the files. You can leave this page.",
+            "FieldDeal notices the switch, copies anything added meanwhile and checks the files. You can leave this page.",
           ]
         : [
             "Open the storage service in Railway, then Variables.",
             `Change STORAGE_BACKEND to file, and STORAGE_S3_BUCKET to ${this.record.folder} (the volume's folder, where storage looks for files).`,
             "Press Deploy. Storage restarts, which takes about a minute.",
-            "Crewtavo notices the switch and copies back the files added since the move. You can leave this page.",
+            "FieldDeal notices the switch and copies back the files added since the move. You can leave this page.",
           ];
     return { title: target === "bucket" ? "Switch storage to the bucket in Railway" : "Switch storage back to the volume in Railway", steps, lines: Object.entries(variables).map(([k, v]) => `${k}=${v}`), link: railwayPage(this.env, { id: this.storageId, tab: "variables" }), watching: true };
   }

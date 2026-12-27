@@ -1293,7 +1293,7 @@ export const ERRORS: PatternTable = [
   ["Railway couldn't set up HTTPS for {domain}. Check the records, then press Check again.", "Railway no pudo configurar el HTTPS de {domain}. Revisa los registros y luego presiona Revisar de nuevo."],
   ["Railway couldn't set up HTTPS for {domain}: {problem} Check the records, then press Check again.", "Railway no pudo configurar el HTTPS de {domain}: {problem} Revisa los registros y luego presiona Revisar de nuevo."],
   ["Railway didn't take the new address: {problem}", "Railway no aceptó la nueva dirección: {problem}"],
-  ["Railway didn't finish restarting FieldDeal with the new address. Open the crewtavo service's Deployments in Railway to see why, then press Try again.", "Railway no terminó de reiniciar FieldDeal con la nueva dirección. Abre los Deployments del servicio crewtavo en Railway para ver por qué, y luego presiona Intenta de nuevo."],
+  ["Railway didn't finish restarting FieldDeal with the new address. Open the fielddeal service's Deployments in Railway to see why, then press Try again.", "Railway no terminó de reiniciar FieldDeal con la nueva dirección. Abre los Deployments del servicio fielddeal en Railway para ver por qué, y luego presiona Intenta de nuevo."],
   ["FieldDeal doesn't know the records yet. Log in with Railway first.", "FieldDeal todavía no sabe los registros. Primero inicia sesión con Railway."],
   ["FieldDeal couldn't find the DNS for {domain}. Check the address is right.", "FieldDeal no pudo encontrar el DNS de {domain}. Revisa que la dirección esté bien."],
   // Videos in Drive and plan files (core storage.ts videoRefusal).
@@ -1305,7 +1305,7 @@ export const ERRORS: PatternTable = [
   ["FieldDeal can't find the storage service in this Railway project, so files have to be moved by hand.", "FieldDeal no encuentra el servicio de almacenamiento en este proyecto de Railway, así que los archivos tienen que moverse a mano."],
   ["This storage service serves several projects, so FieldDeal can't move its files.", "Este servicio de almacenamiento sirve a varios proyectos, así que FieldDeal no puede mover sus archivos."],
   ["Moving files needs FieldDeal's own storage service, and this FieldDeal uses another one.", "Mover archivos necesita el servicio de almacenamiento propio de FieldDeal, y este FieldDeal usa otro."],
-  ["Moving files needs the database's address (SUPABASE_DB_URL), which the Railway template sets on the crewtavo service. Put it back there, then try again.", "Mover archivos necesita la dirección de la base de datos (SUPABASE_DB_URL), que la plantilla de Railway pone en el servicio crewtavo. Vuélvela a poner ahí e inténtalo de nuevo."],
+  ["Moving files needs the database's address (SUPABASE_DB_URL), which the Railway template sets on the fielddeal service. Put it back there, then try again.", "Mover archivos necesita la dirección de la base de datos (SUPABASE_DB_URL), que la plantilla de Railway pone en el servicio fielddeal. Vuélvela a poner ahí e inténtalo de nuevo."],
   ["Files are already moving. Settings → Hosting shows how far along it is.", "Los archivos ya se están moviendo. Configuración → Alojamiento muestra el avance."],
   ["Files are partway through moving to the bucket. Carry on with that first.", "Los archivos van a medias de moverse al bucket. Termina eso primero."],
   ["Files are partway through moving back to the volume. Carry on with that first.", "Los archivos van a medias de moverse de vuelta al volumen. Termina eso primero."],
