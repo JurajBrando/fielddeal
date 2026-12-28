@@ -1,0 +1,15 @@
+create role anon nologin; create role authenticated nologin; create role service_role nologin bypassrls;
+create role authenticator login noinherit password 'set-on-first-start'; grant anon, authenticated, service_role to authenticator;
+create role supabase_auth_admin login createrole password 'set-on-first-start'; create role supabase_storage_admin nologin; create role dashboard_user nologin; 
+create schema extensions; create schema auth authorization supabase_auth_admin; create schema storage;
+grant create on database postgres to supabase_auth_admin; alter role supabase_auth_admin set search_path = auth;
+grant usage on schema public, extensions, auth, storage to anon, authenticated, service_role;
+alter default privileges in schema public grant all on tables to anon, authenticated, service_role;
+alter default privileges in schema public grant all on functions to anon, authenticated, service_role;
+alter default privileges in schema public grant all on sequences to anon, authenticated, service_role;
+create table storage.buckets (id text primary key, name text not null, public boolean not null default false, file_size_limit bigint, allowed_mime_types text[]);
+create table storage.objects (id uuid primary key default gen_random_uuid(), bucket_id text references storage.buckets (id), name text not null, owner uuid, metadata jsonb, created_at timestamptz default now(), updated_at timestamptz default now());
+create index idx_objects_bucket_id_name on storage.objects (bucket_id, name collate "C");
+alter table storage.objects enable row level security;
+grant select, insert, update, delete on storage.objects to authenticated; grant all on all tables in schema storage to service_role;
+create publication supabase_realtime;
