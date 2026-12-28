@@ -25,4 +25,4 @@ computer, in WSL. Everything listens on that computer only, and it starts empty:
    requirements and `openupgradelib`), `sdr` (`b2b/agentsdr` built, `.next/standalone`), `b2b` (the finder, its Python packages and
    Chromium), `storage.mjs` bundled with `postgres`, the files in `linux/`, and `version`.
 3. `make-db.sh` and `slim.sh` inside it, then `pack.sh <folder> fielddeal.tar.gz`.
-4. `make.sh fielddeal.tar.gz <this repository> <version> FieldDeal-Setup-<version>.exe`
+4. `make.sh fielddeal.tar.gz <this repository> <version> FieldDeal-Setup-<version>.exe`. Add `parts` at the end for a small program with three data files beside it.

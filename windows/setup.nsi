@@ -81,6 +81,15 @@ Function .onInit
     MessageBox MB_ICONSTOP "This Windows is too old for FieldDeal. Install the latest Windows updates, then try again." /SD IDOK
     Abort
   ${EndIf}
+!ifdef PARTS
+  ${IfNot} ${FileExists} "$EXEDIR\${PARTS}-part1.bin"
+  ${OrIfNot} ${FileExists} "$EXEDIR\${PARTS}-part2.bin"
+  ${OrIfNot} ${FileExists} "$EXEDIR\${PARTS}-part3.bin"
+    MessageBox MB_ICONSTOP "Put these three files in the same folder as this program, then open it again:$\r$\n$\r$\n${PARTS}-part1.bin$\r$\n${PARTS}-part2.bin$\r$\n${PARTS}-part3.bin" /SD IDOK
+    Abort
+  ${EndIf}
+!endif
+  ClearErrors
   ${GetOptions} $CMDLINE "/resume" $0
   ${IfNot} ${Errors}
     StrCpy $RESUMED 1
@@ -168,9 +177,26 @@ Section "FieldDeal" Main
   File "/oname=FieldDeal.exe" "${APP}"
   File "/oname=LICENSE.txt" "${ART}/LICENSE.txt"
   File "/oname=NOTICE.txt" "${ART}/NOTICE.txt"
+!ifdef PARTS
+  nsExec::Exec '"$SYS\cmd.exe" /c copy /b /y "$EXEDIR\${PARTS}-part1.bin"+"$EXEDIR\${PARTS}-part2.bin"+"$EXEDIR\${PARTS}-part3.bin" "$INSTDIR\fielddeal.tar.gz"'
+  Pop $0
+  Push $R0
+  FileOpen $9 "$INSTDIR\fielddeal.tar.gz" r
+  FileSeek $9 0 END $R0
+  FileClose $9
+  StrCpy $1 $R0
+  Pop $R0
+  ${If} $0 != 0
+  ${OrIf} $1 != ${BYTES}
+    Delete "$INSTDIR\fielddeal.tar.gz"
+    MessageBox MB_ICONSTOP "One of FieldDeal's data files is damaged or incomplete, or the disk is full. Download the three part files again and keep them beside this program." /SD IDOK
+    Abort "The data files aren't complete."
+  ${EndIf}
+!else
   SetCompress off
   File "/oname=fielddeal.tar.gz" "${PACKAGE}"
   SetCompress auto
+!endif
 
   ${If} $HERE == 1
     DetailPrint "Making a backup before the update..."
