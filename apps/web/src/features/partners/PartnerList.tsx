@@ -16,7 +16,7 @@ export function byCategory(partners: readonly Partner[]): Array<[string, Partner
 
 export function partnerMatches(p: Partner, term: string): boolean {
   const q = term.trim().toLowerCase();
-  return !q || [p.name, p.category, p.description].some((s) => s.toLowerCase().includes(q));
+  return !q || [p.name, p.category, p.description, p.offer ?? ""].some((s) => s.toLowerCase().includes(q));
 }
 
 function Cards({ partners }: { partners: readonly Partner[] }) {
@@ -27,6 +27,7 @@ function Cards({ partners }: { partners: readonly Partner[] }) {
           <h3>{p.name}</h3>
           <p>{p.description}</p>
           {p.offer && <p className={s.offer}>{p.offer}</p>}
+          {p.terms && <p className={s.terms}>{p.terms}</p>}
           <PartnerAnchor className="btn btn-sm" href={p.url}>{t("Open")}<span className="sr-only"> {p.name}</span></PartnerAnchor>
         </li>
       ))}
