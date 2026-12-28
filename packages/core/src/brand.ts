@@ -15,6 +15,8 @@ export interface Partner {
   url: string;
   /** What the business gets through the link, when there is something: "20% off the first year". */
   offer?: string;
+  /** The main limit or cost behind the offer: "Bring your own mailboxes". */
+  terms?: string;
   /** Only for businesses in these countries (ISO codes); everywhere when left out. */
   countries?: string[];
 }

@@ -28,231 +28,381 @@
       "name": "CloudTalk",
       "category": "Answer calls and chats",
       "description": "A business phone system with AI that answers, routes and logs calls.",
-      "url": "https://cloudtalk.introw.io/r/Y1MYGwo5"
+      "url": "https://cloudtalk.introw.io/r/Y1MYGwo5",
+      "offer": "14-day free trial with $10 of calling credit",
+      "terms": "Includes 1 number. Calls use up the $10 credit."
     },
     {
       "id": "smartsupp",
       "name": "Smartsupp",
       "category": "Answer calls and chats",
       "description": "Live chat and a chatbot for your website.",
-      "url": "https://www.smartsupp.com/?affil=1242351"
+      "url": "https://www.smartsupp.com/?affil=1242351",
+      "offer": "Free live chat plan, plus a 14-day trial",
+      "terms": "AI and chat conversations are capped each month."
     },
     {
       "id": "hyros-air",
       "name": "HYROS AIR",
       "category": "Answer calls and chats",
       "description": "An AI sales agent that follows up with people who asked about your work.",
-      "url": "https://hyros.com/affiliate-grow.html?fpr=juraj70"
+      "url": "https://hyros.com/affiliate-grow.html?fpr=juraj70",
+      "offer": "Free to try on Shopify, with a 90-day money-back guarantee",
+      "terms": "Averages $0.10 a message, with a minimum of 500 a month once active."
     },
     {
       "id": "highlevel",
       "name": "HighLevel",
       "category": "Win more work",
       "description": "Landing pages, follow-up messages and a pipeline for new enquiries.",
-      "url": "https://www.gohighlevel.com/?fp_ref=brando-gives10"
+      "url": "https://www.gohighlevel.com/?fp_ref=brando-gives10",
+      "offer": "14-day free trial (30 days in some promotions)",
+      "terms": "A card is usually required. SMS, email and AI usage are billed separately."
     },
     {
       "id": "hyros",
       "name": "HYROS",
       "category": "Win more work",
       "description": "Shows which ads bring in paying customers, for businesses that spend on advertising.",
-      "url": "https://hyros.com/affiliate-grow.html?fpr=juraj70"
+      "url": "https://hyros.com/affiliate-grow.html?fpr=juraj70",
+      "terms": "Core HYROS and the VIP and agency tiers are demo-only."
     },
     {
       "id": "plai",
       "name": "PLAI",
       "category": "Win more work",
       "description": "Creates and manages ads on Google, Facebook and other networks with AI.",
-      "url": "https://app.plai.io/?rfsn=7874301.f07fd9"
+      "url": "https://app.plai.io/?rfsn=7874301.f07fd9",
+      "offer": "Limited free access and short trials",
+      "terms": "Usage is capped on free access. Full ad plans are paid."
     },
     {
       "id": "babylovegrowth",
       "name": "BabyLoveGrowth",
       "category": "Win more work",
       "description": "Writes and publishes articles that help people find you on Google and ChatGPT.",
-      "url": "https://babylovegrowth.ai/?via=juraj"
+      "url": "https://babylovegrowth.ai/?via=juraj",
+      "offer": "3-day free trial and a 90-day traffic guarantee",
+      "terms": "Bills automatically after 3 days unless you cancel. The guarantee has strict terms."
     },
     {
       "id": "datafast",
       "name": "DataFast",
       "category": "Win more work",
       "description": "Shows which marketing channels bring in revenue.",
-      "url": "https://datafa.st/?via=juraj"
+      "url": "https://datafa.st/?via=juraj",
+      "offer": "14-day free trial",
+      "terms": "No free plan. A subscription is required afterwards."
     },
     {
       "id": "whitepress",
       "name": "WhitePress",
       "category": "Win more work",
       "description": "Publishes articles about you on other websites, for search and PR.",
-      "url": "https://www.whitepress.com/d84ve"
+      "url": "https://www.whitepress.com/d84ve",
+      "offer": "Free account, pay per placement",
+      "terms": "No free publishing credits."
     },
     {
       "id": "pin-generator",
       "name": "Pin Generator",
       "category": "Win more work",
       "description": "Designs, writes and schedules Pinterest pins and other social posts.",
-      "url": "https://pingenerator.com/?pgref=brando"
+      "url": "https://pingenerator.com/?pgref=brando",
+      "offer": "3 free preview posts, no card",
+      "terms": "Limited testing before you choose a paid credit plan."
+    },
+    {
+      "id": "metricool",
+      "name": "Metricool",
+      "category": "Win more work",
+      "description": "Schedules social posts and reports on them.",
+      "url": "https://my.mtr.cool/NEMGNE",
+      "offer": "Free plan",
+      "terms": "Connected brands, scheduled posts and analytics history are capped."
+    },
+    {
+      "id": "getresponse",
+      "name": "GetResponse",
+      "category": "Win more work",
+      "description": "Email marketing and automation.",
+      "url": "https://www.getresponse.com?a=3JVk3YJ6Dg",
+      "offer": "14-day free trial",
+      "terms": "Paid plans follow. Moving down to a free tier after a paid plan is restricted."
+    },
+    {
+      "id": "systemeio",
+      "name": "Systeme.io",
+      "category": "Win more work",
+      "description": "Funnels, email marketing and online courses.",
+      "url": "https://systeme.io/?sa=sa004475317845315af7993eab299ca9e26d2888c2",
+      "offer": "Free plan, no card",
+      "terms": "2,000 contacts, 3 funnels, 1 course and 1 custom domain."
+    },
+    {
+      "id": "boast",
+      "name": "Boast",
+      "category": "Win more work",
+      "description": "Collects video and written testimonials.",
+      "url": "https://boast.io?via=juraj49",
+      "offer": "14-day free trial, no card",
+      "terms": "No permanent free tier."
     },
     {
       "id": "explee",
       "name": "Explee",
       "category": "Reach businesses by email",
       "description": "An AI agent that finds possible clients and writes to them.",
-      "url": "https://explee.com/?utm_source=Juraj+Brandobur&utm_medium=affiliate&utm_campaign=Explee&ref=brandojuraj36"
+      "url": "https://explee.com/?utm_source=Juraj+Brandobur&utm_medium=affiliate&utm_campaign=Explee&ref=brandojuraj36",
+      "offer": "$30 in free credits, about 750 emails",
+      "terms": "A card is required and may show a temporary hold. Pay as you go afterwards."
     },
     {
       "id": "manyreach",
       "name": "Manyreach",
       "category": "Reach businesses by email",
       "description": "Sends email campaigns from many mailboxes, with all the replies in one inbox.",
-      "url": "https://go.manyreach.com/?prtnr=juraj"
+      "url": "https://go.manyreach.com/?prtnr=juraj",
+      "offer": "14-day free trial with 250 free credits",
+      "terms": "1 credit is 1 email. Bring your own domains and mailboxes."
     },
     {
       "id": "smartlead",
       "name": "Smartlead",
       "category": "Reach businesses by email",
       "description": "Email outreach for sales teams that send at scale.",
-      "url": "https://smartlead.ai/?via=juraj"
+      "url": "https://smartlead.ai/?via=juraj",
+      "offer": "14-day free trial, no card",
+      "terms": "Bring your own domains and mailboxes."
     },
     {
       "id": "sendr",
       "name": "Sendr",
       "category": "Reach businesses by email",
       "description": "Personalised videos and pages for sales outreach.",
-      "url": "https://sendr.cello.so/gbD8PgNDYQv"
+      "url": "https://sendr.cello.so/gbD8PgNDYQv",
+      "offer": "14-day free trial with 1,500 credits",
+      "terms": "Paid plans start after the trial."
     },
     {
       "id": "leadscm",
       "name": "Leads.cm",
       "category": "Reach businesses by email",
       "description": "A database of business contacts to search and export.",
-      "url": "https://123brando--verkaufstunnel.thrivecart.com/leadscm-unlimited-leads-offer/"
+      "url": "https://123brando--verkaufstunnel.thrivecart.com/leadscm-unlimited-leads-offer/",
+      "offer": "Free trial advertised on leads.cm",
+      "terms": "From $20 a month. Check the exact trial terms at checkout."
+    },
+    {
+      "id": "apollo",
+      "name": "Apollo",
+      "category": "Reach businesses by email",
+      "description": "B2B contact database with email sequences.",
+      "url": "https://get.apollo.io/pivopolitickeinovacieveselychobcanov6926",
+      "offer": "Free plan with monthly credits",
+      "terms": "Credits are per seat. Sequences and exports are capped."
+    },
+    {
+      "id": "seamless",
+      "name": "Seamless.AI",
+      "category": "Reach businesses by email",
+      "description": "Finds work emails and phone numbers.",
+      "url": "https://get.seamless.ai/xr3cenoudmjv",
+      "offer": "50 free credits, no card",
+      "terms": "Credits don't renew: 1 for an email, 5 for a phone, 6 for a full contact. Paid plans are by quote."
+    },
+    {
+      "id": "sendburg",
+      "name": "Sendburg",
+      "category": "Reach businesses by email",
+      "description": "Finds leads and sends cold email.",
+      "url": "https://app.send-burg.com/login?ref=9R8ESQ5F",
+      "offer": "Free plan with 10,000 credits a month, no card",
+      "terms": "1 seat. CSV export, direct dials, CRM, API and MCP start at Growth: $35 a month, or $29 billed yearly."
+    },
+    {
+      "id": "phantombuster",
+      "name": "PhantomBuster",
+      "category": "Reach businesses by email",
+      "description": "Automates collecting leads from LinkedIn and the web.",
+      "url": "https://phantombuster.com?deal=juraj74",
+      "offer": "Light free plan, plus a 14-day trial",
+      "terms": "Free is 30 minutes a month, 1 slot and 10 rows per export. The trial is 2 hours plus starter credits."
     },
     {
       "id": "manyreach-list",
       "name": "Free list: US founders hiring marketers",
       "category": "Reach businesses by email",
       "description": "A free contact list from Manyreach of US founders and CEOs hiring a marketing team.",
-      "url": "https://www.manyreach.com/free-cold-email-contact-lists/founders-or-ceos-of-us-companies-hiring-a-marketing-team?prtnr=juraj&utm_source=leads_marketing_ceo"
+      "url": "https://www.manyreach.com/free-cold-email-contact-lists/founders-or-ceos-of-us-companies-hiring-a-marketing-team?prtnr=juraj&utm_source=leads_marketing_ceo",
+      "offer": "Free download",
+      "terms": "A fixed list. It doesn't include platform credits."
     },
     {
       "id": "ataraxis",
       "name": "Ataraxis",
       "category": "Office help",
       "description": "Virtual assistants who answer calls and keep the paperwork moving while you're on site.",
-      "url": "https://ataraxismgmt.com/hire-virtual-assistants/?fpr=juraj-6235be"
+      "url": "https://ataraxismgmt.com/hire-virtual-assistants/?fpr=juraj-6235be",
+      "terms": "No free trial. Replacements are free and unlimited. Assistants are billed monthly."
     },
     {
       "id": "quoteiq",
       "name": "QuoteIQ",
       "category": "Run your business",
       "description": "Estimates, scheduling and invoicing for home service businesses, with quotes customers make themselves.",
-      "url": "https://admin-quoteiq.web.app/register?via=juraj"
+      "url": "https://admin-quoteiq.web.app/register?via=juraj",
+      "offer": "14-day free trial, no credit card",
+      "terms": "Payment processing fees and AI credit limits apply."
     },
     {
       "id": "odoo",
       "name": "Odoo",
       "category": "Run your business",
       "description": "Odoo's own hosted edition of its business apps.",
-      "url": "https://www.odoo.com/r/aff-sales0"
+      "url": "https://www.odoo.com/r/aff-sales0",
+      "offer": "One app free in the cloud, or the open-source Community edition",
+      "terms": "The free cloud plan covers one app and what it depends on. Community needs a server you pay for."
     },
     {
       "id": "flowii",
       "name": "Flowii",
       "category": "Run your business",
       "description": "Orders, invoices, stock and projects online, for small companies.",
-      "url": "https://app.flowii.com/Affiliate/Register?aog=TWPAITtUgkebNmAIt1S5Yg&ru=http%3A%2F%2Fapp.flowii.com%2FAccount%2FRegister"
+      "url": "https://app.flowii.com/Affiliate/Register?aog=TWPAITtUgkebNmAIt1S5Yg&ru=http%3A%2F%2Fapp.flowii.com%2FAccount%2FRegister",
+      "offer": "Free invoicing for 1 user, plus a 30-day full trial",
+      "terms": "The free plan caps storage at 25 MB and limits records in other modules."
     },
     {
       "id": "flowlu",
       "name": "Flowlu",
       "category": "Run your business",
       "description": "Project management and CRM in one place.",
-      "url": "https://www.flowlu.com/?fpr=juraj-4ffd03"
+      "url": "https://www.flowlu.com/?fpr=juraj-4ffd03",
+      "offer": "Free plan for 2 users, plus a 7-day trial",
+      "terms": "The free plan is capped at 100 CRM contacts, 1 pipeline and 1 GB of storage."
     },
     {
       "id": "keap",
       "name": "Keap",
       "category": "Run your business",
       "description": "CRM and marketing automation for small businesses.",
-      "url": "https://get.keap.com/x998m0310xtl"
+      "url": "https://get.keap.com/x998m0310xtl",
+      "offer": "14-day free trial",
+      "terms": "The trial is restricted: low email limits, and no live SMS or payments."
     },
     {
       "id": "synder",
       "name": "Synder",
       "category": "Books and money",
       "description": "Brings sales and payments from online channels into your accounting.",
-      "url": "https://partnerstack.synder.com/pivopolitickeinovacieveselychobcanov6926"
+      "url": "https://partnerstack.synder.com/pivopolitickeinovacieveselychobcanov6926",
+      "offer": "15-day free trial",
+      "terms": "No free plan afterwards. Limits apply to synced transactions."
+    },
+    {
+      "id": "wise",
+      "name": "Wise",
+      "category": "Books and money",
+      "description": "International transfers and multi-currency accounts.",
+      "url": "https://wise.com/invite/ath/jurajb101",
+      "offer": "Fee discount on an eligible first transfer through this invite, depending on region",
+      "terms": "Covers eligible transfer fees only, not currency conversion or outside costs."
     },
     {
       "id": "webglobe",
       "name": "Webglobe",
       "category": "Website and hosting",
       "description": "Web hosting, domains and email.",
-      "url": "https://webglobe.sk/?dealer=266740"
+      "url": "https://webglobe.sk/?dealer=266740",
+      "offer": "Occasional promotions with a free first-year domain",
+      "terms": "You need to buy an eligible paid hosting plan."
+    },
+    {
+      "id": "railway",
+      "name": "Railway",
+      "category": "Website and hosting",
+      "description": "Cloud hosting. This link sets up another FieldDeal in your own Railway account.",
+      "url": "https://railway.com/deploy/nBcd8N?referralCode=fHfcMS",
+      "offer": "30-day trial with $5 of credit, then a limited Free plan",
+      "terms": "Free services sleep when idle, with strict CPU, memory and storage limits."
     },
     {
       "id": "redpoints",
       "name": "Red Points",
       "category": "Protect your brand",
       "description": "Finds and removes counterfeits, fake shops and people pretending to be you.",
-      "url": "https://www.redpoints.com/request-demo-affiliate/?referredid=255256383275"
+      "url": "https://www.redpoints.com/request-demo-affiliate/?referredid=255256383275",
+      "offer": "1 month free through this referral",
+      "terms": "For brands new to Red Points that sign a 12-month contract. No self-serve trial and no self-referrals."
     },
     {
       "id": "dropship",
       "name": "Dropship.io",
       "category": "Online shops and clinics",
       "description": "Finds products that sell well in online shops.",
-      "url": "https://dropship.io/?fpr=juraj-13"
+      "url": "https://dropship.io/?fpr=juraj-13",
+      "offer": "3-day free trial",
+      "terms": "Sign-up goes through checkout. Searches and AI are capped during the trial."
     },
     {
       "id": "dermis",
       "name": "Dermis",
       "category": "Online shops and clinics",
       "description": "A branded app for clinics, with offers and memberships for their patients.",
-      "url": "https://www.dermis.app/?_from=juraj36"
+      "url": "https://www.dermis.app/?_from=juraj36",
+      "offer": "Free 3-minute app preview and $30 in free credits, no card upfront",
+      "terms": "Afterwards $299 a month plus 5% of each AI sale, or $449 a month flat."
     },
     {
       "id": "micro1-data",
       "name": "micro1: license your company's data",
       "category": "Earn from your data",
       "description": "Pays companies with 30 or more employees to license their operational data for training AI.",
-      "url": "https://company.micro1.ai/register/?referralCode=7a3a6a29-09f7-4c7a-8d43-1a2a789d8374&utm_source=referral&utm_medium=share&utm_campaign=job_referral"
+      "url": "https://company.micro1.ai/register/?referralCode=7a3a6a29-09f7-4c7a-8d43-1a2a789d8374&utm_source=referral&utm_medium=share&utm_campaign=job_referral",
+      "terms": "Only for approved partners."
     },
     {
       "id": "micro1-video",
       "name": "micro1: video of your work",
       "category": "Earn from your data",
       "description": "Pays for footage of everyday work, for training AI. Everyone filmed has to agree to it first.",
-      "url": "https://company.micro1.ai/register/?referralCode=7a3a6a29-09f7-4c7a-8d43-1a2a789d8374&utm_source=referral&utm_medium=share&utm_campaign=job_referral"
+      "url": "https://company.micro1.ai/register/?referralCode=7a3a6a29-09f7-4c7a-8d43-1a2a789d8374&utm_source=referral&utm_medium=share&utm_campaign=job_referral",
+      "terms": "Only for approved partners."
     },
     {
       "id": "micro1-closed",
       "name": "micro1: data of a closed company",
       "category": "Earn from your data",
       "description": "Buys the data of companies that no longer operate and had 30 or more employees.",
-      "url": "https://company.micro1.ai/register/?referralCode=7a3a6a29-09f7-4c7a-8d43-1a2a789d8374&utm_source=referral&utm_medium=share&utm_campaign=job_referral"
+      "url": "https://company.micro1.ai/register/?referralCode=7a3a6a29-09f7-4c7a-8d43-1a2a789d8374&utm_source=referral&utm_medium=share&utm_campaign=job_referral",
+      "terms": "Only for approved partners."
     },
     {
       "id": "dealify",
       "name": "Dealify",
       "category": "More software and partners",
       "description": "Lifetime deals on business software.",
-      "url": "https://dealify.com/?ref=juraj_brandobur"
+      "url": "https://dealify.com/?ref=juraj_brandobur",
+      "terms": "No free tier. Lifetime deals have a 30-day refund window."
     },
     {
       "id": "commissioncrowd",
       "name": "CommissionCrowd",
       "category": "More software and partners",
       "description": "Connects companies with independent sales agents who work on commission.",
-      "url": "https://www.commissioncrowd.com/?ref=jurajbrandobur3"
+      "url": "https://www.commissioncrowd.com/?ref=jurajbrandobur3",
+      "offer": "Free for independent sales agents, with no cut of their commission",
+      "terms": "Companies pay from £895 a year plus a 2% fee, or £79 a month for at least 3 months."
     },
     {
       "id": "decodo",
       "name": "Decodo",
       "category": "More software and partners",
       "description": "Proxies and web scraping for collecting public data.",
-      "url": "https://decodo.com/?utm_medium=affiliate&utm_source=Juraj+Brandobur&promoter_id=15856303&fpr=3637892"
+      "url": "https://decodo.com/?utm_medium=affiliate&utm_source=Juraj+Brandobur&promoter_id=15856303&fpr=3637892",
+      "offer": "3-day free trial on eligible proxies",
+      "terms": "Small data cap. Static, ISP and dedicated proxies are typically excluded."
     }
   ]
 }

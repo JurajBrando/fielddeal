@@ -7,6 +7,7 @@
 .card h3 { margin: 0; font-size: var(--fs-16); font-weight: 650; }
 .card p { margin: 0; color: var(--text-2); font-size: var(--fs-14); }
 .card .offer { color: var(--green); font-weight: 600; }
+.card .terms { color: var(--quiet); font-size: var(--fs-13); }
 .card .link { margin-top: auto; padding-top: 6px; }
 .link { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .mark { color: var(--quiet); font-size: var(--fs-12); }
